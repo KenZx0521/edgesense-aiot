@@ -19,7 +19,7 @@ def console(out):
         for line in process.stdout:
             log.write(line)
             log.flush()
-            if not line.startswith("RECEIPT "):
+            if not line.startswith(("RECEIPT ", "FEATURE ")):
                 print(line, end="", flush=True)
             if "PROJECT EXECUTION" in line:
                 process.stdin.write("\x01x")  # QEMU monitor exit

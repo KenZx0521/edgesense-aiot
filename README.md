@@ -2,7 +2,7 @@
 
 開發主機以 Ubuntu 24.04 LTS、x86-64 為基準。Phase 0 在 PC 上驗證 UCI 液壓資料、Zephyr 雙目標、三個本機服務與兩個 Ollama 模型。這一階段不需要 STM32、Pi 或 GPU。
 
-本機已完成 [Phase 0 驗收與封裝複驗](docs/Phase0_results.md)及 [Phase 1 無板驗收](docs/Phase1_results.md)。STM32 實板首幀待驗。
+本機已完成 [Phase 0 驗收與封裝複驗](docs/Phase0_results.md)、[Phase 1 無板驗收](docs/Phase1_results.md)及 [P2-01、P2-02 特徵驗收](docs/Phase2_results.md)。STM32 實板首幀 P1-10 仍待驗。
 
 ## 第一次使用
 
@@ -30,7 +30,7 @@ make phase0
 
 ## Phase 1 韌體與模擬
 
-完成 P0-01 至 P0-03 後，在根目錄執行 `make phase1` 或 `make test-fw`。兩者都會檢查資料、執行 pytest、乾淨建置兩個 Arm 目標，並跑 QEMU Ztest。不需開啟 MQTT 或 Ollama。每批證據位於指令印出的 `artifacts/phase1/<UTC 批次>/`。
+完成 P0-01 至 P0-03 後，在根目錄執行 `make phase1`。這會檢查資料、執行 pytest、乾淨建置兩個 Arm 目標，並跑 QEMU Ztest。不需開啟 MQTT 或 Ollama。每批證據位於指令印出的 `artifacts/phase1/<UTC 批次>/`。若要一併驗收 S2，可直接執行 `make test-fw`，詳見下方 Phase 2。
 
 | 檔案 | 如何核對 |
 | --- | --- |
@@ -55,6 +55,20 @@ make board
 USART3 使用 115200、8N1。VCP 僅傳二進位，板端以中斷和 4 KiB 環形緩衝收件。每個首次接受的有效幀會回傳 `ER`、16 字元韌體版本、由解析結果重建的 UART v1 幀。這個 1,286 B 的診斷回覆只用於 Phase 1，送入的 UART v1 仍為 1,268 B。主機逐項比對 `qemu_receipt.bin`，保留 `$BATCH/board/<UTC 時間>/` 下的 `device.json`、`received.bin` 和 `comparison.csv`。連續重測同一合成幀前先按板上 RESET，以免被去重。
 
 實板收件成功後，可用 `make replay RUN_ID=3 START=1 CYCLES=2` 按原速重播 UCI。每秒送一幀並檢查回覆，保留 `artifacts/replays/3/` 下的重播資料和 `timing.csv`。1、2 留給固定測資，每次實際重播需指定新的 u32 編號。主機會拒絕已存在的批次目錄。
+
+## Phase 2 無板特徵驗收
+
+執行 `make phase2` 或 `make test-fw`。兩者都會重跑 Phase 1 無板測試，再比對 P2-01、P2-02 的 30 個完整週期。證據存於 `artifacts/phase2/<UTC 批次>/`。實板收件、原速長測、資源量測和 MQTT 另行驗收。
+
+固定取 UCI 原始第 1–30 列，沿用測資批次 2。Python 從每列的 float32 原值以 NumPy float64 計算參考值。韌體對通過檢核及去重的每筆取樣更新 Welford 統計量，保留每秒六通道平均。每個週期收齊 60 個唯一秒序即輸出一次 24 個 float32。缺幀時只記錄診斷資訊。
+
+通道順序固定為 PS1、PS2、EPS1、FS1、TS1、VS1，每通道依序為平均、母體標準差（`ddof=0`）、最小、最大。每項皆須符合 `abs(QEMU - 參考值) <= 0.0001 × max(1, abs(參考值))`。
+
+| 檔案 | 如何核對 |
+| --- | --- |
+| `features_schema.json`、`features_reference.csv` | 週期清單、欄位順序、常數檢查及 30 × 24 個參考值。首欄 `cycle_id` 僅供對帳。 |
+| `features.bin`、`fixtures.sha256`、`features.sha256` | 1,800 幀 UART v1、各測資及 Python 程式與參考值的雜湊。原有 `replay.bin` 仍為 120 幀。 |
+| `console.log`、`features_diff.csv`、`features_summary.json` | QEMU 原始輸出、720 項誤差與上限、最大誤差位置、分段及故障重播與正常結果相同的週期。 |
 
 ## 帶到另一台電腦
 

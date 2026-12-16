@@ -101,6 +101,37 @@ static void capture_cycle(const struct es_cycle *cycle)
 	cycles[closed++] = *cycle;
 }
 
+ZTEST(uart, test_constant_features)
+{
+	uint8_t frame[ES_SIZE];
+
+	es_init(&parser, NULL, capture_cycle);
+	closed = 0;
+	memcpy(frame, wire_golden, ES_SIZE);
+	for (int sec = 0; sec < ES_SECONDS; sec++) {
+		zassert_equal(closed, 0);
+		frame[3] = sec;
+		sys_put_le32(crc32_ieee(frame, ES_SIZE - 4), frame + ES_SIZE - 4);
+		es_feed(&parser, frame, ES_SIZE);
+	}
+	/* Report immediately, even if there is no next frame or end-of-stream. */
+	zassert_equal(closed, 1);
+	zassert_true(cycles[0].complete);
+	for (int i = 0; i < 6; i++) {
+		const float *v = &cycles[0].features[4 * i];
+
+		zassert_equal(v[0], i + 1);
+		zassert_equal(v[1], 0);
+		zassert_equal(v[2], i + 1);
+		zassert_equal(v[3], i + 1);
+		zassert_equal(parser.stats.seconds[59][i], i + 1);
+	}
+	es_feed(&parser, frame, ES_SIZE);
+	es_finish(&parser);
+	zassert_equal(parser.duplicates, 1);
+	zassert_equal(closed, 1);
+}
+
 ZTEST(uart, test_run_boundary)
 {
 	uint8_t changed[ES_SIZE];
@@ -136,6 +167,46 @@ ZTEST(uart, test_run_boundary)
 	zassert_equal(cycles[1].unique, 1);
 	zassert_equal(cycles[1].missing, BIT64(60) - 2);
 }
+
+static void print_features(const char *name, const struct es_cycle *cycle)
+{
+	/* Raw little-endian float32 avoids rounding through console formatting. */
+	const uint8_t *bytes = (const uint8_t *)cycle->features;
+
+	printk("FEATURE %s %u %u ", name, cycle->run, cycle->cycle);
+	for (size_t i = 0; i < sizeof(cycle->features); i++) {
+		printk("%02x", bytes[i]);
+	}
+	printk("\n");
+}
+
+#ifdef ES_TEST_FEATURES
+VECTOR(features);
+
+static void report_features(const struct es_cycle *cycle)
+{
+	zassert_true(cycle->complete);
+	zassert_equal(cycle->unique, ES_SECONDS);
+	zassert_equal(cycle->run, 2);
+	zassert_equal(cycle->cycle, closed + 1);
+	closed++;
+	print_features("s2", cycle);
+}
+
+ZTEST(uart, test_feature_batch)
+{
+	size_t size = end_features - wire_features;
+
+	zassert_equal(size, 30 * ES_SECONDS * ES_SIZE);
+	zassert_mem_equal(wire_features, wire_replay, end_replay - wire_replay);
+	es_init(&parser, NULL, report_features);
+	closed = 0;
+	es_feed(&parser, wire_features, size);
+	zassert_equal(closed, 30);
+	es_finish(&parser);
+	zassert_equal(closed, 30);
+}
+#endif
 
 /* Chunk sizes deliberately cross header, payload, CRC and frame boundaries. */
 static void stream(const char *name, const uint8_t *data, size_t size, size_t chunk,
@@ -173,6 +244,9 @@ static void stream(const char *name, const uint8_t *data, size_t size, size_t ch
 		zassert_equal(c->missing, gap ? BIT64(24) : 0);
 		zassert_equal(c->unique, 60 - gap);
 		zassert_equal(c->complete, !gap);
+		if (c->complete) {
+			print_features(name, c);
+		}
 	}
 	printk("CASE %s %u %u %u %u %u %u %u %u %u\n", name, count, parser.duplicates,
 	       parser.rejected[ES_SECOND], parser.rejected[ES_CRC], cycles[0].unique,

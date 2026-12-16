@@ -5,7 +5,7 @@ inputs := infra/Dockerfile .dockerignore pyproject.toml uv.lock firmware/west.ym
 export IMAGE := edgesense-dev:$(shell sha256sum $(inputs) | sha256sum | cut -c1-16)
 export OUT := artifacts/phase0/$(shell date -u +%Y%m%dT%H%M%S%NZ)
 
-.PHONY: phase0 phase1 setup data toolchain test-fw test-hello services models test shell pack restore board replay
+.PHONY: phase0 phase1 phase2 setup data toolchain test-fw test-hello services models test shell pack restore board replay
 setup:
 	bash scripts/build-image.sh
 
@@ -15,9 +15,10 @@ phase0 toolchain test-hello services models test:
 	@echo "Evidence: $(OUT)"
 	@set -o pipefail; bash scripts/phase0.sh "$@" 2>&1 | tee "$(OUT)/run.log"
 
-test-fw: phase1
+test-fw: phase2
 phase1 data: export OUT := artifacts/phase1/$(shell date -u +%Y%m%dT%H%M%S%NZ)
-phase1 data: setup
+phase2: export OUT := artifacts/phase2/$(shell date -u +%Y%m%dT%H%M%S%NZ)
+phase1 phase2 data: setup
 	@mkdir -p "$(OUT)"
 	@echo "Evidence: $(OUT)"
 	@set -eo pipefail; \

@@ -13,7 +13,9 @@ _Static_assert(sizeof(ES_VERSION) == 17, "expected 16-character source version")
 void es_init(struct es_parser *p, void (*on_frame)(const struct es_frame *),
 	     void (*on_cycle)(const struct es_cycle *))
 {
-	*p = (struct es_parser){.on_frame = on_frame, .on_cycle = on_cycle};
+	memset(p, 0, sizeof(*p));
+	p->on_frame = on_frame;
+	p->on_cycle = on_cycle;
 }
 
 static enum es_error check_header(const uint8_t *b)
@@ -57,10 +59,11 @@ static enum es_error decode(const uint8_t *b, struct es_frame *f)
 
 static void close_cycle(struct es_parser *p)
 {
-	if (p->current.unique && p->on_cycle) {
+	if (p->current.unique && !p->current.complete && p->on_cycle) {
 		p->on_cycle(&p->current);
 	}
 	p->current = (struct es_cycle){0};
+	memset(&p->stats, 0, sizeof(p->stats));
 	memset(p->checksums, 0, sizeof(p->checksums));
 }
 
@@ -93,9 +96,17 @@ static void accept(struct es_parser *p)
 	p->checksums[f->sec] = f->crc;
 	c->missing &= ~bit;
 	c->unique++;
+	es_accumulate(&p->stats, f->sec, f->values);
 	c->complete = !c->missing;
+	if (c->complete) {
+		es_features(&p->stats, c->features);
+	}
 	if (p->on_frame) {
 		p->on_frame(f);
+	}
+	/* Retain the seen mask until the boundary to suppress late duplicates. */
+	if (c->complete && p->on_cycle) {
+		p->on_cycle(c);
 	}
 }
 

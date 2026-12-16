@@ -5,6 +5,12 @@ set -euo pipefail
 app=/opt/app/.venv/bin/python
 
 "$app" -m replay.fixtures "$OUT"
+qemu_args=()
+if [[ $1 == phase2 ]]; then
+    "$app" -m replay.features "$OUT"
+    qemu_args+=(-DES_TEST_FEATURES=ON)
+    sha256sum replay/*.py scripts/phase1.sh "$OUT"/features_{reference.csv,schema.json} > "$OUT/features.sha256"
+fi
 sha256sum "$OUT"/*.bin > "$OUT/fixtures.sha256"
 if [[ $1 == data ]]; then
     exit 0
@@ -27,7 +33,11 @@ build() {
     sha256sum "$elf" >> "$OUT/elf.sha256"
 }
 
-build mps2/an385 qemu -DFIXTURES="$(realpath "$OUT")"
+build mps2/an385 qemu -DFIXTURES="$(realpath "$OUT")" "${qemu_args[@]}"
 build nucleo_f439zi stm32
 sha256sum -c "$OUT/sources.sha256" "$OUT/fixtures.sha256"
-timeout -k 3 60 "$app" -m replay.verify "$OUT"
+timeout -k 3 120 "$app" -m replay.verify "$OUT"
+if [[ $1 == phase2 ]]; then
+    sha256sum -c "$OUT/features.sha256"
+    "$app" -m replay.verify_features "$OUT"
+fi
