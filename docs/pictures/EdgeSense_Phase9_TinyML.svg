@@ -1,0 +1,133 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1680" height="1050" viewBox="0 0 1680 1050" role="img" aria-labelledby="title description">
+<title id="title">EdgeSense · Phase 9 · NUCLEO-H753ZI 上的 TinyML 模型部署</title>
+<desc id="description">離線訓練與整數量化後，把模型編入 H753ZI 韌體。板端與 Pi 對同一週期各自分類。TinyML 只供比對，保留 Pi 的原始決策路徑。T1 至 T5 另行驗收。</desc>
+<g id="heading">
+<rect x="0" y="0" width="1680" height="1050" rx="0" fill="#FFFFFF" stroke="none" stroke-width="1.8"/>
+<rect x="28" y="26" width="54" height="54" rx="13" fill="#006F66" stroke="none" stroke-width="1.8"/>
+<g transform="translate(35,33) scale(1)" fill="none">
+<path d="M2 20H9L14 9L21 32L27 4L32 20H39" stroke="#FFFFFF" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="100" y="69" fill="#10354E" font-family="Inter, Noto Sans CJK TC, Microsoft JhengHei, sans-serif" font-size="44" font-weight="700" text-anchor="start">EdgeSense</text>
+<path d="M366 34L366 74" stroke="#C8D9E3" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="388" y="68" fill="#10354E" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="36" font-weight="700" text-anchor="start">Phase 9　TinyML 模型部署與雙端比對</text>
+<text x="30" y="115" fill="#385A6E" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="23" font-weight="400" text-anchor="start">同一組 24 維特徵由 MCU 與 Pi 各自分類。板端結果只供比較，實驗批次關閉命令發布。</text>
+</g>
+<g id="build">
+<rect x="28" y="145" width="1624" height="202" rx="15" fill="#F0F6F9" stroke="#C3D6E1" stroke-width="1.8"/>
+<rect x="28" y="145" width="196" height="202" rx="14" fill="#10354E" stroke="none" stroke-width="1.8"/>
+<rect x="197" y="145" width="27" height="202" rx="0" fill="#10354E" stroke="none" stroke-width="1.8"/>
+<g transform="translate(52,171) scale(1.08)" fill="none">
+<rect x="2" y="4" width="36" height="25" rx="3" fill="none" stroke="#D7EAF5" stroke-width="2.6"/>
+<path d="M14 35H26M20 29V35M13 11L8 16L13 21M27 11L32 16L27 21M22 10L18 22" stroke="#D7EAF5" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="50" y="263" fill="#FFFFFF" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="27" font-weight="700" text-anchor="start">離線建置</text>
+<text x="50" y="305" fill="#D7EAF5" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="20" font-weight="400" text-anchor="start">PC   /   W18–19</text>
+<rect x="249" y="172" width="306" height="146" rx="12" fill="#FFFFFF" stroke="#B6CAD7" stroke-width="1.8"/>
+<text x="269" y="209" fill="#10354E" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="24" font-weight="700" text-anchor="start">訓練與標準化</text>
+<text x="269" y="246" fill="#173C51" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="20" font-weight="400" text-anchor="start">沿用實驗 A 的分組</text>
+<text x="269" y="276" fill="#173C51" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="20" font-weight="400" text-anchor="start">24 → 16 → 8 → 3</text>
+<path d="M556.0 244.0L593.64 244.0" stroke="#10354E" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M603 244L591.0 250.12L591.0 237.88Z" stroke="#10354E" stroke-width="1" fill="#10354E" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="605" y="172" width="306" height="146" rx="12" fill="#FFFFFF" stroke="#B6CAD7" stroke-width="1.8"/>
+<text x="625" y="209" fill="#10354E" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="24" font-weight="700" text-anchor="start">全整數量化</text>
+<text x="625" y="246" fill="#173C51" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="20" font-weight="400" text-anchor="start">訓練資料校準</text>
+<text x="625" y="276" fill="#173C51" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="20" font-weight="400" text-anchor="start">FP32 對照 INT8</text>
+<path d="M912.0 244.0L949.64 244.0" stroke="#10354E" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M959 244L947.0 250.12L947.0 237.88Z" stroke="#10354E" stroke-width="1" fill="#10354E" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="961" y="172" width="306" height="146" rx="12" fill="#FFFFFF" stroke="#B6CAD7" stroke-width="1.8"/>
+<text x="981" y="209" fill="#10354E" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="24" font-weight="700" text-anchor="start">Zephyr 建置</text>
+<text x="981" y="246" fill="#173C51" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="20" font-weight="400" text-anchor="start">模型陣列與版本摘要</text>
+<text x="981" y="276" fill="#173C51" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="20" font-weight="400" text-anchor="start">TFLM · C++ 介面</text>
+<path d="M1268.0 244.0L1305.64 244.0" stroke="#10354E" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1315 244L1303.0 250.12L1303.0 237.88Z" stroke="#10354E" stroke-width="1" fill="#10354E" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="1317" y="172" width="306" height="146" rx="12" fill="#FFFFFF" stroke="#B6CAD7" stroke-width="1.8"/>
+<text x="1337" y="209" fill="#10354E" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="24" font-weight="700" text-anchor="start">燒錄與核對</text>
+<text x="1337" y="246" fill="#173C51" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="20" font-weight="400" text-anchor="start">STLINK-V3E · CN1</text>
+<text x="1337" y="276" fill="#173C51" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="20" font-weight="400" text-anchor="start">保留可回退映像</text>
+</g>
+<g id="runtime">
+<rect x="28" y="397" width="772" height="415" rx="14" fill="#EDF8F5" stroke="#A3CEC4" stroke-width="1.8"/>
+<rect x="28" y="397" width="772" height="65" rx="14" fill="#006F66" stroke="none" stroke-width="1.8"/>
+<rect x="28" y="444" width="772" height="18" rx="0" fill="#006F66" stroke="none" stroke-width="1.8"/>
+<text x="50" y="439" fill="#FFFFFF" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="27" font-weight="700" text-anchor="start">NUCLEO-H753ZI</text>
+<text x="778" y="438" fill="#D7EAF5" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="20" font-weight="400" text-anchor="end">Cortex-M7   /   Zephyr</text>
+<rect x="922" y="397" width="730" height="415" rx="14" fill="#F0F6FB" stroke="#ADCADA" stroke-width="1.8"/>
+<rect x="922" y="397" width="730" height="65" rx="14" fill="#12649A" stroke="none" stroke-width="1.8"/>
+<rect x="922" y="444" width="730" height="18" rx="0" fill="#12649A" stroke="none" stroke-width="1.8"/>
+<text x="944" y="439" fill="#FFFFFF" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="27" font-weight="700" text-anchor="start">Raspberry Pi 5</text>
+<text x="1630" y="438" fill="#D7EAF5" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="20" font-weight="400" text-anchor="end">Arm64   /   MQTT 與本機推論</text>
+<text x="32" y="380" fill="#006F66" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="21" font-weight="700" text-anchor="start">執行時　W20–21</text>
+<text x="1648" y="380" fill="#385A6E" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="20" font-weight="400" text-anchor="end">燒錄後依模式 B 或 C 重接 USB，每次只用一個來源。</text>
+<rect x="48" y="480" width="290" height="132" rx="12" fill="#FFFFFF" stroke="#B6CAD7" stroke-width="1.8"/>
+<text x="68" y="517" fill="#006F66" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="24" font-weight="700" text-anchor="start">UART v1 輸入</text>
+<text x="68" y="554" fill="#173C51" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="20" font-weight="400" text-anchor="start">B 由 PC 與 QEMU 供應</text>
+<text x="68" y="584" fill="#173C51" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="20" font-weight="400" text-anchor="start">C 由 Pi 直接重播</text>
+<rect x="420" y="480" width="359" height="132" rx="12" fill="#FFFFFF" stroke="#B6CAD7" stroke-width="1.8"/>
+<text x="440" y="517" fill="#006F66" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="24" font-weight="700" text-anchor="start">每 60 幀完成一個週期</text>
+<text x="440" y="554" fill="#173C51" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="20" font-weight="400" text-anchor="start">驗證 CRC，統計 24 維特徵</text>
+<text x="440" y="584" fill="#173C51" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="20" font-weight="400" text-anchor="start">缺幀或版本錯誤就跳過</text>
+<path d="M339.0 544.0L408.86 544.0" stroke="#006F66" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M419 544L406.0 550.63L406.0 537.37Z" stroke="#006F66" stroke-width="1" fill="#006F66" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="48" y="661" width="290" height="127" rx="12" fill="#FFFFFF" stroke="#B6CAD7" stroke-width="1.8"/>
+<text x="68" y="698" fill="#10354E" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="24" font-weight="700" text-anchor="start">執行條件</text>
+<text x="68" y="735" fill="#173C51" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="20" font-weight="400" text-anchor="start">固定張量記憶體區</text>
+<text x="68" y="765" fill="#173C51" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="20" font-weight="400" text-anchor="start">錯誤留紀錄，不沿用舊值</text>
+<rect x="420" y="661" width="359" height="127" rx="12" fill="#D9F2EB" stroke="#78B9AB" stroke-width="1.8"/>
+<text x="440" y="698" fill="#006F66" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="24" font-weight="700" text-anchor="start">TinyML 板端分類</text>
+<text x="440" y="735" fill="#173C51" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="20" font-weight="400" text-anchor="start">INT8 推論，記錄類別與耗時</text>
+<text x="440" y="765" fill="#173C51" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="20" font-weight="400" text-anchor="start">使用獨立主題 tinyml</text>
+<path d="M596.0 613.0L596.0 649.86" stroke="#006F66" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M596 660L589.37 647.0L602.63 647.0Z" stroke="#006F66" stroke-width="1" fill="#006F66" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M339.0 726.0L409.64 726.0" stroke="#006F66" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="8 8"/>
+<path d="M419 726L407.0 732.12L407.0 719.88Z" stroke="#006F66" stroke-width="1" fill="#006F66" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="944" y="480" width="688" height="132" rx="12" fill="#FFFFFF" stroke="#B6CAD7" stroke-width="1.8"/>
+<text x="964" y="517" fill="#12649A" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="24" font-weight="700" text-anchor="start">Random Forest　原有分類路徑</text>
+<text x="964" y="554" fill="#173C51" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="20" font-weight="400" text-anchor="start">讀取同週期特徵，保留原有分類與政策紀錄。</text>
+<text x="964" y="584" fill="#173C51" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="20" font-weight="400" text-anchor="start">System One 保留在 Pi，依 G2 判定是否可用。</text>
+<rect x="944" y="661" width="688" height="127" rx="12" fill="#FFFFFF" stroke="#B6CAD7" stroke-width="1.8"/>
+<text x="964" y="698" fill="#12649A" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="24" font-weight="700" text-anchor="start">比對結果　PostgreSQL 與 Grafana</text>
+<text x="964" y="735" fill="#173C51" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="20" font-weight="400" text-anchor="start">按裝置、批次及週期配對，保留模型版本與錯例。</text>
+<text x="964" y="765" fill="#173C51" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="20" font-weight="400" text-anchor="start">分開統計分類品質、延遲、資源與失敗原因。</text>
+<path d="M780.0 545.0L932.08 545.0" stroke="#12649A" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M943 545L929.0 552.14L929.0 537.86Z" stroke="#12649A" stroke-width="1" fill="#12649A" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="862" y="526" fill="#12649A" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="20" font-weight="700" text-anchor="middle">24 維特徵</text>
+<path d="M780.0 727.0L932.08 727.0" stroke="#006F66" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M943 727L929.0 734.14L929.0 719.86Z" stroke="#006F66" stroke-width="1" fill="#006F66" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="862" y="708" fill="#006F66" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="20" font-weight="700" text-anchor="middle">比對紀錄</text>
+<path d="M1275.0 613.0L1275.0 650.64" stroke="#12649A" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1275 660L1268.88 648.0L1281.12 648.0Z" stroke="#12649A" stroke-width="1" fill="#12649A" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1294" y="644" fill="#12649A" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="19" font-weight="700" text-anchor="start">同週期配對</text>
+</g>
+<g id="validation">
+<rect x="28" y="841" width="1624" height="180" rx="14" fill="#ECF2F6" stroke="none" stroke-width="1.8"/>
+<rect x="46" y="865" width="51" height="33" rx="6" fill="#10354E" stroke="none" stroke-width="1.8"/>
+<text x="71.5" y="888.5" fill="#FFFFFF" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="19" font-weight="700" text-anchor="middle">T1</text>
+<text x="111" y="893" fill="#10354E" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="24" font-weight="700" text-anchor="start">模型品質</text>
+<text x="46" y="941" fill="#173C51" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="19.2" font-weight="400" text-anchor="start">比較量化前後的 Macro-F1</text>
+<text x="46" y="977" fill="#173C51" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="19.2" font-weight="400" text-anchor="start">另查嚴重內洩召回率</text>
+<path d="M353 861L353 999" stroke="#baceD8" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="370" y="865" width="51" height="33" rx="6" fill="#10354E" stroke="none" stroke-width="1.8"/>
+<text x="395.5" y="888.5" fill="#FFFFFF" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="19" font-weight="700" text-anchor="middle">T2</text>
+<text x="435" y="893" fill="#10354E" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="24" font-weight="700" text-anchor="start">上板驗證</text>
+<text x="370" y="941" fill="#173C51" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="19.2" font-weight="400" text-anchor="start">30 組輸入各重跑 3 輪</text>
+<text x="370" y="977" fill="#173C51" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="19.2" font-weight="400" text-anchor="start">比對主機 INT8 與板端</text>
+<path d="M677 861L677 999" stroke="#baceD8" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="694" y="865" width="51" height="33" rx="6" fill="#10354E" stroke="none" stroke-width="1.8"/>
+<text x="719.5" y="888.5" fill="#FFFFFF" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="19" font-weight="700" text-anchor="middle">T3</text>
+<text x="759" y="893" fill="#10354E" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="24" font-weight="700" text-anchor="start">資源與效能</text>
+<text x="694" y="941" fill="#173C51" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="19.2" font-weight="400" text-anchor="start">單獨量測推論與記憶體</text>
+<text x="694" y="977" fill="#173C51" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="19.2" font-weight="400" text-anchor="start">比較參考核心與 CMSIS-NN</text>
+<path d="M1001 861L1001 999" stroke="#baceD8" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="1018" y="865" width="51" height="33" rx="6" fill="#10354E" stroke="none" stroke-width="1.8"/>
+<text x="1043.5" y="888.5" fill="#FFFFFF" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="19" font-weight="700" text-anchor="middle">T4</text>
+<text x="1083" y="893" fill="#10354E" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="24" font-weight="700" text-anchor="start">雙端整合</text>
+<text x="1018" y="941" fill="#173C51" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="19.2" font-weight="400" text-anchor="start">兩端各記錄 30 個週期</text>
+<text x="1018" y="977" fill="#173C51" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="19.2" font-weight="400" text-anchor="start">核對遺失及重複筆數</text>
+<path d="M1325 861L1325 999" stroke="#baceD8" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="1342" y="865" width="51" height="33" rx="6" fill="#10354E" stroke="none" stroke-width="1.8"/>
+<text x="1367.5" y="888.5" fill="#FFFFFF" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="19" font-weight="700" text-anchor="middle">T5</text>
+<text x="1407" y="893" fill="#10354E" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="24" font-weight="700" text-anchor="start">失效與回退</text>
+<text x="1342" y="941" fill="#173C51" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="19.2" font-weight="400" text-anchor="start">注入錯誤並刷回基準版</text>
+<text x="1342" y="977" fill="#173C51" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="19.2" font-weight="400" text-anchor="start">確認通訊與分類恢復</text>
+</g>
+</svg>

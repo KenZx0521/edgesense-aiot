@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1680" height="1050" viewBox="0 0 1680 1050" role="img" aria-labelledby="title description">
 <title id="title">EdgeSense · 模式 B 虛實混合主架構</title>
-<desc id="description">PC 執行 Python 排程、QEMU 感測 MCU 和串列橋接。STM32 從 USB 取得資料，在板上統計。Pi 經局域網接收特徵並分類、授權及儲存。PC 端不做線上推論。</desc>
+<desc id="description">PC 執行 Python 排程、QEMU 感測 MCU 和串列橋接。H753ZI 從 USB 取得資料，在板上統計。Pi 經局域網接收特徵並分類、授權及儲存。PC 端不做線上推論。</desc>
 <g id="heading">
 <rect x="0" y="0" width="1680" height="1050" rx="0" fill="#FFFFFF" stroke="none" stroke-width="1.8"/>
 <rect x="28" y="26" width="54" height="54" rx="13" fill="#006F66" stroke="none" stroke-width="1.8"/>
@@ -10,7 +10,7 @@
 <text x="100" y="69" fill="#10354E" font-family="Inter, Noto Sans CJK TC, Microsoft JhengHei, sans-serif" font-size="44" font-weight="700" text-anchor="start">EdgeSense</text>
 <path d="M366 34L366 74" stroke="#C8D9E3" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
 <text x="388" y="68" fill="#10354E" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="37" font-weight="700" text-anchor="start">模式 B　虛實混合主架構</text>
-<text x="32" y="119" fill="#385A6E" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="23" font-weight="400" text-anchor="start">虛擬感測端產生資料幀，實體 STM32 計算特徵，Pi 5 負責本地推論與命令授權。</text>
+<text x="32" y="119" fill="#385A6E" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="23" font-weight="400" text-anchor="start">Phase 7 由 H753ZI 計算特徵，Pi 5 負責推論與授權。Phase 9 另加板端 TinyML 比對，維持相同接線。</text>
 <path d="M1044.0 52.0L1084.08 52.0" stroke="#006F66" stroke-width="4.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M1095 52L1081.0 59.14L1081.0 44.86Z" stroke="#006F66" stroke-width="1" fill="#006F66" stroke-linecap="round" stroke-linejoin="round"/>
 <text x="1110" y="61" fill="#006F66" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="22" font-weight="700" text-anchor="start">感測資料</text>
@@ -42,7 +42,7 @@
 <path d="M28 2V7M28 33V38M2 28H7M33 28H38" stroke="#FFFFFF" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
 </g>
 <text x="686" y="202" fill="#FFFFFF" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="29" font-weight="700" text-anchor="start">STM32 實板</text>
-<text x="686" y="237" fill="#D7EAF5" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="20" font-weight="400" text-anchor="start">NUCLEO-F439ZI  /  Zephyr</text>
+<text x="686" y="237" fill="#D7EAF5" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="20" font-weight="400" text-anchor="start">NUCLEO-H753ZI  /  Zephyr</text>
 <rect x="1165" y="158" width="487" height="672" rx="16" fill="#F0F6FB" stroke="#ABC9DD" stroke-width="2"/>
 <rect x="1165" y="158" width="487" height="100" rx="16" fill="#12649A" stroke="none" stroke-width="1.8"/>
 <rect x="1165" y="230" width="487" height="28" rx="0" fill="#12649A" stroke="none" stroke-width="1.8"/>

@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1680" height="1050" viewBox="0 0 1680 1050" role="img" aria-labelledby="title description">
 <title id="title">EdgeSense · Phase 7 主展示與獨立驗收接線</title>
-<desc id="description">上圖為模式 B，開發電腦經 USB 接到 STM32。下圖為模式 C，把同一條 USB 改接 Pi，PC 與 QEMU 關閉。兩種模式皆保留兩條網路線和本地交換器。</desc>
+<desc id="description">上圖為模式 B，開發電腦經 USB 接到 NUCLEO-H753ZI。下圖為模式 C，把同一條 USB 改接 Pi，PC 與 QEMU 關閉。兩種模式皆保留兩條網路線和本地交換器。</desc>
 <g id="heading">
 <rect x="0" y="0" width="1680" height="1050" rx="0" fill="#FFFFFF" stroke="none" stroke-width="1.8"/>
 <rect x="28" y="26" width="54" height="54" rx="13" fill="#006F66" stroke="none" stroke-width="1.8"/>
@@ -17,7 +17,7 @@
 <path d="M1391 52L1376.0 59.65L1376.0 44.35Z" stroke="#12649A" stroke-width="1" fill="#12649A" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M1337 52L1352.0 44.35L1352.0 59.65Z" stroke="#12649A" stroke-width="1" fill="#12649A" stroke-linecap="round" stroke-linejoin="round"/>
 <text x="1406" y="61" fill="#12649A" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="21" font-weight="700" text-anchor="start">有線 LAN 雙向通訊</text>
-<text x="30" y="117" fill="#385A6E" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="23" font-weight="400" text-anchor="start">兩種接法分開執行。STM32 的 CN1 一次只接一台 USB 主機，Pi 5 持續使用獨立的 USB-C 電源。</text>
+<text x="30" y="117" fill="#385A6E" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="23" font-weight="400" text-anchor="start">H753ZI 的 CN1 每次只接一台 USB 主機，Pi 5 使用獨立電源。Phase 9 燒錄後可沿用這兩種接法。</text>
 </g>
 <g transform="translate(0,0)">
 <rect x="28" y="147" width="1624" height="336" rx="15" fill="#EDF8F5" stroke="#BCDAD4" stroke-width="1.9"/>
@@ -131,7 +131,7 @@
 </g>
 </g>
 <text x="764" y="272" fill="#10354E" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="26" font-weight="700" text-anchor="start">STM32 實板</text>
-<text x="764" y="308" fill="#385A6E" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="20.5" font-weight="400" text-anchor="start">NUCLEO-F439ZI</text>
+<text x="764" y="308" fill="#385A6E" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="20.5" font-weight="400" text-anchor="start">NUCLEO-H753ZI</text>
 <path d="M638 328L981 328" stroke="#C6D8DE" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
 <text x="640" y="360" fill="#10354E" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="20" font-weight="700" text-anchor="start">CN1 · USB 輸入      CN14 · LAN</text>
 <rect x="1263" y="226" width="366" height="151" rx="12" fill="#FFFFFF" stroke="#B6CDD4" stroke-width="2"/>
@@ -278,7 +278,7 @@
 <path d="M442.0 295.0L605.74 295.0" stroke="#006F66" stroke-width="5.3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M619 295L602.0 303.67L602.0 286.33Z" stroke="#006F66" stroke-width="1" fill="#006F66" stroke-linecap="round" stroke-linejoin="round"/>
 <text x="530" y="255" fill="#006F66" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="22" font-weight="700" text-anchor="middle">PC → CN1</text>
-<text x="530" y="333" fill="#006F66" font-family="Inter, Noto Sans CJK TC, Microsoft JhengHei, sans-serif" font-size="19" font-weight="700" text-anchor="middle">ST-LINK VCP</text>
+<text x="530" y="333" fill="#006F66" font-family="Inter, Noto Sans CJK TC, Microsoft JhengHei, sans-serif" font-size="19" font-weight="700" text-anchor="middle">STLINK-V3E</text>
 <text x="530" y="361" fill="#006F66" font-family="Inter, Noto Sans CJK TC, Microsoft JhengHei, sans-serif" font-size="19" font-weight="700" text-anchor="middle">Micro-B</text>
 <text x="55" y="430" fill="#173C51" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="22" font-weight="400" text-anchor="start">USB 由 PC 供電與傳輸。停掉 QEMU 後，實板仍有電，但不再收到新感測幀。</text>
 <rect x="1284" y="407" width="322" height="33" rx="6" fill="#D5EFE7" stroke="none" stroke-width="1.8"/>
@@ -396,7 +396,7 @@
 </g>
 </g>
 <text x="764" y="272" fill="#10354E" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="26" font-weight="700" text-anchor="start">STM32 實板</text>
-<text x="764" y="308" fill="#385A6E" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="20.5" font-weight="400" text-anchor="start">NUCLEO-F439ZI</text>
+<text x="764" y="308" fill="#385A6E" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="20.5" font-weight="400" text-anchor="start">NUCLEO-H753ZI</text>
 <path d="M638 328L981 328" stroke="#C6D8DE" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
 <text x="640" y="360" fill="#10354E" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="20" font-weight="700" text-anchor="start">CN1 · USB 輸入      CN14 · LAN</text>
 <rect x="1263" y="226" width="366" height="151" rx="12" fill="#FFFFFF" stroke="#B6CDD4" stroke-width="2"/>

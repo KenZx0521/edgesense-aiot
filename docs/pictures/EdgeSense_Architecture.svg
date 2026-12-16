@@ -1,0 +1,234 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1680" height="1050" viewBox="0 0 1680 1050" role="img" aria-labelledby="title description">
+<title id="title">EdgeSense PC 基準架構 · Phase 0–5</title>
+<desc id="description">電腦重播 UCI 液壓資料給 STM32。實板透過 Mosquitto 上傳遙測、週期特徵、狀態與回覆。後端分類後向 System One 取得建議，只有通過政策的 BOOST 能傳回裝置。PostgreSQL 保存紀錄，Grafana 顯示實際回報間隔。QEMU 測試共用韌體，Python 模擬器可替代裝置收發 MQTT。</desc>
+<g id="heading">
+<rect x="0" y="0" width="1680" height="1050" rx="0" fill="#FFFFFF" stroke="none" stroke-width="1.8"/>
+<rect x="28" y="26" width="54" height="54" rx="13" fill="#006F66" stroke="none" stroke-width="1.8"/>
+<g transform="translate(35,33) scale(1)" fill="none">
+<path d="M2 20H9L14 9L21 32L27 4L32 20H39" stroke="#FFFFFF" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="100" y="69" fill="#10354E" font-family="Inter, Noto Sans CJK TC, Microsoft JhengHei, sans-serif" font-size="44" font-weight="700" text-anchor="start">EdgeSense</text>
+<path d="M366 34L366 74" stroke="#C8D9E3" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="388" y="69" fill="#10354E" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="38" font-weight="700" text-anchor="start">PC 基準架構 · Phase 0–5</text>
+<text x="30" y="112" fill="#385A6E" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="23" font-weight="400" text-anchor="start">偵測液壓泵浦內洩後，系統可短暫提高遙測回報頻率。取樣頻率與泵浦運作維持不變。</text>
+<path d="M878.0 56.0L920.64 56.0" stroke="#12649A" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M930 56L918.0 62.12L918.0 49.88Z" stroke="#12649A" stroke-width="1" fill="#12649A" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="944" y="63" fill="#12649A" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="21" font-weight="700" text-anchor="start">資料與回覆</text>
+<path d="M1085.0 56.0L1127.64 56.0" stroke="#006F66" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1137 56L1125.0 62.12L1125.0 49.88Z" stroke="#006F66" stroke-width="1" fill="#006F66" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1151" y="63" fill="#006F66" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="21" font-weight="700" text-anchor="start">模型推論</text>
+<path d="M1270.0 56.0L1312.64 56.0" stroke="#AF490D" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1322 56L1310.0 62.12L1310.0 49.88Z" stroke="#AF490D" stroke-width="1" fill="#AF490D" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1336" y="63" fill="#AF490D" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="21" font-weight="700" text-anchor="start">核准的指令</text>
+<path d="M1476.0 56.0L1518.64 56.0" stroke="#546D7F" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="8 8"/>
+<path d="M1528 56L1516.0 62.12L1516.0 49.88Z" stroke="#546D7F" stroke-width="1" fill="#546D7F" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1542" y="63" fill="#546D7F" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="21" font-weight="700" text-anchor="start">無板測試</text>
+</g>
+<g id="uci-and-replay">
+<rect x="28" y="145" width="401" height="150" rx="14" fill="#EDF5FA" stroke="#B7D0DF" stroke-width="1.8"/>
+<g transform="translate(49,164) scale(0.95)" fill="none">
+<path d="M6 4H25L34 13V36H6ZM25 4V13H34M10 24H15L19 17L23 29L26 24H30" stroke="#12649A" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="100" y="194" fill="#10354E" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="27" font-weight="700" text-anchor="start">UCI 液壓系統資料</text>
+<text x="53" y="237" fill="#173C51" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="22" font-weight="400" text-anchor="start">Python 讀取 6 通道的原始數值</text>
+<text x="53" y="271" fill="#173C51" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="22" font-weight="400" text-anchor="start">透過 pySerial 每秒重播 1 幀</text>
+</g>
+<g id="mqtt-device-simulator">
+<rect x="564" y="145" width="349" height="150" rx="14" fill="#F6F9FC" stroke="#829BAC" stroke-width="2.2" stroke-dasharray="9 7"/>
+<g transform="translate(585,164) scale(0.96)" fill="none">
+<rect x="2" y="4" width="36" height="25" rx="3" fill="none" stroke="#546D7F" stroke-width="2.6"/>
+<path d="M14 35H26M20 29V35M13 11L8 16L13 21M27 11L32 16L27 21M22 10L18 22" stroke="#546D7F" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="632" y="194" fill="#10354E" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="25" font-weight="700" text-anchor="start">Python 裝置模擬器</text>
+<text x="589" y="237" fill="#173C51" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="22" font-weight="400" text-anchor="start">代替實板收發 MQTT 訊息</text>
+<text x="589" y="271" fill="#173C51" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="22" font-weight="400" text-anchor="start">測試多裝置負載與重送</text>
+</g>
+<g id="local-inference">
+<rect x="1048" y="145" width="604" height="150" rx="14" fill="#E8F6F1" stroke="#A5D6C9" stroke-width="1.8"/>
+<g transform="translate(1071,164) scale(0.96)" fill="none">
+<path d="M9 20H15V7H28M15 20H28M15 20V33H28" stroke="#006F66" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="5" cy="20" r="3.7" fill="none" stroke="#006F66" stroke-width="2.6"/>
+<circle cx="32" cy="7" r="3.7" fill="none" stroke="#006F66" stroke-width="2.6"/>
+<circle cx="32" cy="20" r="3.7" fill="none" stroke="#006F66" stroke-width="2.6"/>
+<circle cx="32" cy="33" r="3.7" fill="none" stroke="#006F66" stroke-width="2.6"/>
+</g>
+<text x="1124" y="194" fill="#006F66" font-family="Inter, Noto Sans CJK TC, Microsoft JhengHei, sans-serif" font-size="28" font-weight="700" text-anchor="start">System One</text>
+<text x="1625" y="193" fill="#006F66" font-family="Inter, Noto Sans CJK TC, Microsoft JhengHei, sans-serif" font-size="21" font-weight="700" text-anchor="end">Ollama  /  D1-Omni 600M</text>
+<text x="1075" y="237" fill="#173C51" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="22" font-weight="400" text-anchor="start">綜合內洩分數、近期告警、資料品質與交班備註</text>
+<text x="1075" y="271" fill="#173C51" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="22" font-weight="400" text-anchor="start">回傳 KEEP、BOOST 或 REVIEW 的建議及機率</text>
+</g>
+<g id="inputs-and-inference">
+<path d="M68.0 297.0L68.0 367.08" stroke="#12649A" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M68 378L60.86 364.0L75.14 364.0Z" stroke="#12649A" stroke-width="1" fill="#12649A" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="88" y="346" fill="#12649A" font-family="Inter, Noto Sans CJK TC, Microsoft JhengHei, sans-serif" font-size="22" font-weight="700" text-anchor="start">USB VCP  /  UART 115200</text>
+<path d="M609.0 307.75L609.0 367.86" stroke="#546D7F" stroke-width="3.6" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="8 8"/>
+<path d="M609 378L602.37 365.0L615.63 365.0Z" stroke="#546D7F" stroke-width="1" fill="#546D7F" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M609 298L615.63 311.0L602.37 311.0Z" stroke="#546D7F" stroke-width="1" fill="#546D7F" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="633" y="346" fill="#546D7F" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="21" font-weight="700" text-anchor="start">沿用相同的 MQTT 契約</text>
+<path d="M1093.0 380.0L1093.0 307.92" stroke="#006F66" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1093 297L1100.14 311.0L1085.86 311.0Z" stroke="#006F66" stroke-width="1" fill="#006F66" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1114" y="346" fill="#006F66" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="22" font-weight="700" text-anchor="start">分類結果與情境</text>
+<path d="M1420.0 297.0L1420.0 367.08" stroke="#006F66" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1420 378L1412.86 364.0L1427.14 364.0Z" stroke="#006F66" stroke-width="1" fill="#006F66" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1441" y="346" fill="#006F66" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="22" font-weight="700" text-anchor="start">決策建議</text>
+</g>
+<g id="stm32-board">
+<rect x="28" y="380" width="401" height="386" rx="15" fill="#10354E" stroke="none" stroke-width="1.8"/>
+<g transform="translate(50,400) scale(1)" fill="none">
+<rect x="7" y="7" width="26" height="26" rx="3" fill="none" stroke="#6FEBCE" stroke-width="2.6"/>
+<rect x="14" y="14" width="12" height="12" rx="1" fill="none" stroke="#6FEBCE" stroke-width="2.5"/>
+<path d="M12 2V7M12 33V38M2 12H7M33 12H38" stroke="#6FEBCE" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M20 2V7M20 33V38M2 20H7M33 20H38" stroke="#6FEBCE" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M28 2V7M28 33V38M2 28H7M33 28H38" stroke="#6FEBCE" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="105" y="432" fill="#FFFFFF" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="29" font-weight="700" text-anchor="start">STM32 實板</text>
+<text x="53" y="472" fill="#D7EAF5" font-family="Inter, Noto Sans CJK TC, Microsoft JhengHei, sans-serif" font-size="20" font-weight="400" text-anchor="start">NUCLEO-H753ZI  ·  Zephyr 4.5.0 / C</text>
+<path d="M53 491L404 491" stroke="#43677A" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="53" y="527" fill="#FFFFFF" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="23" font-weight="700" text-anchor="start">檢查 CRC-32 與週期內秒序</text>
+<text x="53" y="562" fill="#D7EAF5" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="22" font-weight="400" text-anchor="start">每個完整週期（60 秒）產生</text>
+<text x="53" y="594" fill="#D7EAF5" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="22" font-weight="400" text-anchor="start">6 通道 × 4 項統計量，共 24 維</text>
+<rect x="49" y="618" width="359" height="127" rx="10" fill="#174D60" stroke="none" stroke-width="1.8"/>
+<text x="66" y="650" fill="#6FEBCE" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="21" font-weight="700" text-anchor="start">BOOST 啟用 30 秒後自動復原</text>
+<path d="M86 694L86 677" stroke="#D7EAF5" stroke-width="3.1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M109 694L109 677" stroke="#D7EAF5" stroke-width="3.1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M132 694L132 677" stroke="#D7EAF5" stroke-width="3.1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M317 694L317 677" stroke="#D7EAF5" stroke-width="3.1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M340 694L340 677" stroke="#D7EAF5" stroke-width="3.1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M363 694L363 677" stroke="#D7EAF5" stroke-width="3.1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M386 694L386 677" stroke="#D7EAF5" stroke-width="3.1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M155.0 694L155.0 668" stroke="#6FEBCE" stroke-width="2.55" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M159.6 694L159.6 668" stroke="#6FEBCE" stroke-width="2.55" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M164.2 694L164.2 668" stroke="#6FEBCE" stroke-width="2.55" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M168.8 694L168.8 668" stroke="#6FEBCE" stroke-width="2.55" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M173.4 694L173.4 668" stroke="#6FEBCE" stroke-width="2.55" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M178.0 694L178.0 668" stroke="#6FEBCE" stroke-width="2.55" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M182.6 694L182.6 668" stroke="#6FEBCE" stroke-width="2.55" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M187.2 694L187.2 668" stroke="#6FEBCE" stroke-width="2.55" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M191.8 694L191.8 668" stroke="#6FEBCE" stroke-width="2.55" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M196.4 694L196.4 668" stroke="#6FEBCE" stroke-width="2.55" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M201.0 694L201.0 668" stroke="#6FEBCE" stroke-width="2.55" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M205.6 694L205.6 668" stroke="#6FEBCE" stroke-width="2.55" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M210.2 694L210.2 668" stroke="#6FEBCE" stroke-width="2.55" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M214.8 694L214.8 668" stroke="#6FEBCE" stroke-width="2.55" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M219.39999999999998 694L219.39999999999998 668" stroke="#6FEBCE" stroke-width="2.55" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M224.0 694L224.0 668" stroke="#6FEBCE" stroke-width="2.55" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M228.6 694L228.6 668" stroke="#6FEBCE" stroke-width="2.55" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M233.2 694L233.2 668" stroke="#6FEBCE" stroke-width="2.55" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M237.8 694L237.8 668" stroke="#6FEBCE" stroke-width="2.55" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M242.39999999999998 694L242.39999999999998 668" stroke="#6FEBCE" stroke-width="2.55" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M247.0 694L247.0 668" stroke="#6FEBCE" stroke-width="2.55" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M251.6 694L251.6 668" stroke="#6FEBCE" stroke-width="2.55" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M256.2 694L256.2 668" stroke="#6FEBCE" stroke-width="2.55" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M260.8 694L260.8 668" stroke="#6FEBCE" stroke-width="2.55" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M265.4 694L265.4 668" stroke="#6FEBCE" stroke-width="2.55" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M270.0 694L270.0 668" stroke="#6FEBCE" stroke-width="2.55" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M274.6 694L274.6 668" stroke="#6FEBCE" stroke-width="2.55" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M279.2 694L279.2 668" stroke="#6FEBCE" stroke-width="2.55" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M283.79999999999995 694L283.79999999999995 668" stroke="#6FEBCE" stroke-width="2.55" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M288.4 694L288.4 668" stroke="#6FEBCE" stroke-width="2.55" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M66 696L390 696" stroke="#93C3CB" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="109" y="726" fill="#FFFFFF" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="20" font-weight="700" text-anchor="middle">每 5 秒</text>
+<text x="222" y="726" fill="#6FEBCE" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="20" font-weight="700" text-anchor="middle">每 1 秒</text>
+<text x="351" y="726" fill="#FFFFFF" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="20" font-weight="700" text-anchor="middle">每 5 秒</text>
+</g>
+<g id="mosquitto">
+<rect x="564" y="380" width="349" height="386" rx="15" fill="#FFFFFF" stroke="#B7D0DF" stroke-width="2.1"/>
+<g transform="translate(586,401) scale(1)" fill="none">
+<path d="M15 17L9 10M25 17L31 10M15 23L9 30M25 23L31 30" stroke="#12649A" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="6" cy="7" r="3.7" fill="none" stroke="#12649A" stroke-width="2.6"/>
+<circle cx="6" cy="33" r="3.7" fill="none" stroke="#12649A" stroke-width="2.6"/>
+<circle cx="34" cy="7" r="3.7" fill="none" stroke="#12649A" stroke-width="2.6"/>
+<circle cx="34" cy="33" r="3.7" fill="none" stroke="#12649A" stroke-width="2.6"/>
+<circle cx="20" cy="20" r="6.2" fill="none" stroke="#12649A" stroke-width="2.6"/>
+</g>
+<text x="642" y="432" fill="#10354E" font-family="Inter, Noto Sans CJK TC, Microsoft JhengHei, sans-serif" font-size="29" font-weight="700" text-anchor="start">Mosquitto</text>
+<text x="589" y="472" fill="#385A6E" font-family="Inter, Noto Sans CJK TC, Microsoft JhengHei, sans-serif" font-size="22" font-weight="400" text-anchor="start">MQTT 3.1.1   /   QoS 1</text>
+<rect x="583" y="495" width="311" height="129" rx="9" fill="#EDF5FA" stroke="none" stroke-width="1.8"/>
+<text x="602" y="531" fill="#12649A" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="23" font-weight="700" text-anchor="start">裝置上行</text>
+<text x="602" y="569" fill="#173C51" font-family="Inter, Noto Sans CJK TC, Microsoft JhengHei, sans-serif" font-size="22" font-weight="400" text-anchor="start">telemetry  /  cycle</text>
+<text x="602" y="601" fill="#173C51" font-family="Inter, Noto Sans CJK TC, Microsoft JhengHei, sans-serif" font-size="22" font-weight="400" text-anchor="start">status  /  ack</text>
+<rect x="583" y="639" width="311" height="106" rx="9" fill="#FFF1E3" stroke="none" stroke-width="1.8"/>
+<text x="602" y="679" fill="#AF490D" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="23" font-weight="700" text-anchor="start">後端下行</text>
+<text x="602" y="718" fill="#173C51" font-family="Inter, Noto Sans CJK TC, Microsoft JhengHei, sans-serif" font-size="22" font-weight="700" text-anchor="start">cmd   /   BOOST</text>
+</g>
+<g id="backend">
+<rect x="1048" y="380" width="604" height="386" rx="15" fill="#FFFFFF" stroke="#A5D6C9" stroke-width="2.1"/>
+<g transform="translate(1073,401) scale(1)" fill="none">
+<rect x="3" y="4" width="34" height="13" rx="3" fill="none" stroke="#006F66" stroke-width="2.5"/>
+<rect x="3" y="23" width="34" height="13" rx="3" fill="none" stroke="#006F66" stroke-width="2.5"/>
+<path d="M9 10.5H11M9 29.5H11M25 10.5H31M25 29.5H31" stroke="#006F66" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="1126" y="432" fill="#10354E" font-family="Inter, Noto Sans CJK TC, Microsoft JhengHei, sans-serif" font-size="28" font-weight="700" text-anchor="start">FastAPI  +  Paho MQTT</text>
+<rect x="1506" y="402" width="120" height="33" rx="6" fill="#E8F6F1" stroke="none" stroke-width="1.8"/>
+<text x="1566.0" y="425.5" fill="#006F66" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="19" font-weight="700" text-anchor="middle">單一後端</text>
+<path d="M1074 454L1626 454" stroke="#C8D9E3" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="1093" cy="487" r="17" fill="#E8F6F1" stroke="none" stroke-width="2"/>
+<text x="1093" y="494" fill="#006F66" font-family="Inter, Noto Sans CJK TC, Microsoft JhengHei, sans-serif" font-size="19" font-weight="700" text-anchor="middle">1</text>
+<text x="1126" y="495" fill="#006F66" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="23" font-weight="700" text-anchor="start">驗證訊息、去重並執行 Random Forest</text>
+<text x="1126" y="527" fill="#173C51" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="21" font-weight="400" text-anchor="start">用 24 維特徵區分無內洩、輕微內洩與嚴重內洩。</text>
+<circle cx="1093" cy="572" r="17" fill="#E8F6F1" stroke="none" stroke-width="2"/>
+<text x="1093" y="579" fill="#006F66" font-family="Inter, Noto Sans CJK TC, Microsoft JhengHei, sans-serif" font-size="19" font-weight="700" text-anchor="middle">2</text>
+<text x="1126" y="580" fill="#006F66" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="23" font-weight="700" text-anchor="start">採用通過評估的 System One 或規則</text>
+<text x="1126" y="612" fill="#173C51" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="21" font-weight="400" text-anchor="start">推論逾時 2 秒或最高機率低於 0.80，轉由人工複核。</text>
+<rect x="1065" y="638" width="570" height="107" rx="9" fill="#FFF1E3" stroke="none" stroke-width="1.8"/>
+<circle cx="1093" cy="671" r="17" fill="#FFDDBB" stroke="none" stroke-width="2"/>
+<text x="1093" y="678" fill="#AF490D" font-family="Inter, Noto Sans CJK TC, Microsoft JhengHei, sans-serif" font-size="19" font-weight="700" text-anchor="middle">3</text>
+<text x="1126" y="679" fill="#AF490D" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="23" font-weight="700" text-anchor="start">由後端檢查政策，僅放行有效的 BOOST</text>
+<text x="1126" y="711" fill="#173C51" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="21" font-weight="400" text-anchor="start">KEEP 只記錄，REVIEW 建立複核事件。</text>
+</g>
+<g id="network">
+<path d="M431.0 555.0L551.08 555.0" stroke="#12649A" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M562 555L548.0 562.14L548.0 547.86Z" stroke="#12649A" stroke-width="1" fill="#12649A" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="496.5" y="536" fill="#12649A" font-family="Inter, Noto Sans CJK TC, Microsoft JhengHei, sans-serif" font-size="20" font-weight="700" text-anchor="middle">Ethernet</text>
+<text x="496.5" y="590" fill="#12649A" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="20" font-weight="700" text-anchor="middle">遙測與回覆</text>
+<path d="M562.0 691.0L441.92 691.0" stroke="#AF490D" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M431 691L445.0 683.86L445.0 698.14Z" stroke="#AF490D" stroke-width="1" fill="#AF490D" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="496.5" y="672" fill="#AF490D" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="20" font-weight="700" text-anchor="middle">限時指令</text>
+<text x="496.5" y="727" fill="#AF490D" font-family="Inter, Noto Sans CJK TC, Microsoft JhengHei, sans-serif" font-size="20" font-weight="700" text-anchor="middle">BOOST</text>
+<path d="M915.0 555.0L1035.08 555.0" stroke="#12649A" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1046 555L1032.0 562.14L1032.0 547.86Z" stroke="#12649A" stroke-width="1" fill="#12649A" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="980.5" y="536" fill="#12649A" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="20" font-weight="700" text-anchor="middle">訂閱</text>
+<text x="980.5" y="590" fill="#12649A" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="20" font-weight="700" text-anchor="middle">上行訊息</text>
+<path d="M1046.0 691.0L925.92 691.0" stroke="#AF490D" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M915 691L929.0 683.86L929.0 698.14Z" stroke="#AF490D" stroke-width="1" fill="#AF490D" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="980.5" y="672" fill="#AF490D" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="20" font-weight="700" text-anchor="middle">發布</text>
+<text x="980.5" y="727" fill="#AF490D" font-family="Inter, Noto Sans CJK TC, Microsoft JhengHei, sans-serif" font-size="20" font-weight="700" text-anchor="middle">cmd</text>
+</g>
+<g id="verification-and-observability">
+<path d="M68 768L68 846" stroke="#546D7F" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="8 8"/>
+<text x="88" y="814" fill="#546D7F" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="21" font-weight="700" text-anchor="start">共用 C 程式碼，分別編譯</text>
+<path d="M1093.0 768.0L1093.0 836.08" stroke="#12649A" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1093 847L1085.86 833.0L1100.14 833.0Z" stroke="#12649A" stroke-width="1" fill="#12649A" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1114" y="814" fill="#12649A" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="22" font-weight="700" text-anchor="start">寫入遙測、分類、決策、指令與回覆</text>
+<rect x="28" y="849" width="401" height="145" rx="14" fill="#F6F9FC" stroke="#829BAC" stroke-width="2.2" stroke-dasharray="9 7"/>
+<g transform="translate(49,866) scale(0.96)" fill="none">
+<path d="M13 4H27M16 4V16L5 32Q3 36 9 36H31Q37 36 35 32L24 16V4M12 23H28M17 29H18M25 32H26" stroke="#546D7F" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="100" y="896" fill="#10354E" font-family="Inter, Noto Sans CJK TC, Microsoft JhengHei, sans-serif" font-size="27" font-weight="700" text-anchor="start">QEMU</text>
+<text x="404" y="896" fill="#546D7F" font-family="Inter, Noto Sans CJK TC, Microsoft JhengHei, sans-serif" font-size="21" font-weight="700" text-anchor="end">mps2/an385</text>
+<text x="53" y="938" fill="#173C51" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="21" font-weight="400" text-anchor="start">獨立測試解析、統計與指令狀態機</text>
+<text x="53" y="971" fill="#173C51" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="21" font-weight="400" text-anchor="start">網路與實際時序留給 STM32 驗收</text>
+<rect x="564" y="849" width="349" height="145" rx="14" fill="#EDF5FA" stroke="#B7D0DF" stroke-width="1.8"/>
+<g transform="translate(585,866) scale(0.95)" fill="none">
+<path d="M5 3V35H37M12 29V23M22 29V19M32 29V12M11 16L19 9L24 12L34 3" stroke="#12649A" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="637" y="896" fill="#10354E" font-family="Inter, Noto Sans CJK TC, Microsoft JhengHei, sans-serif" font-size="28" font-weight="700" text-anchor="start">Grafana</text>
+<text x="589" y="938" fill="#173C51" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="22" font-weight="400" text-anchor="start">對照預期與實際回報間隔</text>
+<text x="589" y="971" fill="#173C51" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="22" font-weight="400" text-anchor="start">追蹤裝置回覆及複核原因</text>
+<path d="M1046.0 924.0L925.92 924.0" stroke="#12649A" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M915 924L929.0 916.86L929.0 931.14Z" stroke="#12649A" stroke-width="1" fill="#12649A" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="980" y="904" fill="#12649A" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="20" font-weight="700" text-anchor="middle">唯讀查詢</text>
+<rect x="1048" y="849" width="604" height="145" rx="14" fill="#EDF5FA" stroke="#B7D0DF" stroke-width="1.8"/>
+<g transform="translate(1071,866) scale(0.95)" fill="none">
+<path d="M4 9C4 0.8 36 0.8 36 9C36 17.2 4 17.2 4 9V31C4 39.2 36 39.2 36 31V9M4 20C4 28.2 36 28.2 36 20" stroke="#12649A" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="1124" y="896" fill="#10354E" font-family="Inter, Noto Sans CJK TC, Microsoft JhengHei, sans-serif" font-size="28" font-weight="700" text-anchor="start">PostgreSQL</text>
+<text x="1075" y="938" fill="#173C51" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="22" font-weight="400" text-anchor="start">以 cmd_id 關聯指令、裝置回覆與執行紀錄</text>
+<text x="1075" y="971" fill="#173C51" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="22" font-weight="400" text-anchor="start">追蹤套用、拒絕或復原狀態，保留模型與政策版本</text>
+</g>
+<g id="deployment">
+<text x="28" y="1034" fill="#006F66" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="20" font-weight="700" text-anchor="start">部署環境</text>
+<path d="M129 1017L129 1038" stroke="#C8D9E3" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="149" y="1034" fill="#385A6E" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="20" font-weight="400" text-anchor="start">Ubuntu 24.04 LTS 主機執行重播與 Ollama。Docker Compose 管理 Mosquitto、後端、PostgreSQL 與 Grafana。實板透過隔離區網連線。</text>
+</g>
+</svg>

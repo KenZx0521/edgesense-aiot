@@ -4,11 +4,11 @@
 **專案名稱　EdgeSense**  
 **中文全名**　結合虛擬感測 MCU 與邊緣決策的工業物聯網監控平台  
 **英文全名**　EdgeSense — Hybrid Industrial AIoT and Edge Decision Platform  
-**文件版本**　v1.2 虛實混合版・實驗時程修訂　2026 年 12 月 16 日　建議儲存庫名稱 `edgesense-aiot`
+**文件版本**　v1.2　H753ZI 與 TinyML 版　2026 年 12 月 17 日　建議儲存庫名稱 `edgesense-aiot`
 
 ## 01　從異常判斷到裝置回覆
 
-液壓泵浦疑似內洩，是否值得多收集 30 秒的細節？主展示由 PC 上的 QEMU 模擬感測 MCU，實體 STM32 計算特徵，Raspberry Pi 5 在本機分類、決策與記錄。
+液壓泵浦疑似內洩，是否值得多收集 30 秒的細節？主展示由 PC 上的 QEMU 模擬感測 MCU，NUCLEO-H753ZI 計算特徵，Raspberry Pi 5 在本機分類、決策與記錄。
 
 > **主展示 B**　核准後，STM32 將回報間隔由 5 秒縮至 1 秒，30 秒後自行復原。**獨立驗收 C**　改由 Pi 供應資料，關閉 PC 與 QEMU，另做 24 小時長測。
 
@@ -24,10 +24,11 @@
 | Phase 5　可靠度與交付 | 09–10 | D 測中斷與補送，再從空環境重跑展示。 | H3、S7、回歸 |
 | Phase 6　虛擬感測與推論 | 11–14 | E1、E2 比對推論。E3 驗證重播，E4 測感測韌體。 | G1、G2、P6-20 |
 | Phase 7　混合與獨立驗收 | 15–17 | M1–M3 展示混合架構，F1、F2 驗證獨立運行。 | M1–M3、G3、G4 |
+| Phase 9　TinyML 擴展 | 18–21 | H753ZI 執行 INT8 分類，與 Pi 比對。 | T1–T5 |
 
-**投入規劃**　[第 2 頁實驗時程](#lab-weeks)列出 18 週、90 項任務，每週 12 小時，合計 216 小時。[第 38 頁選配實驗](#lab-optional)另估。文中門檻均待實測。
+**投入規劃**　[第 2 頁時程](#lab-weeks)涵蓋主線 216 小時與 [Phase 9 TinyML](#phase9) 48 小時。共 22 週、110 項、264 小時。[Phase 8 選配](#lab-optional)另估。驗收數據待測。
 
-**架構與接線**　[第 13 頁用板](#phase-hardware)、[第 15 頁基準](#architecture)、[第 28 頁主架構](#edge-architecture)、[第 31 頁接線](#phase7-wiring)。採購見附錄 B、C。
+**架構與接線**　[第 13 頁用板](#phase-hardware)、[第 15 頁基準](#architecture)、[第 28 頁主架構](#edge-architecture)、[第 31 頁接線](#phase7-wiring)。採購見第 45、46 頁。
 
 <!-- PAGE 02 / EXPERIMENT CALENDAR -->
 <a id="lab-weeks"></a>
@@ -40,7 +41,7 @@
 |---|---|---|---|---|
 | Phase 0 | [W00](#lab-ref-3) | **環境驗證**　建置雙目標，啟動模型與服務 | P0-01–05 | QEMU 輸出、服務與模型回應 |
 | Phase 1 | [W01](#lab-ref-8) | **資料準備**　對齊六通道，建立正常幀與壞幀 | P1-01–05 | S2／S3 測資、CRC 參考值 |
-| Phase 1 | [W02](#lab-ref-8) | **韌體容錯**　測分段、拒收、去重及恢復 | P1-06–10 | S1、S3 與 STM32 首幀紀錄 |
+| Phase 1 | [W02](#lab-ref-8) | **韌體容錯**　測分段、拒收、去重及恢復 | P1-06–10 | S1、S3 與 H753ZI 首幀紀錄 |
 | Phase 2 | [W03](#lab-ref-8) | **A　前置**　比對特徵，量測實板效能 | P2-01–05 | S2、H1 與 720 項誤差表 |
 | Phase 2 | [W04](#lab-ref-8) | **命令實測**　重送升頻命令，檢查自動復原 | P2-06–10 | H2 十輪結果、S5 命令檢查 |
 | Phase 3 | [W05](#lab-ref-9) | **負載實測**　模擬 1、10、50、100 台裝置 | P3-01–05 | S4 四組對帳、延遲與資源表 |
@@ -56,10 +57,14 @@
 | Phase 7 | [W15](#lab-ref-33) | **M1–M3　混合展示**　PC 上的 QEMU 接入實體雙板 | P7-M01–M05 | 追蹤 1,800 幀、故障與命令 |
 | Phase 7 | [W16](#lab-ref-34) | **F1a、F1b　獨立驗收**　PC 關機，Pi 重播並注入故障 | P7-01–05 | G3 開機、回退及故障復原 |
 | Phase 7 | [W17](#lab-ref-35) | **F2　獨立長測**　關閉注入，原速重播 24 小時 | P7-06–10 | G4 對帳 86,400 幀及 1,440 筆分類 |
+| Phase 9 | [W18](#phase9) | **T1　訓練與量化**　比較 FP32 與 INT8 的分類品質 | P9-01–05 | 模型摘要、混淆矩陣與測試向量 |
+| Phase 9 | [W19](#tiny-build) | **T2　實板部署**　燒錄 H753ZI，核對 INT8 輸出 | P9-06–10 | 30 組向量各跑三輪，比對 90 筆 |
+| Phase 9 | [W20](#tiny-test) | **T3、T4　效能與串接**　量測板端資源，接入 Pi 比對服務 | P9-11–15 | 300 次計時、記憶體與單週期試跑 |
+| Phase 9 | [W21](#tiny-test) | **T4、T5　整合與回退**　兩種模式分批比對，測試復原 | P9-16–20 | 60 組配對、12 輪故障與回退紀錄 |
 
 **W08 分工**　P4-08 執行 A，P4-09 執行 B，P4-10 執行 C1、C2。W15 使用模式 B，W16 與 W17 轉模式 C。
 
-[Phase 8 選配實驗 P8-E1 至 P8-E5](#lab-optional)另排時程，未計入 216 小時。
+[Phase 8 選配實驗 P8-E1 至 P8-E5](#lab-optional)另排時程。主線 216 小時，TinyML 擴展 48 小時，合計 264 小時。
 
 <!-- PAGE 03 / TECHNOLOGY STACK -->
 ## 02　最終技術選型
@@ -70,7 +75,7 @@
 
 | 層級 | 選定技術 | 選用理由與責任 |
 |---|---|---|
-| MCU | NUCLEO-F439ZI，Arm Cortex-M4 | 板載 ST-LINK 與 Ethernet。一條 USB 接重播，網路線接 MQTT。 |
+| MCU | NUCLEO-H753ZI，Arm Cortex-M7 | 最高 480 MHz，2 MB Flash、1 MB SRAM。STLINK-V3E 接重播，RJ45 傳 MQTT。 |
 | 韌體 | C、Zephyr 4.5.0、west、CMake | 共用解析與狀態機，以 Devicetree overlay 和 Kconfig 隔離板級差異。 |
 | 模擬 | QEMU `mps2/an385`、Zephyr、Python | 測試主控韌體，主展示另跑感測端韌體。Python MQTT 模擬裝置只供前期測試。 |
 | 公開資料 | UCI 液壓資料、Python、pySerial | 感測器模擬器預設原速重播 6 通道。合成故障另存，不混入模型評分。 |
@@ -86,7 +91,7 @@
 
 **只供實驗**　以 [Qwen2.5 1.5B](https://ollama.com/library/qwen2.5:1.5b) 作為生成式 LLM 對照組，比較單獨推論與混合路由。交付版不依賴它。各模型保存實際 digest，套件與映像在首次通過測試後鎖版。
 
-**延後投入**　ESP32 留給 Wi-Fi 需求。先測 Pi 的 CPU 版本，MCU 端 TinyML 與額外加速器留作後續實驗。沿用既有 UCI 資料。
+**Phase 9　TinyML。** 在 H753ZI 部署 INT8 小型神經網路，以 C 介面呼叫 TFLM 的 C++ 模組，與 Pi 的分類結果分開記錄。ESP32 和外接加速器留作選配。
 
 <!-- PAGE 04 / PHASE 0   /   WORKSTATION -->
 <a id="lab-ref-3"></a>
@@ -203,13 +208,13 @@ python -m pip freeze > ~/edgesense-lab/fw-requirements.txt
 
 ### P0-03　用相同範例做兩次建置（2 小時）
 
-以 [MPS2 AN385](https://docs.zephyrproject.org/latest/boards/arm/mps2/doc/index.html) 和 [NUCLEO-F439ZI](https://docs.zephyrproject.org/latest/boards/st/nucleo_f439zi/doc/index.html) 為目標，分開輸出。只有前者在 QEMU 執行，後者留待第 2 週驗證板端功能。
+以 [MPS2 AN385](https://docs.zephyrproject.org/latest/boards/arm/mps2/doc/index.html) 和 [NUCLEO-H753ZI](https://docs.zephyrproject.org/latest/boards/st/nucleo_h753zi/doc/index.html) 為目標，分開輸出。只有前者在 QEMU 執行，後者留待第 2 週驗證板端功能。
 
 ```bash
 source ~/edgesense-lab/fw/bin/activate
 cd ~/edgesense-lab/rtos/zephyr
 west build -p always -b mps2/an385 -d out/qemu samples/hello_world
-west build -p always -b nucleo_f439zi -d out/stm32 samples/hello_world
+west build -p always -b nucleo_h753zi -d out/stm32 samples/hello_world
 file out/{qemu,stm32}/zephyr/zephyr.elf
 west build -d out/qemu -t run
 ```
@@ -420,7 +425,7 @@ jq -e '.done and (.response | length > 0)' comparison.json
 <!-- PAGE 12 / DELIVERY PLAN -->
 ## 06　PC 與韌體基準計畫（第 0 至 10 週）
 
-基準版本每週 12 小時，含第 0 週共 132 小時。第 2 週首次使用實板，第 4 週驗證手動升頻。第 11 至 17 週再投入 84 小時。各階段需要哪些板卡和模擬器，見[第 13 頁對照表](#phase-hardware)。
+基準版本每週 12 小時，含第 0 週共 132 小時。第 2 週首次使用實板，第 4 週驗證手動升頻。第 11 至 17 週再投入 84 小時。TinyML 另加 48 小時。硬體與模擬器見[第 13 頁對照表](#phase-hardware)。
 
 | 週次 | 本週工作 | 週末可檢查的成果 |
 |---|---|---|
@@ -443,9 +448,9 @@ jq -e '.done and (.response | length > 0)' comparison.json
 <!-- PAGE 13 / 06A   /   SIMULATION AND HARDWARE -->
 <a id="phase-hardware"></a>
 
-## 06A　Phase 0–7　模擬與實體硬體對照
+## 06A　Phase 0–9　模擬與實體硬體對照
 
-第 2 週接上 STM32，第 11 週加入 Pi 5。第 15 週以模式 B 展示虛實混合，第 16–17 週另做模式 C 獨立驗收。
+第 2 週接上 H753ZI，第 11 週加入 Pi 5。Phase 8 依硬體選做。Phase 9 沿用兩板，W21 分批測試 B、C。
 
 | 階段與週次 | 開發 PC | QEMU（MCU） | QEMU（Arm64） | MQTT 裝置模擬器 | STM32 實板 | Pi 5 實板 | 感測輸入 |
 |---|---|---|---|---|---|---|---|
@@ -458,6 +463,8 @@ jq -e '.done and (.response | length > 0)' comparison.json
 | Phase 6<br>第 11–14 週・移植 | 必用<br>建置與串列橋接 | 必用<br>感測韌體測試 | 必用<br>預查後端映像 | 必用<br>Pi 上測試重送 | 免接板<br>比對輸出檔 | 必用<br>原生推論 | PC 與 Pi<br>模擬器比對 |
 | Phase 7 B<br>第 15 週・主展示 | 必用<br>排程與橋接 | 必用<br>虛擬感測 MCU | 停用 | 停用<br>實板收發 | 必用<br>由 PC 接入 VCP | 必用<br>本機全套服務 | PC 供應<br>經 QEMU |
 | Phase 7 C<br>第 16–17 週・獨立 | 關閉<br>不提供服務 | 停用 | 停用 | 停用<br>實板收發 | 必用<br>改接 Pi 的 VCP 線 | 必用<br>本機全套服務 | Pi 供應<br>直接重播 |
+| Phase 8<br>選配・另排 | 視實驗<br>測試與紀錄 | 選用<br>8A 對照 | — | — | 必用<br>主控板 | 選用<br>比對與儲存 | 依選項<br>重播或實測 |
+| Phase 9<br>第 18–21 週 | 必用<br>訓練與燒錄 | B 使用<br>C 關閉 | — | 停用<br>實板收發 | 必用<br>INT8 推論 | 必用<br>雙端比對 | B 或 C<br>原始重播 |
 
 **判讀方式**　「必用」表示該階段至少一項任務需要它。「—」表示無需使用。兩列 Phase 7 使用不同批次。
 
@@ -468,28 +475,28 @@ jq -e '.done and (.response | length > 0)' comparison.json
 <!-- PAGE 14 / HARDWARE -->
 ## 07　硬體選型與實機接線
 
-選用 [NUCLEO-F439ZI](https://www.st.com/en/evaluation-tools/nucleo-f439zi.html)。板上有 ST-LINK、虛擬串列埠與 RJ45，一條 USB 資料線加一條網路線就能分開傳送重播資料與 MQTT 訊息。[Zephyr 板卡文件](https://docs.zephyrproject.org/latest/boards/st/nucleo_f439zi/doc/index.html)列出 Cortex-M4、乙太網路 MAC、板載 PHY 與 UART 支援。
+選用 [NUCLEO-H753ZI](https://www.st.com/en/evaluation-tools/nucleo-h753zi.html)，板號 MB1364，晶片 STM32H753ZIT6。依 [Zephyr 板卡文件](https://docs.zephyrproject.org/latest/boards/st/nucleo_h753zi/doc/index.html)確認 Cortex-M7、UART3、Ethernet MAC 與 PHY。最高 480 MHz、2 MB Flash、1 MB SRAM，實際使用依時脈設定與記憶體分區量測。
 
 ### 用同一套 Zephyr 應用程式建置兩份韌體
 
 | 環境 | 實作與用途 | 驗證界線 |
 |---|---|---|
-| 實體 STM32 | Zephyr 目標 `nucleo_f439zi`。驗證串列接收、斷線恢復、LED 與記憶體用量。 | 用來確認真實網路行為與板上資源限制。 |
+| 實體 STM32 | Zephyr 目標 `nucleo_h753zi`。驗證串列接收、斷線恢復、LED 與記憶體用量。 | 用來確認真實網路行為與板上資源限制。 |
 | QEMU Arm | Zephyr 目標 `mps2/an385`。在 Cortex-M3 虛擬板上跑解析、特徵計算和命令狀態機。 | 與實機共用 C 程式碼，分別編譯。時序、腳位與網路驅動不等同 STM32。 |
 | ESP32 備案 | 若專案改以 Wi-Fi 為主，再評估實體 ESP32 與 ESP-IDF。 | [Espressif QEMU](https://github.com/espressif/esp-toolchain-docs/blob/main/qemu/README.md) 可用虛擬乙太網路，無法驗證 Wi-Fi 或 BLE。 |
 
-[QEMU 的 STM32 清單](https://www.qemu.org/docs/master/system/arm/stm32.html)未列出 F439ZI，且列明缺少 Ethernet 控制器。[Zephyr 的 AN385 文件](https://docs.zephyrproject.org/latest/boards/arm/mps2/doc/mps2_armv7m.html)明列支援 QEMU，適合作為第二個編譯目標。選 Zephyr 可共用執行緒、佇列和網路 API，第一版不必同時維護 ESP-IDF 和 STM32Cube 專案。
+[QEMU 的 STM32 清單](https://www.qemu.org/docs/master/system/arm/stm32.html)未列出 H753ZI，且列明缺少 Ethernet 控制器。[Zephyr 的 AN385 文件](https://docs.zephyrproject.org/latest/boards/arm/mps2/doc/mps2_armv7m.html)明列支援 QEMU，適合作為第二個編譯目標。選 Zephyr 可共用執行緒、佇列和網路 API，第一版不必同時維護 ESP-IDF 和 STM32Cube 專案。
 
 ### 材料與接線
 
 | 需備項目 | 數量及用途 |
 |---|---|
-| NUCLEO-F439ZI | 1 塊。使用板上燒錄器與 LED，無須外接除錯器。 |
+| NUCLEO-H753ZI | 1 塊。板載 STLINK-V3E 與 LED，無須外接除錯器。 |
 | USB 資料線 | 1 條，電腦端依接口選 A 或 C，板端 Micro-B 接 ST-LINK CN1。 |
 | RJ45 網路線 | 1 條，從 CN14 接到與電腦互通的測試區網。若電腦直連且缺網路孔，另備 USB 網卡。 |
 | 電腦與網路 | 沿用現有電腦及路由器。建議 Linux，先確認可執行容器與本機推論。 |
 
-依 [ST UM1974，第 7.9 節及 Ethernet 章節](https://www.st.com/resource/en/user_manual/um1974-stm32-nucleo144-boards-mb1137-stmicroelectronics.pdf) 核對 MB1137 版次、USART3 的 PD8/PD9 與 VCP 路由。使用 Ethernet 時確認 JP6、JP7 接通。首批硬體以 **NT$2,000** 為上限。各項料號、購買連結與預算試算見附錄 B。
+依 [ST UM2407](https://www.st.com/resource/en/user_manual/um2407-stm32h7-nucleo144-boards-mb1364-stmicroelectronics.pdf)核對 MB1364 版次。USART3 的 PD8、PD9 經 STLINK-V3E 接 VCP。Ethernet 使用 CN14，確認 JP6、SB72 為 ON。重播時停用 UART3 主控台與日誌。第一批上限 NT$2,000，參見附錄 B。
 
 <!-- PAGE 15 / 08   /   PC BASELINE -->
 <a id="architecture"></a>
@@ -500,7 +507,7 @@ STM32 從公開資料計算特徵，後端判斷液壓泵浦的內洩程度。Sy
 
 ```mermaid
 flowchart TD
-    R["UCI 液壓資料與 Python 重播器"] -->|"USB VCP 每秒一幀"| M["STM32 NUCLEO-F439ZI · Zephyr / C"]
+    R["UCI 液壓資料與 Python 重播器"] -->|"USB VCP 每秒一幀"| M["STM32 NUCLEO-H753ZI · Zephyr / C"]
     Q["QEMU mps2/an385 · 共用韌體測試"] -.- M
     M -->|"Ethernet 上傳遙測、週期特徵、狀態與回覆"| B["Mosquitto · MQTT 3.1.1 · QoS 1"]
     S["Python 模擬裝置"] -.->|"模擬上報與回覆"| B
@@ -597,7 +604,7 @@ flowchart TD
 
 ### 執行緒與故障處理
 
-- **接收**　UART 以環形緩衝接收，檢查長度、版本、CRC 與秒序。遇壞幀重新搜尋表頭，缺一秒就標記週期不完整，保留診斷記錄。
+- **接收**　H753ZI 先核對 DMA 可用的記憶體區域與快取設定。UART 以環形緩衝接收，檢查長度、版本、CRC 與秒序。遇壞幀重新搜尋表頭，缺一秒就標記週期不完整，保留診斷記錄。
 - **統計**　逐筆更新 Welford 統計量，保留每秒摘要。湊齊 60 幀才發出分類特徵，不將整段原始資料常駐 RAM。
 - **通訊**　單一執行緒持有 MQTT 連線。以緊湊結構緩衝 64 筆待送訊息，保留 8 筆給週期結果與事件。滿載先捨棄最舊的一般遙測並計數，斷線按 1、2、4、8 秒退避重連，補送標為歷史，重開機另啟批次。
 
@@ -836,7 +843,7 @@ Macro-F1 必須高於基準，嚴重內洩召回率目標至少 0.85，且 S2 �
 <!-- PAGE 27 / EDGE AI   /   ROADMAP -->
 ## 19　虛實混合主架構與雙板獨立驗收
 
-**主要作品展示採模式 B。** PC 上的虛擬感測 MCU 產生資料幀，實體 STM32 計算特徵，Pi 5 在本機分類並授權命令。模式 C 另測移除 PC 後的持續運作能力。兩者共用 STM32 韌體、Pi 服務和資料格式。
+**主要作品展示採模式 B。** PC 上的虛擬感測 MCU 產生資料幀，NUCLEO-H753ZI 計算特徵，Pi 5 在本機分類並授權命令。模式 C 另測移除 PC 後的持續運作能力。兩者共用 STM32 韌體、Pi 服務和資料格式。
 
 ### 第 11 至 17 週　開發與驗收
 
@@ -850,16 +857,16 @@ Macro-F1 必須高於基準，嚴重內洩召回率目標至少 0.85，且 S2 �
 | 16　F1a、F1b | 停止 PC 橋接，改接 Pi，關閉 PC。驗證離線開機及故障復原。 | P7-01 至 05。獨立批次的 F1a、F1b 與 G3。 |
 | 17　F2 長測 | 保持模式 C，以原始資料連跑 24 小時，分開展示兩種模式的結果。 | P7-06 至 10。F2、G4、兩分鐘影片及版本報告。 |
 
-**工時**　Phase 6 四週共 48 小時，Phase 7 三週共 36 小時。加上第 0 至 10 週的 132 小時，總計 216 小時。長測可無人值守，另留一次完整重跑的日曆時間。
+**工時**　Phase 6 四週共 48 小時，Phase 7 三週共 36 小時。加上第 0 至 10 週的 132 小時，主線共 216 小時。TinyML 另加 48 小時。長測可無人值守，預留完整重跑時間。
 
-> **硬體投入**　沿用 NUCLEO-F439ZI、Raspberry Pi 5 與交換器。PC 與 Pi 分時使用同一個 ST-LINK VCP。第二塊實體 MCU 和真實感測器均屬[後續選配](#physical-options)。
+> **硬體投入**　沿用 NUCLEO-H753ZI、Raspberry Pi 5 與交換器。PC 與 Pi 分時使用同一個 STLINK-V3E VCP。第二塊實體 MCU 和真實感測器均屬[後續選配](#physical-options)。
 
 <!-- PAGE 28 / 20   /   HYBRID EDGE AI -->
 <a id="edge-architecture"></a>
 
 ## 20　模式 B　虛實混合主架構
 
-主展示保留開發 PC。Python 管理 UCI 時間片、情境和原速排程，QEMU 執行第二份 Zephyr 韌體。主 MCU 永遠是實體 STM32。Pi 原生執行所有線上推論與服務，WAN 可以中斷。
+主展示保留開發 PC。Python 管理 UCI 時間片、情境和原速排程，QEMU 執行第二份 Zephyr 韌體。Phase 7 使用實體 H753ZI，Pi 執行線上推論與服務，WAN 可中斷。[Phase 9](#phase9)另加板端分類。
 
 ```mermaid
 flowchart TD
@@ -868,7 +875,7 @@ flowchart TD
         P -->|"輸入時間片"| Q["QEMU 感測 MCU · Zephyr"]
         Q -->|"UART v1 與 CRC"| P
     end
-    P -->|"USB VCP · 僅轉送回傳幀"| M["實體 STM32 · 驗幀與 24 維統計"]
+    P -->|"USB VCP · 僅轉送回傳幀"| M["NUCLEO-H753ZI · 驗幀與 24 維統計"]
     subgraph PI["Raspberry Pi 5 · Edge AI"]
         B["Mosquitto"] -->|"上行"| F["FastAPI 與 Random Forest"]
         F --> D["決策與授權"]
@@ -945,7 +952,7 @@ flowchart TD
 flowchart TD
     B["模式 B · PC 內的 QEMU 與橋接程式"] -->|"主展示"| U{"CN1 的 USB 主機二選一"}
     C["模式 C · Pi 本機重播器"] -->|"獨立測試"| U
-    U -->|"ST-LINK VCP · UART v1"| M["STM32 NUCLEO-F439ZI"]
+    U -->|"STLINK-V3E VCP · UART v1"| M["STM32 NUCLEO-H753ZI"]
     M <-->|"CN14 · RJ45 線 1"| S["本地交換器或路由器 LAN 埠"]
     S <-->|"RJ45 線 2"| G["Raspberry Pi 5 · MQTT 與推論"]
     P["獨立 USB-C 電源"] --> G
@@ -992,7 +999,7 @@ flowchart TD
 
 ## 23B　實驗 E4　虛擬感測 MCU 與串列橋接
 
-**Phase 6　W14　P6-16 至 P6-20，12 小時。** 將感測端韌體與主控韌體分別編譯。前者使用 [Zephyr 的 mps2/an385 目標](https://docs.zephyrproject.org/latest/boards/arm/mps2/doc/mps2_armv7m.html)，後者使用 `nucleo_f439zi`。固定編譯版本，分開記錄兩份韌體的雜湊。此週可在開發 PC 完成。
+**Phase 6　W14　P6-16 至 P6-20，12 小時。** 將感測端韌體與主控韌體分別編譯。前者使用 [Zephyr 的 mps2/an385 目標](https://docs.zephyrproject.org/latest/boards/arm/mps2/doc/mps2_armv7m.html)，後者使用 `nucleo_h753zi`。固定編譯版本，分開記錄兩份韌體的雜湊。此週可在開發 PC 完成。
 
 ### 每秒一筆請求，最多一筆等待回覆
 
@@ -1001,7 +1008,7 @@ flowchart TD
 | PC 上的 Python | 按單調時鐘排程，切分六通道並套用情境。以本機 [QEMU 雙向 Unix socket](https://www.qemu.org/docs/master/system/invocation.html) 連接虛擬 UART。 | 輸入以 ASCII `SI` 開頭。沿用第 10 節欄位配置，按新表頭計算 CRC。逐幀保存送出時間。 |
 | QEMU 感測 MCU | Zephyr 解析 `SI`，驗證長度、CRC 與秒序，更新感測暫存區。有效資料才轉為 `ES` 表頭，重算 CRC。 | 產出 1,268 B 的 UART v1 幀。錯誤或重複輸入不產生第二筆輸出。缺秒不補號，沿用來源秒序。 |
 | PC 串列橋接 | 依長度重組分段回覆。檢查 `ES`、批次、週期、秒序及 CRC，只轉送原始回覆位元組。 | 只接受當前請求的回覆。達下一秒期限仍未收到就記缺幀，遲到幀丟棄，不得代填或追補。 |
-| 實體 STM32 | 第 15 週經 ST-LINK VCP 接收，主端只認 UART v1。主端自行驗幀、計算特徵並發 MQTT。 | 除漏幀案例外，完整週期有 60 幀。收到的 `ES` 負載與 QEMU 輸出逐筆相符。 |
+| 實體 STM32 | 第 15 週經 STLINK-V3E VCP 接收，主端只認 UART v1。主端自行驗幀、計算特徵並發 MQTT。 | 除漏幀案例外，完整週期有 60 幀。收到的 `ES` 負載與 QEMU 輸出逐筆相符。 |
 
 ### 先在 PC 證明感測端真的參與
 
@@ -1095,7 +1102,7 @@ M2 與 F1b 各跑下列四案，每案 3 輪，每輪新批次。固定驗證集
 
 ## 23F　選配 Phase 8　接入實體 MCU 與感測器
 
-**何時投入。** 想展示兩套實機韌體間的通訊，可先做 8A。想展示真實周邊驅動，可以直接做 8B。兩條路徑可單獨或合併執行。依[五項選配實驗](#lab-optional)排程。均未計入本版 216 小時或必要採購。
+**Phase 9 可直接接續 Phase 7。** 本節只列硬體擴展。想展示兩套實機韌體間的通訊，可先做 8A。想展示真實周邊驅動，可以直接做 8B。兩條路徑可單獨或合併執行。依[五項選配實驗](#lab-optional)排程。均未計入 264 小時或必要採購。
 
 ### 保留後端，逐步替換資料來源
 
@@ -1111,14 +1118,14 @@ M2 與 F1b 各跑下列四案，每案 3 輪，每輪新批次。固定驗證集
 - **感測介面。** 若要由第二塊 MCU 模擬感測器暫存器，需確認它及驅動支援 I²C 目標或 SPI 周邊模式。這個實驗與 UART 轉送分開，先以固定暫存器測資核對讀寫。
 - **模型相容性。** 只有六通道定義、單位、採樣頻率與特徵契約吻合才沿用 UART v1。其餘來源另訂格式與欄位，不補零偽造缺失訊號。以獨立標記資料重驗分類和決策後才允許自動下發。
 
-> **採購前確認**　核對介面方向、電壓、接腳、供電及共地。外接 UART 不與 ST-LINK VCP 同時驅動同一組接收腳。先選路徑，再依附錄 C 決定要買哪些設備。
+> **採購前確認**　核對介面方向、電壓、接腳、供電及共地。外接 UART 不與 STLINK-V3E VCP 同時驅動同一組接收腳。先選路徑，再依附錄 C 決定要買哪些設備。
 
 <!-- PAGE 38 / 23G   /   PHASE 8 EXPERIMENTS -->
 <a id="lab-optional"></a>
 
 ## 23G　Phase 8　五項選配實驗與執行條件
 
-Phase 7 完成後依設備選做，未納入 18 週、90 項任務或 216 小時。8A 為第二塊實體 MCU，8B 為接入真實感測器。各項依前置條件啟動，無固定週次。
+Phase 7 完成後依設備選做，獨立估時，不影響 Phase 9 開始。8A 為第二塊實體 MCU，8B 為接入真實感測器。各項依前置條件啟動，無固定週次。
 
 ### P8-E1　虛擬與實體感測 MCU（8A 可用後）
 
@@ -1142,10 +1149,110 @@ Phase 7 完成後依設備選做，未納入 18 週、90 項任務或 216 小時
 
 > 選做時另排週次、工時與設備。保留版本與批次，未執行的項目留白。P8-E1 至 P8-E5 沿用既有資料契約及驗收依據，G1 至 G4 仍專指邊緣部署驗收。
 
-<!-- PAGE 39 / EDGE AI   /   PORTFOLIO -->
+<!-- PAGE 39 / 23H   /   TINYML DEPLOYMENT -->
+<a id="phase9"></a>
+
+## 23H　Phase 9　把泵浦分類模型部署到 H753ZI
+
+**目標。** 在 NUCLEO-H753ZI 上執行一個小型 INT8 分類器。每個完整週期結束，STM32 同時送出 24 維特徵與本機預測。Pi 5 保留 Random Forest 與 System One，將兩個分類結果並列。所有 Phase 9 批次停用命令發布。
+
+### 四週計畫與最小可行成果
+
+| 週次與任務 | 執行內容 | 當週驗收及交付 |
+|---|---|---|
+| W18　P9-01 至 05 | PC 用原始 UCI 資料訓練小型全連接網路，輸出 FP32 與 INT8 版本。 | T1 比對品質。交付模型、前處理常數、資料分組、雜湊與 30 組測試向量。 |
+| W19　P9-06 至 10 | 將 INT8 模型編入 Zephyr 韌體，實際燒錄 H753ZI，啟動後核對模型版本。 | T2 比對主機與板端 90 次輸出。保留建置紀錄、韌體、串列或 RTT 紀錄。 |
+| W20　P9-11 至 15 | 在實板量測推論、堆疊及記憶體。對照參考核心與 CMSIS-NN，接上 Pi 比對服務。 | T3 資源與延遲報告。T4 完成上報、去重與單一週期試跑。 |
+| W21　P9-16 至 20 | 模式 B 串接 QEMU、H753ZI 與 Pi。模式 C 關閉 PC 後重跑。分批測試失效與回退。 | T4 雙路徑比對、T5 故障復原。交付 60 組配對、實機影片及可重建的版本包。 |
+
+### 何時能開始
+
+- **先封存主線。** W17 保留 Phase 7 的韌體、Pi 映像、原始重播資料與 G1、M1 至 M3、G3、G4 的結果。先確保能還原原本的分類路徑。G2 只管 System One 啟用資格。
+- **設備可沿用。** W18 用 PC，W19 加入 H753ZI，W20 加入 Pi，W21 分別測 B 與 C。無須先執行 Phase 8。若改用真實感測器，先按 P8-E3、P8-E4 重驗資料相容性及分類。
+- **工作量。** 主線 18 週、90 項任務、216 小時。TinyML 另加 4 週、20 項、48 小時。每週 12 小時，合計 22 週、110 項、264 小時。選配 Phase 8 不計入，插入時順延週次。
+
+> **查閱方式**　[第 40 頁部署架構](#tiny-topology)、[第 41 頁 T1 與 T2](#tiny-build)、[第 42 頁 T3 至 T5](#tiny-test)。驗收清單第 27 至 30 頁是逐週任務，第 31 頁記錄實測值。門檻均為專案目標。
+
+<!-- PAGE 40 / 23I   /   TINYML ARCHITECTURE -->
+<a id="tiny-topology"></a>
+
+## 23I　Phase 9　TinyML 模型部署與雙端比對
+
+```mermaid
+flowchart TD
+    subgraph Train["W18–19 · PC 離線建置"]
+        D["UCI 訓練集與 24 維特徵"] --> F["FP32 分類器"]
+        F --> I["INT8 模型與前處理常數"]
+        I --> Z["Zephyr 與 TFLM 韌體"]
+    end
+    Z -->|"STLINK-V3E 燒錄"| H
+    B["模式 B · PC 與 QEMU"] -->|"二選一"| V["CN1 · UART v1"]
+    C["模式 C · Pi 原生重播"] -->|"二選一"| V
+    subgraph Board["NUCLEO-H753ZI"]
+        V --> H["驗幀與 24 維統計"]
+        H -->|"完整週期"| T["TinyML INT8 分類"]
+    end
+    subgraph Gateway["Raspberry Pi 5"]
+        R["Random Forest"] --> J["同批次、同週期配對"]
+        J --> G["PostgreSQL 與 Grafana"]
+        R --> P["原決策路徑 · 禁止發布命令"]
+    end
+    H -->|"cycle 特徵"| R
+    T -->|"tinyml 比對紀錄"| J
+```
+
+模式 B 與 C 的重播來源分開啟用，兩端以相同特徵各自分類。T1 驗證量化品質，T2 核對板端結果，T3 量測效能，T4 對帳，T5 驗證回退。QEMU 供應模擬資料，時序與資源以 H753ZI 實測為準。
+
+<!-- PAGE 41 / 23J   /   EXPERIMENTS T1 AND T2 -->
+<a id="tiny-build"></a>
+
+## 23J　從 FP32 訓練到 INT8 實板推論
+
+**W18　T1　量化後還能辨識嚴重內洩嗎？** 使用實驗 A 原有的 `split.csv`、六通道特徵與標籤 0、1、2。這是同一資料集的延伸比較，應揭露 A 已用過該測試集。禁止依保留集結果調參。
+
+### 先鎖定輸入，再比較三個分類器
+
+| 步驟 | 設定與控制變因 | 驗收與輸出 |
+|---|---|---|
+| 資料處理 | 每通道依序取平均、母體標準差、最小及最大。只在訓練集擬合標準化參數。常數欄位除數設為 1。 | 保存欄序、均值、除數與版本。排除合成故障、缺幀及非有限值。 |
+| 訓練 | Keras 全連接網路 24 → 16 → 8 → 3。隱藏層用 ReLU，輸出 Softmax。固定種子，以驗證集選版。 | 同一測試列比較原 Random Forest、FP32 與 INT8，列混淆矩陣、各類筆數及模型大小。 |
+| 量化 | 依 [LiteRT 全整數量化](https://developers.google.com/edge/litert/conversion/tensorflow/quantization/post_training_integer_quant)以標準化後的訓練樣本校準。輸入、輸出均用 int8，檢查運算子與量化參數。 | 保存 `model_int8.tflite`、模型 SHA-256、scale 與 zero point。模型內不得以浮點算子替代。 |
+
+**T1 目標。** FP32 的 Macro-F1 減 INT8 的 Macro-F1 不超過 0.02，且 INT8 嚴重內洩召回率至少 0.85、Macro-F1 高於多數類別基準。缺類則標為無法評估。未過可繼續驗證移植，保留品質未達標的結論。
+
+### W19　T2　同一模型在 H753ZI 上是否一致
+
+1. **編譯。** 採用 [Zephyr 的 tflite-micro 模組](https://docs.zephyrproject.org/latest/samples/modules/tflite-micro/hello_world/README.html)。另建 C++ 推論模組，以 C 介面接入原韌體。將模型轉為對齊的唯讀陣列，編入 `nucleo_h753zi`。保存 SDK、模組提交及建置設定。
+2. **初始化。** 依 [TFLM 啟動流程](https://developers.google.com/edge/litert/microcontrollers/get_started)註冊所需運算子，靜態配置張量記憶體區，檢查 schema、輸入輸出型別與形狀。初始化失敗只停用 TinyML，保留既有特徵上報。
+3. **比對。** 固定驗證集 30 組 24 維向量，各跑 3 輪。兩端同樣標準化，將數值除以 scale、四捨五入、加 zero point，再限制在 -128 至 127。半整數向遠離零方向取整。比對輸入位元組和三類輸出。
+
+> **T2 目標**　主機 INT8 參考執行與板端的 90 組輸入完全一致，類別 90/90 相同，輸出各分量最多差 1 個量化單位。平手取較小類別編號。以 `T2_vectors.csv` 保留每一筆差異。
+
+<!-- PAGE 42 / 23K   /   EXPERIMENTS T3 TO T5 -->
+<a id="tiny-test"></a>
+
+## 23K　實板效能、雙端對帳與失效回退
+
+**W20　T3　模型能否在通訊期間穩定執行？** 在 H753ZI 上固定時脈、編譯最佳化、模型與輸入。分開建置參考核心與 [CMSIS-NN](https://github.com/ARM-software/CMSIS-NN) 版本。由連結清單及執行追蹤確認實際呼叫的核心，未啟用或不支援時只報參考版，優化項目標示未驗。
+
+| 實驗 | 量測方法 | 本專案通過條件 |
+|---|---|---|
+| T3　效能與資源 | 每版暖機 10 次，30 組向量各跑 10 次。板端單調時鐘只包住 Invoke，另列初始化與前後處理。 | 部署版須通過 T2。300 次推論 P95 ≤ 10 ms。執行緒堆疊與張量區各剩至少 20%，無溢位或遺失。 |
+| T4　雙端對帳 | W21 以同版原始資料跑模式 B、C，各 30 個完整週期。兩批分別送 1,800 幀，Pi 依鍵配對。 | 每批 30 對、合計 60 對。遺漏、重複入庫、額外命令均為零。分類分歧逐筆保存，不要求兩種模型答案相同。 |
+| T5　故障與回退 | 缺幀、特徵版本不符、張量配置不足、推論錯誤四案各 3 輪。另刷回 Phase 7 基準映像，重播 3 週期。 | 12 輪均無舊預測或命令。完整特徵仍可送 Pi，缺幀略過分類。回退後只有原路徑，連續 3 筆分類正確入庫。 |
+
+### 如何保存可以解釋的數字
+
+- **板端資源。** 每版附 Flash、RAM 分區、張量區配置與峰值、各執行緒堆疊餘量。核對 DMA 緩衝區可達性及快取一致性。P95 取排序後第 285 筆，與 Pi 的模型本體及端到端時間分列。只有相同 INT8 模型、相同輸入與工作量才比較加速比。
+- **訊息隔離。** 原 `cycle` 仍送 24 維特徵。另以 `tinyml` 主題送 run_id、cycle_id、model_id、feature_version、class_id、invoke_us 與狀態。依裝置、批次、週期和模型版本去重，按前三項與 Pi 分類配對。失敗時類別留空，禁止餵入命令路徑。
+- **回復與取證。** 暫時性錯誤在下一完整週期重驗。壞版或張量不足時刷回合格版再驗。封存 `T3_perf.csv`、`T4_pairs.csv`、`T5_recovery.csv`、燒錄紀錄及儀表板截圖。
+
+> **發布判定**　T1 至 T5 逐項核對。分類品質、板端部署、運算加速及故障復原各自列證據。Phase 7 的 G4 長測只涵蓋原版，若要宣稱 TinyML 版連跑 24 小時，須以新版另跑 F2。
+
+<!-- PAGE 43 / EDGE AI   /   PORTFOLIO -->
 ## 24　哪些成果可以寫進履歷
 
-主影片以模式 B 為主，模式 C 附上獨立驗收紀錄。查驗收清單第 21 至 25 頁。未完成的項目保留空白，依實測結果寫履歷。
+主影片以模式 B 為主，附模式 C 長測。TinyML 另附版本、T1 至 T5 實測與驗收清單第 31 頁紀錄。查驗收清單第 21 至 25 頁。未完成的項目保留空白，依實測結果寫履歷。
 
 ### 發布範圍
 
@@ -1156,6 +1263,7 @@ Phase 7 完成後依設備選做，未納入 18 週、90 項任務或 216 小時
 | G1、M1 至 M3 | 主展示 B。由虛擬感測 MCU 送出資料，追到實體 STM32 及 Pi。 | PC 保持開機。檢查命令是否由人工測試觸發。 |
 | G1、G3、G4 | Pi 與 STM32 獨立完成 24 小時資料處理。展示本地分類、儀表板、復原及實際策略。 | 指令來源標為規則、人工或停用。不得把測試命令算作模型決策。 |
 | 自動決策 | 額外通過 G2、A 至 D 相應條件，展示模型建議、核准、執行及復原。 | 必須有同版證據，標示來源及模式。若稱長測啟用，須有該批次紀錄。 |
+| T1 至 T5 | H753ZI 實際執行 INT8，與 Pi 同週期比對。 | 另列品質、延遲與記憶體。比對模式無控制權。 |
 
 ### 兩分鐘作品集演示
 
@@ -1166,7 +1274,7 @@ Phase 7 完成後依設備選做，未納入 18 週、90 項任務或 216 小時
 
 > **實測後填寫**　以 QEMU 與 Zephyr 模擬感測端，串接實體 STM32 及 Pi 5。模式 B 實收＿＿幀，復原＿＿次，分類 P95 ＿＿ms。模式 C 獨立運行＿＿小時，完整週期＿＿筆。
 
-<!-- PAGE 40 / FIRST CHECK -->
+<!-- PAGE 44 / FIRST CHECK -->
 ## 附錄 A　第 0 週複驗與第 1 週測試向量
 
 ### A1　重測兩個建置目標（P0-03）
@@ -1177,7 +1285,7 @@ Phase 7 完成後依設備選做，未納入 18 週、90 項任務或 216 小時
 source ~/edgesense-lab/fw/bin/activate
 cd ~/edgesense-lab/rtos/zephyr
 west build -p always -b mps2/an385 -d out/qemu samples/hello_world
-west build -p always -b nucleo_f439zi -d out/stm32 samples/hello_world
+west build -p always -b nucleo_h753zi -d out/stm32 samples/hello_world
 west build -d out/qemu -t run
 ```
 
@@ -1210,16 +1318,16 @@ Path("bad_crc.bin").write_bytes(bad)
 
 > **預期結果**　兩檔皆為 1,268 B。解析器應接受 `golden.bin`，拒絕 `bad_crc.bin`，接著仍能接受下一個有效週期。已用 Python 驗證長度與 CRC。環境安裝、雙目標建置、實板測試及模型評估均待實測。
 
-<!-- PAGE 41 / HARDWARE CHECKLIST -->
+<!-- PAGE 45 / HARDWARE CHECKLIST -->
 ## 附錄 B　實板購買清單
 
-**第 2 週前備妥開發板與 USB 資料線**，供 P1-10 接收第一幀。第 3 週 P2-05 開始測試 MQTT，再接上網路線。已有合用的線材可直接勾選，缺少的品項可合併下單。
+**第 2 週前備妥 NUCLEO-H753ZI 與 USB 資料線**，供 P1-10 接收第一幀。第 3 週 P2-05 開始測試 MQTT，再接上網路線。已有合用的線材可直接勾選，缺少的品項可合併下單。
 
 ### B1　先確認電腦接孔，USB 線只選一條
 
 | 備妥 | 品項與數量 | 規格與購買連結 | 參考單價 |
 |---|---|---|---:|
-| □ | STM32 開發板<br>1 塊 | [ST NUCLEO-F439ZI](https://www.digikey.tw/zh/products/detail/stmicroelectronics/NUCLEO-F439ZI/9520178)（497-18153-ND）<br>選 Nucleo-144 整板，內建 ST-LINK 與 RJ45。 | NT$1,402 |
+| □ | STM32 開發板<br>1 塊 | [ST NUCLEO-H753ZI](https://www.digikey.tw/zh/products/detail/stmicroelectronics/NUCLEO-H753ZI/21348937)<br>497-NUCLEO-H753ZI-ND。選 MB1364 整板，內建 STLINK-V3E、RJ45。 | NT$1,487 |
 | □ | USB 資料線<br>1 條，二選一 | [USB-A 轉 Micro-B](https://www.digikey.tw/zh/products/detail/edatec/ED-CAB-USBB/26866027)　ED-CAB-USBB<br>[USB-C 轉 Micro-B](https://www.digikey.tw/zh/products/detail/assmann-wsw-components/A-USB31C-20MB-100/5869735)　A-USB31C-20MB-100 | A　NT\$80<br>C　NT\$387 |
 | □ | RJ45 網路線<br>1 條 | [Olimex ETHERNET-CABLE-1M](https://www.digikey.tw/zh/products/detail/olimex-ltd/ETHERNET-CABLE-1M/23330953)<br>Cat 5e、兩端 RJ45 公頭，亦可沿用 Cat 6。 | NT$84 |
 
@@ -1229,20 +1337,20 @@ Path("bad_crc.bin").write_bytes(bad)
 
 | 採購情境 | 商品金額試算 | 小計 | 剩餘預算 |
 |---|---|---:|---:|
-| 已有兩條線 | 只買開發板 | NT$1,402 | NT$598 |
-| 電腦有 USB-A | 1,402 + 80 + 84 | **NT$1,566** | NT$434 |
-| 電腦僅有 USB-C | 1,402 + 387 + 84 | **NT$1,873** | NT$127 |
+| 已有兩條線 | 只買開發板 | NT$1,487 | NT$513 |
+| 電腦有 USB-A | 1,487 + 80 + 84 | **NT$1,651** | NT$349 |
+| 電腦僅有 USB-C | 1,487 + 387 + 84 | **NT$1,958** | NT$42 |
 
-以上採用 2026 年 12 月 14 日查閱的 DigiKey 台灣單件參考價，未計運費、稅費及選配。依[台灣運送條件](https://www.digikey.tw/zh/help-support/delivery-information/delivery-time-and-cost)，符合資格的商品滿 1,400 元免運，未滿收 600 元。單買板卡時，參考價只比免運門檻高 2 元，請核對結帳總額與庫存。
+2026 年 12 月 17 日更新。採 DigiKey 台灣板卡單片參考價，線材沿用原估價。未計運費、稅費及選配，請按[台灣運送條件](https://www.digikey.tw/zh/help-support/delivery-information/delivery-time-and-cost)核對結帳總額。若 PC 只有 USB-C，另確認模式 C 的 Pi 端有 USB-A 資料線或相容轉接器，費用另列。
 
 ### B3　哪些設備可以沿用
 
 - **電腦與路由器**　板卡接路由器的 LAN 埠。電腦可用 Wi-Fi，只要兩者能在同一測試區網互通。若需直連且電腦缺少 RJ45 埠，再另備 USB 轉 RJ45 網卡 1 個。
 - **首批無須添購**　板上已有燒錄器、虛擬串列埠與 LED。無須另購 ST-LINK、USB 轉串列模組、感測器或液壓設備。第 11 週的 Pi 與線材見附錄 C。
 
-> **到貨核對**　依 [ST UM1974 圖 4](https://www.st.com/resource/en/user_manual/um1974-stm32-nucleo144-boards-mb1137-stmicroelectronics.pdf#page=13) 核對板號與接孔。USB 接 ST-LINK 的 CN1，確認電腦能辨識虛擬串列埠。網路線接 CN14，確認連線燈亮起。第 9 週 P5-02 拔線測試只拔網路線，保留 USB 供電。
+> **到貨核對**　依 [ST UM2407](https://www.st.com/resource/en/user_manual/um2407-stm32h7-nucleo144-boards-mb1364-stmicroelectronics.pdf)核對 MB1364 版次。Micro-B 接 STLINK-V3E 的 CN1，確認 VCP 可辨識。CN14 接網路線，檢查 JP6 與 SB72 為 ON。P5-02 只拔網路線，保留供電。
 
-<!-- PAGE 42 / EDGE HARDWARE CHECKLIST -->
+<!-- PAGE 46 / EDGE HARDWARE CHECKLIST -->
 ## 附錄 C　邊緣閘道硬體與接線
 
 **第 11 週起按需準備。** 沿用附錄 B 的 STM32、網路線及相容的 USB 線。新增硬體另編預算，原本 NT$2,000 只計入第一批開發板與線材。先查手邊設備，符合者可直接勾選。
@@ -1260,8 +1368,10 @@ Path("bad_crc.bin").write_bytes(bad)
 
 ### C2　模式 B 與 C 的接線檢查
 
-1. **模式 B 先接 PC。** PC 以 USB 資料線接 STM32 的 CN1。橋接程式獨占 ST-LINK VCP，UART 115200、8N1。Pi 的本機重播器停用。
+1. **模式 B 先接 PC。** PC 以 USB 資料線接 STM32 的 CN1。橋接程式獨占 STLINK-V3E VCP，UART 115200、8N1。Pi 的本機重播器停用。
 2. **保留本地網路。** Pi 與 STM32 各接一條線到交換器。固定 Pi 的 LAN 位址或保留區網 DHCP，裝置連到 Pi 的 Broker。兩種模式都保留區網。
 3. **模式 C 改接 Pi。** 停止橋接並關閉串列埠，再改接 Pi 的 USB-A。按序號確認 VCP，等待板端就緒。關閉 PC、QEMU 與外網，另開批次重播。
+
+**Phase 9 沿用原設備。** 燒錄 TinyML 只用既有 H753ZI 與 CN1 資料線，雙端比對沿用 Pi 及區網。無須另買加速器或除錯器。功耗量測儀僅 P8-E5 選用。
 
 > **選配 Phase 8**　8A 準備第二塊實體 MCU 與相容的 UART 接線。8B 準備一顆 I²C 或 SPI 感測器、相容線材及必要的介面轉換。可擇一或合併，先確認介面電壓與腳位。兩者均不列入必購。
