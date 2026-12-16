@@ -46,10 +46,10 @@ case "$1" in
     phase0|data) stage P0-01 data ;;
 esac
 case "$1" in
-    phase0|toolchain|test-fw) stage P0-02 "${dev[@]}" bash scripts/firmware.sh toolchain ;;
+    phase0|toolchain|test-hello|test-fw) stage P0-02 "${dev[@]}" bash scripts/firmware.sh toolchain ;;
 esac
 case "$1" in
-    phase0|test-fw) stage P0-03 "${dev[@]}" bash scripts/firmware.sh build ;;
+    phase0|test-hello|test-fw) stage P0-03 "${dev[@]}" bash scripts/firmware.sh build ;;
 esac
 case "$1" in
     phase0|services) stage P0-04 bash scripts/services.sh ;;

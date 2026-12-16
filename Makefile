@@ -5,15 +5,36 @@ inputs := infra/Dockerfile .dockerignore pyproject.toml uv.lock firmware/west.ym
 export IMAGE := edgesense-dev:$(shell sha256sum $(inputs) | sha256sum | cut -c1-16)
 export OUT := artifacts/phase0/$(shell date -u +%Y%m%dT%H%M%S%NZ)
 
-.PHONY: phase0 setup data toolchain test-fw services models test shell pack restore
+.PHONY: phase0 phase1 setup data toolchain test-fw test-hello services models test shell pack restore board replay
 setup:
 	bash scripts/build-image.sh
 
-phase0 data toolchain test-fw models test: setup
-phase0 data toolchain test-fw services models test:
+phase0 toolchain test-hello models test: setup
+phase0 toolchain test-hello services models test:
 	@mkdir -p "$(OUT)"
 	@echo "Evidence: $(OUT)"
 	@set -o pipefail; bash scripts/phase0.sh "$@" 2>&1 | tee "$(OUT)/run.log"
+
+test-fw: phase1
+phase1 data: export OUT := artifacts/phase1/$(shell date -u +%Y%m%dT%H%M%S%NZ)
+phase1 data: setup
+	@mkdir -p "$(OUT)"
+	@echo "Evidence: $(OUT)"
+	@set -eo pipefail; \
+	    { git rev-parse HEAD; git status --short; } | tee "$(OUT)/run.log"; \
+	    bash scripts/phase0.sh data 2>&1 | tee -a "$(OUT)/run.log"; \
+	    docker run --rm --user "$$(id -u):$$(id -g)" -e OUT -v "$$PWD:/work" \
+	        "$(IMAGE)" bash scripts/phase1.sh "$@" 2>&1 | tee -a "$(OUT)/run.log"
+
+board replay: setup
+	@set -eu; : "$${PORT:?set PORT to the ST-LINK VCP}" "$${BATCH:?set BATCH to the Phase 1 evidence directory}"; \
+	port=$$(realpath -e "$$PORT"); test -c "$$port"; \
+	args=(); if [[ "$@" == replay ]]; then \
+	    args=(--run-id "$${RUN_ID:?choose a new run ID}" --start "$${START:-1}" --cycles "$${CYCLES:-2}"); \
+	fi; \
+	docker run --rm --user "$$(id -u):$$(id -g)" --group-add "$$(stat -c %g "$$port")" \
+	    --device "$$port:$$port:rw" -v "$$PWD:/work" "$(IMAGE)" \
+	    /opt/app/.venv/bin/python -m replay.board "$$BATCH" "$$port" "$${args[@]}"
 
 shell: setup
 	docker run --rm -it --user "$$(id -u):$$(id -g)" -v "$$PWD:/work" "$(IMAGE)" bash

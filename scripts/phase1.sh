@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+# Inside the Phase 0 development image.
+set -euo pipefail
+: "${OUT:?}"
+app=/opt/app/.venv/bin/python
+
+"$app" -m replay.fixtures "$OUT"
+sha256sum "$OUT"/*.bin > "$OUT/fixtures.sha256"
+if [[ $1 == data ]]; then
+    exit 0
+fi
+
+"$app" -m pytest -q
+bash scripts/firmware.sh toolchain
+sha256sum firmware/{CMakeLists.txt,prj.conf,boards/*,src/*} > "$OUT/sources.sha256"
+version=$(sha256sum "$OUT/sources.sha256" | cut -c1-16)
+echo "$version" | tee "$OUT/version.txt"
+
+build() {
+    local board=$1 dest=$2
+    shift 2
+    west build -p always -b "$board" -d "$OUT/$dest" firmware -- \
+        -DES_VERSION="$version" "$@" 2>&1 | tee "$OUT/$dest.log"
+    local elf="$OUT/$dest/zephyr/zephyr.elf"
+    file "$elf" | tee -a "$OUT/elf.txt" | grep -E 'ELF 32-bit .* ARM,'
+    grep -aFq "ER$version" "$elf"
+    sha256sum "$elf" >> "$OUT/elf.sha256"
+}
+
+build mps2/an385 qemu -DFIXTURES="$(realpath "$OUT")"
+build nucleo_f439zi stm32
+sha256sum -c "$OUT/sources.sha256" "$OUT/fixtures.sha256"
+timeout -k 3 60 "$app" -m replay.verify "$OUT"

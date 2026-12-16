@@ -2,7 +2,7 @@
 
 開發主機以 Ubuntu 24.04 LTS、x86-64 為基準。Phase 0 在 PC 上驗證 UCI 液壓資料、Zephyr 雙目標、三個本機服務與兩個 Ollama 模型。這一階段不需要 STM32、Pi 或 GPU。
 
-本機已完成 [Phase 0 驗收與封裝複驗](docs/Phase0_results.md)。
+本機已完成 [Phase 0 驗收與封裝複驗](docs/Phase0_results.md)及 [Phase 1 無板驗收](docs/Phase1_results.md)。STM32 實板首幀待驗。
 
 ## 第一次使用
 
@@ -18,15 +18,43 @@ make phase0
 | 指令 | 用途與證據 |
 | --- | --- |
 | `make setup` | 建置或選用開發映像，包含兩個 uv 環境、Zephyr、GNU Arm 與 SDK 的 QEMU |
-| `make data` | P0-01 主機資源、工具、套件匯入、`app-requirements.txt`、`uci.json`、`uci.sha256` |
+| `make data` | P0-01 及 Phase 1 資料檢核與測資，輸出至 `artifacts/phase1/<UTC 批次>/` |
 | `make toolchain` | P0-02 版號、SDK 路徑、`zephyr-commit.txt`、`west-frozen.yml`、`fw-requirements.txt` |
-| `make test-fw` | P0-02 與 P0-03，保留 `{qemu,stm32}/zephyr/zephyr.elf`、建置紀錄、`elf.txt` 與 `console.log` |
+| `make test-hello` | P0-02 與 P0-03，保留兩份 Hello World ELF、建置紀錄、`elf.txt` 與 `console.log` |
 | `make services` | P0-04 MQTT、SQL 和 `grafana.json`，測完關閉本批容器並移除測試卷 |
 | `make models` | P0-05 `ollama-version.json`、`model-tags.json`、`decision.json` 與 `comparison.json` |
 | `make test` | 執行 Python 驗證程式的 pytest 測試 |
 | `make shell` | 以目前使用者進入開發容器，儲存庫掛載於 `/work`，預設使用韌體環境 |
 
 只有 P0-01 至 P0-03 都通過才進入 Phase 1。五項通過才完成 Phase 0。Hello World 只驗證編譯及模擬，實板燒錄、UART 和網路另行驗收。詳見[規格書 02A–02E](docs/EdgeSense_Spec_v1.2.md)與[驗收清單](docs/EdgeSense_Acceptance_v1.2.md)。
+
+## Phase 1 韌體與模擬
+
+完成 P0-01 至 P0-03 後，在根目錄執行 `make phase1` 或 `make test-fw`。兩者都會檢查資料、執行 pytest、乾淨建置兩個 Arm 目標，並跑 QEMU Ztest。不需開啟 MQTT 或 Ollama。每批證據位於指令印出的 `artifacts/phase1/<UTC 批次>/`。
+
+| 檔案 | 如何核對 |
+| --- | --- |
+| `uci.json`、`audit.json`、`labels.csv` | 來源與授權、各檔雜湊、列寬、列數、異常、首中末列及第 3 欄標籤。第 5 欄僅供分層。 |
+| `slices.csv`、`replay.bin` | 原始列 1、2 共 120 幀的六通道筆數、秒序與 CRC。保留這組未注入故障的輸出供 P6-12 比對。 |
+| `golden.bin`、`bad_crc.bin` | 合成向量，與 [tests/vectors](tests/vectors/) 逐位元組比對。 |
+| `{gap,duplicate,second,crc}.{bin,json}` | 四個獨立故障串流及案例卡，均接上正常第 2 週期。 |
+| `version.txt`、`sources.sha256`、`west-frozen.yml`、`{qemu,stm32}.log` | 共用韌體版本、原始碼、依賴與雙目標建置紀錄。 |
+| `console.log`、`golden.csv`、`segments.csv`、`recovery.csv` | Arm 測試原始輸出、312 值比對、三種分段與四案解析率、拒收率及恢復位置。 |
+
+### P1-10 實板收件
+
+將 NUCLEO-F439ZI 的 ST-LINK CN1 接到主機。用 ST-LINK 將該批 `stm32/zephyr/zephyr.hex` 燒錄到板上，確認 USB VCP 路徑並關閉占用該埠的終端機。以下指令只開啟指定的串列埠，不會燒錄。
+
+```bash
+ls -l /dev/serial/by-id/
+export BATCH=artifacts/phase1/20261216T091821980393366Z  # 換成 make phase1 印出的相對路徑
+export PORT=/dev/ttyACM0                                # 換成實際 ST-LINK VCP
+make board
+```
+
+USART3 使用 115200、8N1。VCP 僅傳二進位，板端以中斷和 4 KiB 環形緩衝收件。每個首次接受的有效幀會回傳 `ER`、16 字元韌體版本、由解析結果重建的 UART v1 幀。這個 1,286 B 的診斷回覆只用於 Phase 1，送入的 UART v1 仍為 1,268 B。主機逐項比對 `qemu_receipt.bin`，保留 `$BATCH/board/<UTC 時間>/` 下的 `device.json`、`received.bin` 和 `comparison.csv`。連續重測同一合成幀前先按板上 RESET，以免被去重。
+
+實板收件成功後，可用 `make replay RUN_ID=3 START=1 CYCLES=2` 按原速重播 UCI。每秒送一幀並檢查回覆，保留 `artifacts/replays/3/` 下的重播資料和 `timing.csv`。1、2 留給固定測資，每次實際重播需指定新的 u32 編號。主機會拒絕已存在的批次目錄。
 
 ## 帶到另一台電腦
 
@@ -55,6 +83,6 @@ make phase0
 
 ## 資料與服務邊界
 
-- 原始檔 `data/raw/uci.zip` 取自 Helwig、Pignanelli、Schütze（2015），[Condition Monitoring of Hydraulic Systems](https://doi.org/10.24432/C5CW21)，[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。未修改原始內容。雜湊不符時先保留異常檔、查核來源，再移開舊檔重跑。通道筆數和資料品質留待 P1-01。
+- 原始檔 `data/raw/uci.zip` 取自 Helwig、Pignanelli、Schütze（2015），[Condition Monitoring of Hydraulic Systems](https://doi.org/10.24432/C5CW21)，[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。保留原始檔，另取 PS1、PS2、EPS1、FS1、TS1、VS1 按秒切片並轉成小端序 float32。雜湊不符時先保留異常檔、查核來源，再移開舊檔重跑。
 - MQTT 與 PostgreSQL 不發布主機埠。Grafana 僅在 `127.0.0.1:13000` 提供測試，隨機密碼不寫入 Git。此設定限容器內探測，P2-05 另設裝置帳號與主題權限。
 - Ollama 僅在 `127.0.0.1:11434` 提供測試。容器結束後保留 `edgesense-p0-models` 卷。兩個模型都比對完整 digest，若上游標籤變動，須核實後更新 `scripts/check_models.py`。記錄第一次請求耗時及介面有提供的載入時間。合成輸入不會觸發 MQTT。
