@@ -1,0 +1,566 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1680" height="1050" viewBox="0 0 1680 1050" role="img" aria-labelledby="title description">
+<title id="title">EdgeSense · Phase 7 主展示與獨立驗收接線</title>
+<desc id="description">上圖為模式 B，開發電腦經 USB 接到 STM32。下圖為模式 C，把同一條 USB 改接 Pi，PC 與 QEMU 關閉。兩種模式皆保留兩條網路線和本地交換器。</desc>
+<g id="heading">
+<rect x="0" y="0" width="1680" height="1050" rx="0" fill="#FFFFFF" stroke="none" stroke-width="1.8"/>
+<rect x="28" y="26" width="54" height="54" rx="13" fill="#006F66" stroke="none" stroke-width="1.8"/>
+<g transform="translate(35,33) scale(1)" fill="none">
+<path d="M2 20H9L14 9L21 32L27 4L32 20H39" stroke="#FFFFFF" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="100" y="69" fill="#10354E" font-family="Inter, Noto Sans CJK TC, Microsoft JhengHei, sans-serif" font-size="44" font-weight="700" text-anchor="start">EdgeSense</text>
+<path d="M366 34L366 74" stroke="#C8D9E3" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="388" y="68" fill="#10354E" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="38" font-weight="700" text-anchor="start">Phase 7　兩種實體接線</text>
+<path d="M1035.0 52.0L1077.3 52.0" stroke="#006F66" stroke-width="4.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1089 52L1074.0 59.65L1074.0 44.35Z" stroke="#006F66" stroke-width="1" fill="#006F66" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1104" y="61" fill="#006F66" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="21" font-weight="700" text-anchor="start">USB 資料與供電</text>
+<path d="M1348.25 52.0L1379.3 52.0" stroke="#12649A" stroke-width="4.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1391 52L1376.0 59.65L1376.0 44.35Z" stroke="#12649A" stroke-width="1" fill="#12649A" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1337 52L1352.0 44.35L1352.0 59.65Z" stroke="#12649A" stroke-width="1" fill="#12649A" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1406" y="61" fill="#12649A" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="21" font-weight="700" text-anchor="start">有線 LAN 雙向通訊</text>
+<text x="30" y="117" fill="#385A6E" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="23" font-weight="400" text-anchor="start">兩種接法分開執行。STM32 的 CN1 一次只接一台 USB 主機，Pi 5 持續使用獨立的 USB-C 電源。</text>
+</g>
+<g transform="translate(0,0)">
+<rect x="28" y="147" width="1624" height="336" rx="15" fill="#EDF8F5" stroke="#BCDAD4" stroke-width="1.9"/>
+<rect x="51" y="167" width="119" height="33" rx="6" fill="#006F66" stroke="none" stroke-width="1.8"/>
+<text x="110.5" y="190.5" fill="#FFFFFF" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="20" font-weight="700" text-anchor="middle">模式 B</text>
+<text x="189" y="194" fill="#006F66" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="27" font-weight="700" text-anchor="start">主展示　虛實混合</text>
+<text x="1623" y="193" fill="#006F66" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="21" font-weight="700" text-anchor="end">第 15 週   /   M1–M3</text>
+<rect x="52" y="226" width="389" height="151" rx="12" fill="#FFFFFF" stroke="#B6CDD4" stroke-width="2"/>
+<rect x="76" y="242" width="99" height="65" rx="6" fill="#006F66" stroke="none" stroke-width="1.8"/>
+<rect x="82" y="248" width="87" height="52" rx="2" fill="#EDF5F7" stroke="none" stroke-width="1.8"/>
+<path d="M69 310h113l-7 9H76Z" stroke="#006F66" stroke-width="1" fill="#006F66" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="translate(105,254) scale(1.02)" fill="none">
+<rect x="2" y="4" width="36" height="25" rx="3" fill="none" stroke="#006F66" stroke-width="2.6"/>
+<path d="M14 35H26M20 29V35M13 11L8 16L13 21M27 11L32 16L27 21M22 10L18 22" stroke="#006F66" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="195" y="272" fill="#006F66" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="26" font-weight="700" text-anchor="start">開發 PC</text>
+<text x="195" y="308" fill="#385A6E" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="20.5" font-weight="400" text-anchor="start">QEMU 感測 MCU</text>
+<path d="M69 328L424 328" stroke="#C6D8DE" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="71" y="360" fill="#006F66" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="20" font-weight="700" text-anchor="start">Python 排程與串列橋接</text>
+<rect x="621" y="226" width="377" height="151" rx="12" fill="#FFFFFF" stroke="#B6CDD4" stroke-width="2"/>
+<g transform="translate(639 241) scale(.94)">
+<g transform="translate(0,0)">
+<rect x="0" y="0" width="108" height="81" rx="5" fill="#F5FAFC" stroke="#B9CFD8" stroke-width="1.8"/>
+<circle cx="5" cy="6" r="2.5" fill="#A4BAC5" stroke="none" stroke-width="2"/>
+<circle cx="5" cy="75" r="2.5" fill="#A4BAC5" stroke="none" stroke-width="2"/>
+<circle cx="101" cy="6" r="2.5" fill="#A4BAC5" stroke="none" stroke-width="2"/>
+<circle cx="101" cy="75" r="2.5" fill="#A4BAC5" stroke="none" stroke-width="2"/>
+<rect x="33" y="5" width="62" height="6" rx="0.8" fill="#385569" stroke="none" stroke-width="1.8"/>
+<circle cx="36.0" cy="8" r="1.1" fill="#E6C683" stroke="none" stroke-width="2"/>
+<circle cx="40.3" cy="8" r="1.1" fill="#E6C683" stroke="none" stroke-width="2"/>
+<circle cx="44.6" cy="8" r="1.1" fill="#E6C683" stroke="none" stroke-width="2"/>
+<circle cx="48.9" cy="8" r="1.1" fill="#E6C683" stroke="none" stroke-width="2"/>
+<circle cx="53.2" cy="8" r="1.1" fill="#E6C683" stroke="none" stroke-width="2"/>
+<circle cx="57.5" cy="8" r="1.1" fill="#E6C683" stroke="none" stroke-width="2"/>
+<circle cx="61.8" cy="8" r="1.1" fill="#E6C683" stroke="none" stroke-width="2"/>
+<circle cx="66.1" cy="8" r="1.1" fill="#E6C683" stroke="none" stroke-width="2"/>
+<circle cx="70.4" cy="8" r="1.1" fill="#E6C683" stroke="none" stroke-width="2"/>
+<circle cx="74.69999999999999" cy="8" r="1.1" fill="#E6C683" stroke="none" stroke-width="2"/>
+<circle cx="79.0" cy="8" r="1.1" fill="#E6C683" stroke="none" stroke-width="2"/>
+<circle cx="83.3" cy="8" r="1.1" fill="#E6C683" stroke="none" stroke-width="2"/>
+<circle cx="87.6" cy="8" r="1.1" fill="#E6C683" stroke="none" stroke-width="2"/>
+<circle cx="91.9" cy="8" r="1.1" fill="#E6C683" stroke="none" stroke-width="2"/>
+<rect x="33" y="13" width="62" height="6" rx="0.8" fill="#385569" stroke="none" stroke-width="1.8"/>
+<circle cx="36.0" cy="16" r="1.1" fill="#E6C683" stroke="none" stroke-width="2"/>
+<circle cx="40.3" cy="16" r="1.1" fill="#E6C683" stroke="none" stroke-width="2"/>
+<circle cx="44.6" cy="16" r="1.1" fill="#E6C683" stroke="none" stroke-width="2"/>
+<circle cx="48.9" cy="16" r="1.1" fill="#E6C683" stroke="none" stroke-width="2"/>
+<circle cx="53.2" cy="16" r="1.1" fill="#E6C683" stroke="none" stroke-width="2"/>
+<circle cx="57.5" cy="16" r="1.1" fill="#E6C683" stroke="none" stroke-width="2"/>
+<circle cx="61.8" cy="16" r="1.1" fill="#E6C683" stroke="none" stroke-width="2"/>
+<circle cx="66.1" cy="16" r="1.1" fill="#E6C683" stroke="none" stroke-width="2"/>
+<circle cx="70.4" cy="16" r="1.1" fill="#E6C683" stroke="none" stroke-width="2"/>
+<circle cx="74.69999999999999" cy="16" r="1.1" fill="#E6C683" stroke="none" stroke-width="2"/>
+<circle cx="79.0" cy="16" r="1.1" fill="#E6C683" stroke="none" stroke-width="2"/>
+<circle cx="83.3" cy="16" r="1.1" fill="#E6C683" stroke="none" stroke-width="2"/>
+<circle cx="87.6" cy="16" r="1.1" fill="#E6C683" stroke="none" stroke-width="2"/>
+<circle cx="91.9" cy="16" r="1.1" fill="#E6C683" stroke="none" stroke-width="2"/>
+<rect x="33" y="62" width="62" height="6" rx="0.8" fill="#385569" stroke="none" stroke-width="1.8"/>
+<circle cx="36.0" cy="65" r="1.1" fill="#E6C683" stroke="none" stroke-width="2"/>
+<circle cx="40.3" cy="65" r="1.1" fill="#E6C683" stroke="none" stroke-width="2"/>
+<circle cx="44.6" cy="65" r="1.1" fill="#E6C683" stroke="none" stroke-width="2"/>
+<circle cx="48.9" cy="65" r="1.1" fill="#E6C683" stroke="none" stroke-width="2"/>
+<circle cx="53.2" cy="65" r="1.1" fill="#E6C683" stroke="none" stroke-width="2"/>
+<circle cx="57.5" cy="65" r="1.1" fill="#E6C683" stroke="none" stroke-width="2"/>
+<circle cx="61.8" cy="65" r="1.1" fill="#E6C683" stroke="none" stroke-width="2"/>
+<circle cx="66.1" cy="65" r="1.1" fill="#E6C683" stroke="none" stroke-width="2"/>
+<circle cx="70.4" cy="65" r="1.1" fill="#E6C683" stroke="none" stroke-width="2"/>
+<circle cx="74.69999999999999" cy="65" r="1.1" fill="#E6C683" stroke="none" stroke-width="2"/>
+<circle cx="79.0" cy="65" r="1.1" fill="#E6C683" stroke="none" stroke-width="2"/>
+<circle cx="83.3" cy="65" r="1.1" fill="#E6C683" stroke="none" stroke-width="2"/>
+<circle cx="87.6" cy="65" r="1.1" fill="#E6C683" stroke="none" stroke-width="2"/>
+<circle cx="91.9" cy="65" r="1.1" fill="#E6C683" stroke="none" stroke-width="2"/>
+<rect x="33" y="70" width="62" height="6" rx="0.8" fill="#385569" stroke="none" stroke-width="1.8"/>
+<circle cx="36.0" cy="73" r="1.1" fill="#E6C683" stroke="none" stroke-width="2"/>
+<circle cx="40.3" cy="73" r="1.1" fill="#E6C683" stroke="none" stroke-width="2"/>
+<circle cx="44.6" cy="73" r="1.1" fill="#E6C683" stroke="none" stroke-width="2"/>
+<circle cx="48.9" cy="73" r="1.1" fill="#E6C683" stroke="none" stroke-width="2"/>
+<circle cx="53.2" cy="73" r="1.1" fill="#E6C683" stroke="none" stroke-width="2"/>
+<circle cx="57.5" cy="73" r="1.1" fill="#E6C683" stroke="none" stroke-width="2"/>
+<circle cx="61.8" cy="73" r="1.1" fill="#E6C683" stroke="none" stroke-width="2"/>
+<circle cx="66.1" cy="73" r="1.1" fill="#E6C683" stroke="none" stroke-width="2"/>
+<circle cx="70.4" cy="73" r="1.1" fill="#E6C683" stroke="none" stroke-width="2"/>
+<circle cx="74.69999999999999" cy="73" r="1.1" fill="#E6C683" stroke="none" stroke-width="2"/>
+<circle cx="79.0" cy="73" r="1.1" fill="#E6C683" stroke="none" stroke-width="2"/>
+<circle cx="83.3" cy="73" r="1.1" fill="#E6C683" stroke="none" stroke-width="2"/>
+<circle cx="87.6" cy="73" r="1.1" fill="#E6C683" stroke="none" stroke-width="2"/>
+<circle cx="91.9" cy="73" r="1.1" fill="#E6C683" stroke="none" stroke-width="2"/>
+<path d="M29 3L29 5" stroke="#A0B5BF" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M29 9L29 11" stroke="#A0B5BF" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M29 15L29 17" stroke="#A0B5BF" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M29 21L29 23" stroke="#A0B5BF" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M29 27L29 29" stroke="#A0B5BF" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M29 33L29 35" stroke="#A0B5BF" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M29 39L29 41" stroke="#A0B5BF" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M29 45L29 47" stroke="#A0B5BF" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M29 51L29 53" stroke="#A0B5BF" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M29 57L29 59" stroke="#A0B5BF" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M29 63L29 65" stroke="#A0B5BF" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M29 69L29 71" stroke="#A0B5BF" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M29 75L29 77" stroke="#A0B5BF" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="-4" y="32" width="15" height="15" rx="1.5" fill="#C9D7DE" stroke="#7896A3" stroke-width="1.3"/>
+<rect x="14" y="34" width="11" height="12" rx="1" fill="#10354E" stroke="none" stroke-width="1.8"/>
+<rect x="92" y="30" width="18" height="23" rx="2" fill="#BBCCD3" stroke="#92A8B3" stroke-width="1.2"/>
+<path d="M64 23l16 16 -16 16 -16 -16z" stroke="#557784" stroke-width="1" fill="#10354E" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="19" cy="23" r="4" fill="#00706B" stroke="none" stroke-width="2"/>
+<circle cx="84" cy="27" r="4" fill="#12649A" stroke="none" stroke-width="2"/>
+<circle cx="84" cy="53" r="4" fill="#313D48" stroke="none" stroke-width="2"/>
+<rect x="35" y="42" width="2.8" height="6" rx="0.5" fill="#20AE78" stroke="none" stroke-width="1.8"/>
+<rect x="39" y="42" width="2.8" height="6" rx="0.5" fill="#F19B48" stroke="none" stroke-width="1.8"/>
+<rect x="43" y="42" width="2.8" height="6" rx="0.5" fill="#457FB5" stroke="none" stroke-width="1.8"/>
+</g>
+</g>
+<text x="764" y="272" fill="#10354E" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="26" font-weight="700" text-anchor="start">STM32 實板</text>
+<text x="764" y="308" fill="#385A6E" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="20.5" font-weight="400" text-anchor="start">NUCLEO-F439ZI</text>
+<path d="M638 328L981 328" stroke="#C6D8DE" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="640" y="360" fill="#10354E" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="20" font-weight="700" text-anchor="start">CN1 · USB 輸入      CN14 · LAN</text>
+<rect x="1263" y="226" width="366" height="151" rx="12" fill="#FFFFFF" stroke="#B6CDD4" stroke-width="2"/>
+<g transform="translate(1281 241) scale(.94)">
+<g transform="translate(0,0)">
+<rect x="0" y="0" width="114" height="79" rx="7" fill="#207C57" stroke="#A9E3BF" stroke-width="2.5"/>
+<circle cx="6" cy="6" r="3" fill="#FAC973" stroke="none" stroke-width="2"/>
+<circle cx="6" cy="73" r="3" fill="#FAC973" stroke="none" stroke-width="2"/>
+<circle cx="108" cy="6" r="3" fill="#FAC973" stroke="none" stroke-width="2"/>
+<circle cx="108" cy="73" r="3" fill="#FAC973" stroke="none" stroke-width="2"/>
+<rect x="13" y="4" width="70" height="10" rx="1" fill="#173B41" stroke="none" stroke-width="1.8"/>
+<circle cx="16.0" cy="7" r="1.15" fill="#F5DC94" stroke="none" stroke-width="2"/>
+<circle cx="16.0" cy="11" r="1.15" fill="#F5DC94" stroke="none" stroke-width="2"/>
+<circle cx="19.9" cy="7" r="1.15" fill="#F5DC94" stroke="none" stroke-width="2"/>
+<circle cx="19.9" cy="11" r="1.15" fill="#F5DC94" stroke="none" stroke-width="2"/>
+<circle cx="23.8" cy="7" r="1.15" fill="#F5DC94" stroke="none" stroke-width="2"/>
+<circle cx="23.8" cy="11" r="1.15" fill="#F5DC94" stroke="none" stroke-width="2"/>
+<circle cx="27.7" cy="7" r="1.15" fill="#F5DC94" stroke="none" stroke-width="2"/>
+<circle cx="27.7" cy="11" r="1.15" fill="#F5DC94" stroke="none" stroke-width="2"/>
+<circle cx="31.6" cy="7" r="1.15" fill="#F5DC94" stroke="none" stroke-width="2"/>
+<circle cx="31.6" cy="11" r="1.15" fill="#F5DC94" stroke="none" stroke-width="2"/>
+<circle cx="35.5" cy="7" r="1.15" fill="#F5DC94" stroke="none" stroke-width="2"/>
+<circle cx="35.5" cy="11" r="1.15" fill="#F5DC94" stroke="none" stroke-width="2"/>
+<circle cx="39.4" cy="7" r="1.15" fill="#F5DC94" stroke="none" stroke-width="2"/>
+<circle cx="39.4" cy="11" r="1.15" fill="#F5DC94" stroke="none" stroke-width="2"/>
+<circle cx="43.3" cy="7" r="1.15" fill="#F5DC94" stroke="none" stroke-width="2"/>
+<circle cx="43.3" cy="11" r="1.15" fill="#F5DC94" stroke="none" stroke-width="2"/>
+<circle cx="47.2" cy="7" r="1.15" fill="#F5DC94" stroke="none" stroke-width="2"/>
+<circle cx="47.2" cy="11" r="1.15" fill="#F5DC94" stroke="none" stroke-width="2"/>
+<circle cx="51.1" cy="7" r="1.15" fill="#F5DC94" stroke="none" stroke-width="2"/>
+<circle cx="51.1" cy="11" r="1.15" fill="#F5DC94" stroke="none" stroke-width="2"/>
+<circle cx="55.0" cy="7" r="1.15" fill="#F5DC94" stroke="none" stroke-width="2"/>
+<circle cx="55.0" cy="11" r="1.15" fill="#F5DC94" stroke="none" stroke-width="2"/>
+<circle cx="58.9" cy="7" r="1.15" fill="#F5DC94" stroke="none" stroke-width="2"/>
+<circle cx="58.9" cy="11" r="1.15" fill="#F5DC94" stroke="none" stroke-width="2"/>
+<circle cx="62.8" cy="7" r="1.15" fill="#F5DC94" stroke="none" stroke-width="2"/>
+<circle cx="62.8" cy="11" r="1.15" fill="#F5DC94" stroke="none" stroke-width="2"/>
+<circle cx="66.69999999999999" cy="7" r="1.15" fill="#F5DC94" stroke="none" stroke-width="2"/>
+<circle cx="66.69999999999999" cy="11" r="1.15" fill="#F5DC94" stroke="none" stroke-width="2"/>
+<circle cx="70.6" cy="7" r="1.15" fill="#F5DC94" stroke="none" stroke-width="2"/>
+<circle cx="70.6" cy="11" r="1.15" fill="#F5DC94" stroke="none" stroke-width="2"/>
+<circle cx="74.5" cy="7" r="1.15" fill="#F5DC94" stroke="none" stroke-width="2"/>
+<circle cx="74.5" cy="11" r="1.15" fill="#F5DC94" stroke="none" stroke-width="2"/>
+<circle cx="78.4" cy="7" r="1.15" fill="#F5DC94" stroke="none" stroke-width="2"/>
+<circle cx="78.4" cy="11" r="1.15" fill="#F5DC94" stroke="none" stroke-width="2"/>
+<rect x="39" y="29" width="26" height="25" rx="3" fill="#102F3A" stroke="#97C8B1" stroke-width="1.3"/>
+<rect x="44" y="34" width="16" height="15" rx="1" fill="#91B4AD" stroke="none" stroke-width="1.8"/>
+<rect x="15" y="27" width="14" height="8" rx="1.4" fill="#152F39" stroke="none" stroke-width="1.8"/>
+<rect x="20" y="44" width="10" height="12" rx="1.4" fill="#152F39" stroke="none" stroke-width="1.8"/>
+<rect x="70" y="24" width="10" height="15" rx="1.4" fill="#152F39" stroke="none" stroke-width="1.8"/>
+<rect x="67" y="49" width="12" height="8" rx="1.4" fill="#152F39" stroke="none" stroke-width="1.8"/>
+<rect x="6" y="40" width="6" height="14" rx="1.4" fill="#152F39" stroke="none" stroke-width="1.8"/>
+<rect x="91" y="10" width="25" height="17" rx="2" fill="#DCE5E8" stroke="#869FA8" stroke-width="1.2"/>
+<rect x="91" y="30" width="25" height="17" rx="2" fill="#DCE5E8" stroke="#869FA8" stroke-width="1.2"/>
+<rect x="86" y="50" width="30" height="20" rx="2" fill="#DCE5E8" stroke="#869FA8" stroke-width="1.2"/>
+<rect x="11" y="70" width="17" height="10" rx="2" fill="#DCE5E8" stroke="#869FA8" stroke-width="1.2"/>
+<rect x="38" y="71" width="14" height="8" rx="2" fill="#DCE5E8" stroke="#869FA8" stroke-width="1.2"/>
+<rect x="60" y="71" width="14" height="8" rx="2" fill="#DCE5E8" stroke="#869FA8" stroke-width="1.2"/>
+<rect x="111" y="13" width="4" height="11" rx="1" fill="#12649A" stroke="none" stroke-width="1.8"/>
+<rect x="111" y="33" width="4" height="11" rx="1" fill="#12649A" stroke="none" stroke-width="1.8"/>
+<rect x="12" y="61" width="4" height="3" rx="1" fill="#E5CF86" stroke="none" stroke-width="1.8"/>
+<rect x="20" y="61" width="4" height="3" rx="1" fill="#E5CF86" stroke="none" stroke-width="1.8"/>
+<rect x="28" y="61" width="4" height="3" rx="1" fill="#E5CF86" stroke="none" stroke-width="1.8"/>
+<rect x="36" y="61" width="4" height="3" rx="1" fill="#E5CF86" stroke="none" stroke-width="1.8"/>
+<rect x="44" y="61" width="4" height="3" rx="1" fill="#E5CF86" stroke="none" stroke-width="1.8"/>
+<rect x="52" y="61" width="4" height="3" rx="1" fill="#E5CF86" stroke="none" stroke-width="1.8"/>
+<rect x="60" y="61" width="4" height="3" rx="1" fill="#E5CF86" stroke="none" stroke-width="1.8"/>
+<rect x="68" y="61" width="4" height="3" rx="1" fill="#E5CF86" stroke="none" stroke-width="1.8"/>
+<rect x="76" y="61" width="4" height="3" rx="1" fill="#E5CF86" stroke="none" stroke-width="1.8"/>
+</g>
+</g>
+<text x="1406" y="272" fill="#12649A" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="26" font-weight="700" text-anchor="start">Raspberry Pi 5</text>
+<text x="1406" y="308" fill="#385A6E" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="20.5" font-weight="400" text-anchor="start">MQTT 與本地推論</text>
+<path d="M1280 328L1612 328" stroke="#C6D8DE" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1282" y="360" fill="#12649A" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="20" font-weight="700" text-anchor="start">停用 Pi 本機重播器</text>
+<rect x="1042" y="261" width="176" height="90" rx="8" fill="#DAEAF0" stroke="#97B4C4" stroke-width="1.6"/>
+<rect x="1051" y="270" width="158" height="42" rx="6" fill="#324F5F" stroke="none" stroke-width="1.8"/>
+<g transform="translate(1056 278) scale(.61)">
+<g transform="translate(0,0)">
+<rect x="0" y="0" width="52" height="36" rx="4" fill="#536E7D" stroke="#A9BFC8" stroke-width="1.3"/>
+<path d="M5 6H47V25H36V30H16V25H5Z" stroke="#172F40" stroke-width="1" fill="#172F40" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M10.0 7L10.0 12" stroke="#E7C475" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M14.55 7L14.55 12" stroke="#E7C475" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M19.1 7L19.1 12" stroke="#E7C475" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M23.65 7L23.65 12" stroke="#E7C475" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M28.2 7L28.2 12" stroke="#E7C475" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M32.75 7L32.75 12" stroke="#E7C475" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M37.3 7L37.3 12" stroke="#E7C475" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M41.849999999999994 7L41.849999999999994 12" stroke="#E7C475" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+</g>
+<g transform="translate(1093 278) scale(.61)">
+<g transform="translate(0,0)">
+<rect x="0" y="0" width="52" height="36" rx="4" fill="#536E7D" stroke="#A9BFC8" stroke-width="1.3"/>
+<path d="M5 6H47V25H36V30H16V25H5Z" stroke="#172F40" stroke-width="1" fill="#172F40" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M10.0 7L10.0 12" stroke="#E7C475" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M14.55 7L14.55 12" stroke="#E7C475" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M19.1 7L19.1 12" stroke="#E7C475" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M23.65 7L23.65 12" stroke="#E7C475" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M28.2 7L28.2 12" stroke="#E7C475" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M32.75 7L32.75 12" stroke="#E7C475" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M37.3 7L37.3 12" stroke="#E7C475" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M41.849999999999994 7L41.849999999999994 12" stroke="#E7C475" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+</g>
+<g transform="translate(1130 278) scale(.61)">
+<g transform="translate(0,0)">
+<rect x="0" y="0" width="52" height="36" rx="4" fill="#536E7D" stroke="#A9BFC8" stroke-width="1.3"/>
+<path d="M5 6H47V25H36V30H16V25H5Z" stroke="#172F40" stroke-width="1" fill="#172F40" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M10.0 7L10.0 12" stroke="#E7C475" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M14.55 7L14.55 12" stroke="#E7C475" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M19.1 7L19.1 12" stroke="#E7C475" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M23.65 7L23.65 12" stroke="#E7C475" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M28.2 7L28.2 12" stroke="#E7C475" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M32.75 7L32.75 12" stroke="#E7C475" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M37.3 7L37.3 12" stroke="#E7C475" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M41.849999999999994 7L41.849999999999994 12" stroke="#E7C475" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+</g>
+<g transform="translate(1167 278) scale(.61)">
+<g transform="translate(0,0)">
+<rect x="0" y="0" width="52" height="36" rx="4" fill="#536E7D" stroke="#A9BFC8" stroke-width="1.3"/>
+<path d="M5 6H47V25H36V30H16V25H5Z" stroke="#172F40" stroke-width="1" fill="#172F40" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M10.0 7L10.0 12" stroke="#E7C475" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M14.55 7L14.55 12" stroke="#E7C475" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M19.1 7L19.1 12" stroke="#E7C475" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M23.65 7L23.65 12" stroke="#E7C475" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M28.2 7L28.2 12" stroke="#E7C475" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M32.75 7L32.75 12" stroke="#E7C475" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M37.3 7L37.3 12" stroke="#E7C475" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M41.849999999999994 7L41.849999999999994 12" stroke="#E7C475" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+</g>
+<circle cx="1062" cy="275" r="2.5" fill="#80E9AD" stroke="none" stroke-width="2"/>
+<circle cx="1173" cy="275" r="2.5" fill="#80E9AD" stroke="none" stroke-width="2"/>
+<text x="1130" y="340" fill="#10354E" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="21" font-weight="700" text-anchor="middle">本地交換器</text>
+<path d="M1007.25 295.0L1031.42 295.0" stroke="#12649A" stroke-width="4.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1040 295L1029.0 300.61L1029.0 289.39Z" stroke="#12649A" stroke-width="1" fill="#12649A" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M999 295L1010.0 289.39L1010.0 300.61Z" stroke="#12649A" stroke-width="1" fill="#12649A" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1228.25 295.0L1252.42 295.0" stroke="#12649A" stroke-width="4.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1261 295L1250.0 300.61L1250.0 289.39Z" stroke="#12649A" stroke-width="1" fill="#12649A" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1220 295L1231.0 289.39L1231.0 300.61Z" stroke="#12649A" stroke-width="1" fill="#12649A" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1130" y="242" fill="#12649A" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="20" font-weight="700" text-anchor="middle">RJ45 網路線 × 2</text>
+<path d="M442.0 295.0L605.74 295.0" stroke="#006F66" stroke-width="5.3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M619 295L602.0 303.67L602.0 286.33Z" stroke="#006F66" stroke-width="1" fill="#006F66" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="530" y="255" fill="#006F66" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="22" font-weight="700" text-anchor="middle">PC → CN1</text>
+<text x="530" y="333" fill="#006F66" font-family="Inter, Noto Sans CJK TC, Microsoft JhengHei, sans-serif" font-size="19" font-weight="700" text-anchor="middle">ST-LINK VCP</text>
+<text x="530" y="361" fill="#006F66" font-family="Inter, Noto Sans CJK TC, Microsoft JhengHei, sans-serif" font-size="19" font-weight="700" text-anchor="middle">Micro-B</text>
+<text x="55" y="430" fill="#173C51" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="22" font-weight="400" text-anchor="start">USB 由 PC 供電與傳輸。停掉 QEMU 後，實板仍有電，但不再收到新感測幀。</text>
+<rect x="1284" y="407" width="322" height="33" rx="6" fill="#D5EFE7" stroke="none" stroke-width="1.8"/>
+<text x="1445.0" y="430.5" fill="#006F66" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="19" font-weight="700" text-anchor="middle">WAN 與 MQTT 模擬端停用</text>
+</g>
+<g transform="translate(0,357)">
+<rect x="28" y="147" width="1624" height="336" rx="15" fill="#EFF4F8" stroke="#C0D4DE" stroke-width="1.9"/>
+<rect x="51" y="167" width="119" height="33" rx="6" fill="#10354E" stroke="none" stroke-width="1.8"/>
+<text x="110.5" y="190.5" fill="#FFFFFF" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="20" font-weight="700" text-anchor="middle">模式 C</text>
+<text x="189" y="194" fill="#10354E" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="27" font-weight="700" text-anchor="start">獨立驗收　關閉開發 PC</text>
+<text x="1623" y="193" fill="#10354E" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="21" font-weight="700" text-anchor="end">第 16–17 週   /   G3、G4</text>
+<rect x="52" y="226" width="389" height="151" rx="12" fill="#F5F8F9" stroke="#C4D1D7" stroke-width="2"/>
+<rect x="76" y="242" width="99" height="65" rx="6" fill="#687B86" stroke="none" stroke-width="1.8"/>
+<rect x="82" y="248" width="87" height="52" rx="2" fill="#EDF5F7" stroke="none" stroke-width="1.8"/>
+<path d="M69 310h113l-7 9H76Z" stroke="#687B86" stroke-width="1" fill="#687B86" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="translate(105,254) scale(1.02)" fill="none">
+<rect x="2" y="4" width="36" height="25" rx="3" fill="none" stroke="#687B86" stroke-width="2.6"/>
+<path d="M14 35H26M20 29V35M13 11L8 16L13 21M27 11L32 16L27 21M22 10L18 22" stroke="#687B86" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="195" y="272" fill="#687B86" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="26" font-weight="700" text-anchor="start">開發 PC 關機</text>
+<text x="195" y="308" fill="#385A6E" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="20.5" font-weight="400" text-anchor="start">QEMU 已停止</text>
+<path d="M69 328L424 328" stroke="#C6D8DE" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="71" y="360" fill="#687B86" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="20" font-weight="700" text-anchor="start">USB 已移除，無須 PC 服務</text>
+<rect x="621" y="226" width="377" height="151" rx="12" fill="#FFFFFF" stroke="#B6CDD4" stroke-width="2"/>
+<g transform="translate(639 241) scale(.94)">
+<g transform="translate(0,0)">
+<rect x="0" y="0" width="108" height="81" rx="5" fill="#F5FAFC" stroke="#B9CFD8" stroke-width="1.8"/>
+<circle cx="5" cy="6" r="2.5" fill="#A4BAC5" stroke="none" stroke-width="2"/>
+<circle cx="5" cy="75" r="2.5" fill="#A4BAC5" stroke="none" stroke-width="2"/>
+<circle cx="101" cy="6" r="2.5" fill="#A4BAC5" stroke="none" stroke-width="2"/>
+<circle cx="101" cy="75" r="2.5" fill="#A4BAC5" stroke="none" stroke-width="2"/>
+<rect x="33" y="5" width="62" height="6" rx="0.8" fill="#385569" stroke="none" stroke-width="1.8"/>
+<circle cx="36.0" cy="8" r="1.1" fill="#E6C683" stroke="none" stroke-width="2"/>
+<circle cx="40.3" cy="8" r="1.1" fill="#E6C683" stroke="none" stroke-width="2"/>
+<circle cx="44.6" cy="8" r="1.1" fill="#E6C683" stroke="none" stroke-width="2"/>
+<circle cx="48.9" cy="8" r="1.1" fill="#E6C683" stroke="none" stroke-width="2"/>
+<circle cx="53.2" cy="8" r="1.1" fill="#E6C683" stroke="none" stroke-width="2"/>
+<circle cx="57.5" cy="8" r="1.1" fill="#E6C683" stroke="none" stroke-width="2"/>
+<circle cx="61.8" cy="8" r="1.1" fill="#E6C683" stroke="none" stroke-width="2"/>
+<circle cx="66.1" cy="8" r="1.1" fill="#E6C683" stroke="none" stroke-width="2"/>
+<circle cx="70.4" cy="8" r="1.1" fill="#E6C683" stroke="none" stroke-width="2"/>
+<circle cx="74.69999999999999" cy="8" r="1.1" fill="#E6C683" stroke="none" stroke-width="2"/>
+<circle cx="79.0" cy="8" r="1.1" fill="#E6C683" stroke="none" stroke-width="2"/>
+<circle cx="83.3" cy="8" r="1.1" fill="#E6C683" stroke="none" stroke-width="2"/>
+<circle cx="87.6" cy="8" r="1.1" fill="#E6C683" stroke="none" stroke-width="2"/>
+<circle cx="91.9" cy="8" r="1.1" fill="#E6C683" stroke="none" stroke-width="2"/>
+<rect x="33" y="13" width="62" height="6" rx="0.8" fill="#385569" stroke="none" stroke-width="1.8"/>
+<circle cx="36.0" cy="16" r="1.1" fill="#E6C683" stroke="none" stroke-width="2"/>
+<circle cx="40.3" cy="16" r="1.1" fill="#E6C683" stroke="none" stroke-width="2"/>
+<circle cx="44.6" cy="16" r="1.1" fill="#E6C683" stroke="none" stroke-width="2"/>
+<circle cx="48.9" cy="16" r="1.1" fill="#E6C683" stroke="none" stroke-width="2"/>
+<circle cx="53.2" cy="16" r="1.1" fill="#E6C683" stroke="none" stroke-width="2"/>
+<circle cx="57.5" cy="16" r="1.1" fill="#E6C683" stroke="none" stroke-width="2"/>
+<circle cx="61.8" cy="16" r="1.1" fill="#E6C683" stroke="none" stroke-width="2"/>
+<circle cx="66.1" cy="16" r="1.1" fill="#E6C683" stroke="none" stroke-width="2"/>
+<circle cx="70.4" cy="16" r="1.1" fill="#E6C683" stroke="none" stroke-width="2"/>
+<circle cx="74.69999999999999" cy="16" r="1.1" fill="#E6C683" stroke="none" stroke-width="2"/>
+<circle cx="79.0" cy="16" r="1.1" fill="#E6C683" stroke="none" stroke-width="2"/>
+<circle cx="83.3" cy="16" r="1.1" fill="#E6C683" stroke="none" stroke-width="2"/>
+<circle cx="87.6" cy="16" r="1.1" fill="#E6C683" stroke="none" stroke-width="2"/>
+<circle cx="91.9" cy="16" r="1.1" fill="#E6C683" stroke="none" stroke-width="2"/>
+<rect x="33" y="62" width="62" height="6" rx="0.8" fill="#385569" stroke="none" stroke-width="1.8"/>
+<circle cx="36.0" cy="65" r="1.1" fill="#E6C683" stroke="none" stroke-width="2"/>
+<circle cx="40.3" cy="65" r="1.1" fill="#E6C683" stroke="none" stroke-width="2"/>
+<circle cx="44.6" cy="65" r="1.1" fill="#E6C683" stroke="none" stroke-width="2"/>
+<circle cx="48.9" cy="65" r="1.1" fill="#E6C683" stroke="none" stroke-width="2"/>
+<circle cx="53.2" cy="65" r="1.1" fill="#E6C683" stroke="none" stroke-width="2"/>
+<circle cx="57.5" cy="65" r="1.1" fill="#E6C683" stroke="none" stroke-width="2"/>
+<circle cx="61.8" cy="65" r="1.1" fill="#E6C683" stroke="none" stroke-width="2"/>
+<circle cx="66.1" cy="65" r="1.1" fill="#E6C683" stroke="none" stroke-width="2"/>
+<circle cx="70.4" cy="65" r="1.1" fill="#E6C683" stroke="none" stroke-width="2"/>
+<circle cx="74.69999999999999" cy="65" r="1.1" fill="#E6C683" stroke="none" stroke-width="2"/>
+<circle cx="79.0" cy="65" r="1.1" fill="#E6C683" stroke="none" stroke-width="2"/>
+<circle cx="83.3" cy="65" r="1.1" fill="#E6C683" stroke="none" stroke-width="2"/>
+<circle cx="87.6" cy="65" r="1.1" fill="#E6C683" stroke="none" stroke-width="2"/>
+<circle cx="91.9" cy="65" r="1.1" fill="#E6C683" stroke="none" stroke-width="2"/>
+<rect x="33" y="70" width="62" height="6" rx="0.8" fill="#385569" stroke="none" stroke-width="1.8"/>
+<circle cx="36.0" cy="73" r="1.1" fill="#E6C683" stroke="none" stroke-width="2"/>
+<circle cx="40.3" cy="73" r="1.1" fill="#E6C683" stroke="none" stroke-width="2"/>
+<circle cx="44.6" cy="73" r="1.1" fill="#E6C683" stroke="none" stroke-width="2"/>
+<circle cx="48.9" cy="73" r="1.1" fill="#E6C683" stroke="none" stroke-width="2"/>
+<circle cx="53.2" cy="73" r="1.1" fill="#E6C683" stroke="none" stroke-width="2"/>
+<circle cx="57.5" cy="73" r="1.1" fill="#E6C683" stroke="none" stroke-width="2"/>
+<circle cx="61.8" cy="73" r="1.1" fill="#E6C683" stroke="none" stroke-width="2"/>
+<circle cx="66.1" cy="73" r="1.1" fill="#E6C683" stroke="none" stroke-width="2"/>
+<circle cx="70.4" cy="73" r="1.1" fill="#E6C683" stroke="none" stroke-width="2"/>
+<circle cx="74.69999999999999" cy="73" r="1.1" fill="#E6C683" stroke="none" stroke-width="2"/>
+<circle cx="79.0" cy="73" r="1.1" fill="#E6C683" stroke="none" stroke-width="2"/>
+<circle cx="83.3" cy="73" r="1.1" fill="#E6C683" stroke="none" stroke-width="2"/>
+<circle cx="87.6" cy="73" r="1.1" fill="#E6C683" stroke="none" stroke-width="2"/>
+<circle cx="91.9" cy="73" r="1.1" fill="#E6C683" stroke="none" stroke-width="2"/>
+<path d="M29 3L29 5" stroke="#A0B5BF" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M29 9L29 11" stroke="#A0B5BF" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M29 15L29 17" stroke="#A0B5BF" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M29 21L29 23" stroke="#A0B5BF" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M29 27L29 29" stroke="#A0B5BF" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M29 33L29 35" stroke="#A0B5BF" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M29 39L29 41" stroke="#A0B5BF" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M29 45L29 47" stroke="#A0B5BF" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M29 51L29 53" stroke="#A0B5BF" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M29 57L29 59" stroke="#A0B5BF" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M29 63L29 65" stroke="#A0B5BF" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M29 69L29 71" stroke="#A0B5BF" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M29 75L29 77" stroke="#A0B5BF" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="-4" y="32" width="15" height="15" rx="1.5" fill="#C9D7DE" stroke="#7896A3" stroke-width="1.3"/>
+<rect x="14" y="34" width="11" height="12" rx="1" fill="#10354E" stroke="none" stroke-width="1.8"/>
+<rect x="92" y="30" width="18" height="23" rx="2" fill="#BBCCD3" stroke="#92A8B3" stroke-width="1.2"/>
+<path d="M64 23l16 16 -16 16 -16 -16z" stroke="#557784" stroke-width="1" fill="#10354E" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="19" cy="23" r="4" fill="#00706B" stroke="none" stroke-width="2"/>
+<circle cx="84" cy="27" r="4" fill="#12649A" stroke="none" stroke-width="2"/>
+<circle cx="84" cy="53" r="4" fill="#313D48" stroke="none" stroke-width="2"/>
+<rect x="35" y="42" width="2.8" height="6" rx="0.5" fill="#20AE78" stroke="none" stroke-width="1.8"/>
+<rect x="39" y="42" width="2.8" height="6" rx="0.5" fill="#F19B48" stroke="none" stroke-width="1.8"/>
+<rect x="43" y="42" width="2.8" height="6" rx="0.5" fill="#457FB5" stroke="none" stroke-width="1.8"/>
+</g>
+</g>
+<text x="764" y="272" fill="#10354E" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="26" font-weight="700" text-anchor="start">STM32 實板</text>
+<text x="764" y="308" fill="#385A6E" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="20.5" font-weight="400" text-anchor="start">NUCLEO-F439ZI</text>
+<path d="M638 328L981 328" stroke="#C6D8DE" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="640" y="360" fill="#10354E" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="20" font-weight="700" text-anchor="start">CN1 · USB 輸入      CN14 · LAN</text>
+<rect x="1263" y="226" width="366" height="151" rx="12" fill="#FFFFFF" stroke="#B6CDD4" stroke-width="2"/>
+<g transform="translate(1281 241) scale(.94)">
+<g transform="translate(0,0)">
+<rect x="0" y="0" width="114" height="79" rx="7" fill="#207C57" stroke="#A9E3BF" stroke-width="2.5"/>
+<circle cx="6" cy="6" r="3" fill="#FAC973" stroke="none" stroke-width="2"/>
+<circle cx="6" cy="73" r="3" fill="#FAC973" stroke="none" stroke-width="2"/>
+<circle cx="108" cy="6" r="3" fill="#FAC973" stroke="none" stroke-width="2"/>
+<circle cx="108" cy="73" r="3" fill="#FAC973" stroke="none" stroke-width="2"/>
+<rect x="13" y="4" width="70" height="10" rx="1" fill="#173B41" stroke="none" stroke-width="1.8"/>
+<circle cx="16.0" cy="7" r="1.15" fill="#F5DC94" stroke="none" stroke-width="2"/>
+<circle cx="16.0" cy="11" r="1.15" fill="#F5DC94" stroke="none" stroke-width="2"/>
+<circle cx="19.9" cy="7" r="1.15" fill="#F5DC94" stroke="none" stroke-width="2"/>
+<circle cx="19.9" cy="11" r="1.15" fill="#F5DC94" stroke="none" stroke-width="2"/>
+<circle cx="23.8" cy="7" r="1.15" fill="#F5DC94" stroke="none" stroke-width="2"/>
+<circle cx="23.8" cy="11" r="1.15" fill="#F5DC94" stroke="none" stroke-width="2"/>
+<circle cx="27.7" cy="7" r="1.15" fill="#F5DC94" stroke="none" stroke-width="2"/>
+<circle cx="27.7" cy="11" r="1.15" fill="#F5DC94" stroke="none" stroke-width="2"/>
+<circle cx="31.6" cy="7" r="1.15" fill="#F5DC94" stroke="none" stroke-width="2"/>
+<circle cx="31.6" cy="11" r="1.15" fill="#F5DC94" stroke="none" stroke-width="2"/>
+<circle cx="35.5" cy="7" r="1.15" fill="#F5DC94" stroke="none" stroke-width="2"/>
+<circle cx="35.5" cy="11" r="1.15" fill="#F5DC94" stroke="none" stroke-width="2"/>
+<circle cx="39.4" cy="7" r="1.15" fill="#F5DC94" stroke="none" stroke-width="2"/>
+<circle cx="39.4" cy="11" r="1.15" fill="#F5DC94" stroke="none" stroke-width="2"/>
+<circle cx="43.3" cy="7" r="1.15" fill="#F5DC94" stroke="none" stroke-width="2"/>
+<circle cx="43.3" cy="11" r="1.15" fill="#F5DC94" stroke="none" stroke-width="2"/>
+<circle cx="47.2" cy="7" r="1.15" fill="#F5DC94" stroke="none" stroke-width="2"/>
+<circle cx="47.2" cy="11" r="1.15" fill="#F5DC94" stroke="none" stroke-width="2"/>
+<circle cx="51.1" cy="7" r="1.15" fill="#F5DC94" stroke="none" stroke-width="2"/>
+<circle cx="51.1" cy="11" r="1.15" fill="#F5DC94" stroke="none" stroke-width="2"/>
+<circle cx="55.0" cy="7" r="1.15" fill="#F5DC94" stroke="none" stroke-width="2"/>
+<circle cx="55.0" cy="11" r="1.15" fill="#F5DC94" stroke="none" stroke-width="2"/>
+<circle cx="58.9" cy="7" r="1.15" fill="#F5DC94" stroke="none" stroke-width="2"/>
+<circle cx="58.9" cy="11" r="1.15" fill="#F5DC94" stroke="none" stroke-width="2"/>
+<circle cx="62.8" cy="7" r="1.15" fill="#F5DC94" stroke="none" stroke-width="2"/>
+<circle cx="62.8" cy="11" r="1.15" fill="#F5DC94" stroke="none" stroke-width="2"/>
+<circle cx="66.69999999999999" cy="7" r="1.15" fill="#F5DC94" stroke="none" stroke-width="2"/>
+<circle cx="66.69999999999999" cy="11" r="1.15" fill="#F5DC94" stroke="none" stroke-width="2"/>
+<circle cx="70.6" cy="7" r="1.15" fill="#F5DC94" stroke="none" stroke-width="2"/>
+<circle cx="70.6" cy="11" r="1.15" fill="#F5DC94" stroke="none" stroke-width="2"/>
+<circle cx="74.5" cy="7" r="1.15" fill="#F5DC94" stroke="none" stroke-width="2"/>
+<circle cx="74.5" cy="11" r="1.15" fill="#F5DC94" stroke="none" stroke-width="2"/>
+<circle cx="78.4" cy="7" r="1.15" fill="#F5DC94" stroke="none" stroke-width="2"/>
+<circle cx="78.4" cy="11" r="1.15" fill="#F5DC94" stroke="none" stroke-width="2"/>
+<rect x="39" y="29" width="26" height="25" rx="3" fill="#102F3A" stroke="#97C8B1" stroke-width="1.3"/>
+<rect x="44" y="34" width="16" height="15" rx="1" fill="#91B4AD" stroke="none" stroke-width="1.8"/>
+<rect x="15" y="27" width="14" height="8" rx="1.4" fill="#152F39" stroke="none" stroke-width="1.8"/>
+<rect x="20" y="44" width="10" height="12" rx="1.4" fill="#152F39" stroke="none" stroke-width="1.8"/>
+<rect x="70" y="24" width="10" height="15" rx="1.4" fill="#152F39" stroke="none" stroke-width="1.8"/>
+<rect x="67" y="49" width="12" height="8" rx="1.4" fill="#152F39" stroke="none" stroke-width="1.8"/>
+<rect x="6" y="40" width="6" height="14" rx="1.4" fill="#152F39" stroke="none" stroke-width="1.8"/>
+<rect x="91" y="10" width="25" height="17" rx="2" fill="#DCE5E8" stroke="#869FA8" stroke-width="1.2"/>
+<rect x="91" y="30" width="25" height="17" rx="2" fill="#DCE5E8" stroke="#869FA8" stroke-width="1.2"/>
+<rect x="86" y="50" width="30" height="20" rx="2" fill="#DCE5E8" stroke="#869FA8" stroke-width="1.2"/>
+<rect x="11" y="70" width="17" height="10" rx="2" fill="#DCE5E8" stroke="#869FA8" stroke-width="1.2"/>
+<rect x="38" y="71" width="14" height="8" rx="2" fill="#DCE5E8" stroke="#869FA8" stroke-width="1.2"/>
+<rect x="60" y="71" width="14" height="8" rx="2" fill="#DCE5E8" stroke="#869FA8" stroke-width="1.2"/>
+<rect x="111" y="13" width="4" height="11" rx="1" fill="#12649A" stroke="none" stroke-width="1.8"/>
+<rect x="111" y="33" width="4" height="11" rx="1" fill="#12649A" stroke="none" stroke-width="1.8"/>
+<rect x="12" y="61" width="4" height="3" rx="1" fill="#E5CF86" stroke="none" stroke-width="1.8"/>
+<rect x="20" y="61" width="4" height="3" rx="1" fill="#E5CF86" stroke="none" stroke-width="1.8"/>
+<rect x="28" y="61" width="4" height="3" rx="1" fill="#E5CF86" stroke="none" stroke-width="1.8"/>
+<rect x="36" y="61" width="4" height="3" rx="1" fill="#E5CF86" stroke="none" stroke-width="1.8"/>
+<rect x="44" y="61" width="4" height="3" rx="1" fill="#E5CF86" stroke="none" stroke-width="1.8"/>
+<rect x="52" y="61" width="4" height="3" rx="1" fill="#E5CF86" stroke="none" stroke-width="1.8"/>
+<rect x="60" y="61" width="4" height="3" rx="1" fill="#E5CF86" stroke="none" stroke-width="1.8"/>
+<rect x="68" y="61" width="4" height="3" rx="1" fill="#E5CF86" stroke="none" stroke-width="1.8"/>
+<rect x="76" y="61" width="4" height="3" rx="1" fill="#E5CF86" stroke="none" stroke-width="1.8"/>
+</g>
+</g>
+<text x="1406" y="272" fill="#12649A" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="26" font-weight="700" text-anchor="start">Raspberry Pi 5</text>
+<text x="1406" y="308" fill="#385A6E" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="20.5" font-weight="400" text-anchor="start">MQTT 與本地推論</text>
+<path d="M1280 328L1612 328" stroke="#C6D8DE" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1282" y="360" fill="#12649A" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="20" font-weight="700" text-anchor="start">Pi 原生重播與推論</text>
+<rect x="1042" y="261" width="176" height="90" rx="8" fill="#DAEAF0" stroke="#97B4C4" stroke-width="1.6"/>
+<rect x="1051" y="270" width="158" height="42" rx="6" fill="#324F5F" stroke="none" stroke-width="1.8"/>
+<g transform="translate(1056 278) scale(.61)">
+<g transform="translate(0,0)">
+<rect x="0" y="0" width="52" height="36" rx="4" fill="#536E7D" stroke="#A9BFC8" stroke-width="1.3"/>
+<path d="M5 6H47V25H36V30H16V25H5Z" stroke="#172F40" stroke-width="1" fill="#172F40" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M10.0 7L10.0 12" stroke="#E7C475" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M14.55 7L14.55 12" stroke="#E7C475" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M19.1 7L19.1 12" stroke="#E7C475" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M23.65 7L23.65 12" stroke="#E7C475" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M28.2 7L28.2 12" stroke="#E7C475" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M32.75 7L32.75 12" stroke="#E7C475" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M37.3 7L37.3 12" stroke="#E7C475" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M41.849999999999994 7L41.849999999999994 12" stroke="#E7C475" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+</g>
+<g transform="translate(1093 278) scale(.61)">
+<g transform="translate(0,0)">
+<rect x="0" y="0" width="52" height="36" rx="4" fill="#536E7D" stroke="#A9BFC8" stroke-width="1.3"/>
+<path d="M5 6H47V25H36V30H16V25H5Z" stroke="#172F40" stroke-width="1" fill="#172F40" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M10.0 7L10.0 12" stroke="#E7C475" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M14.55 7L14.55 12" stroke="#E7C475" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M19.1 7L19.1 12" stroke="#E7C475" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M23.65 7L23.65 12" stroke="#E7C475" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M28.2 7L28.2 12" stroke="#E7C475" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M32.75 7L32.75 12" stroke="#E7C475" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M37.3 7L37.3 12" stroke="#E7C475" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M41.849999999999994 7L41.849999999999994 12" stroke="#E7C475" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+</g>
+<g transform="translate(1130 278) scale(.61)">
+<g transform="translate(0,0)">
+<rect x="0" y="0" width="52" height="36" rx="4" fill="#536E7D" stroke="#A9BFC8" stroke-width="1.3"/>
+<path d="M5 6H47V25H36V30H16V25H5Z" stroke="#172F40" stroke-width="1" fill="#172F40" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M10.0 7L10.0 12" stroke="#E7C475" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M14.55 7L14.55 12" stroke="#E7C475" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M19.1 7L19.1 12" stroke="#E7C475" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M23.65 7L23.65 12" stroke="#E7C475" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M28.2 7L28.2 12" stroke="#E7C475" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M32.75 7L32.75 12" stroke="#E7C475" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M37.3 7L37.3 12" stroke="#E7C475" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M41.849999999999994 7L41.849999999999994 12" stroke="#E7C475" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+</g>
+<g transform="translate(1167 278) scale(.61)">
+<g transform="translate(0,0)">
+<rect x="0" y="0" width="52" height="36" rx="4" fill="#536E7D" stroke="#A9BFC8" stroke-width="1.3"/>
+<path d="M5 6H47V25H36V30H16V25H5Z" stroke="#172F40" stroke-width="1" fill="#172F40" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M10.0 7L10.0 12" stroke="#E7C475" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M14.55 7L14.55 12" stroke="#E7C475" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M19.1 7L19.1 12" stroke="#E7C475" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M23.65 7L23.65 12" stroke="#E7C475" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M28.2 7L28.2 12" stroke="#E7C475" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M32.75 7L32.75 12" stroke="#E7C475" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M37.3 7L37.3 12" stroke="#E7C475" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M41.849999999999994 7L41.849999999999994 12" stroke="#E7C475" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+</g>
+<circle cx="1062" cy="275" r="2.5" fill="#80E9AD" stroke="none" stroke-width="2"/>
+<circle cx="1173" cy="275" r="2.5" fill="#80E9AD" stroke="none" stroke-width="2"/>
+<text x="1130" y="340" fill="#10354E" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="21" font-weight="700" text-anchor="middle">本地交換器</text>
+<path d="M1007.25 295.0L1031.42 295.0" stroke="#12649A" stroke-width="4.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1040 295L1029.0 300.61L1029.0 289.39Z" stroke="#12649A" stroke-width="1" fill="#12649A" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M999 295L1010.0 289.39L1010.0 300.61Z" stroke="#12649A" stroke-width="1" fill="#12649A" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1228.25 295.0L1252.42 295.0" stroke="#12649A" stroke-width="4.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1261 295L1250.0 300.61L1250.0 289.39Z" stroke="#12649A" stroke-width="1" fill="#12649A" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1220 295L1231.0 289.39L1231.0 300.61Z" stroke="#12649A" stroke-width="1" fill="#12649A" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1130" y="242" fill="#12649A" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="20" font-weight="700" text-anchor="middle">RJ45 網路線 × 2</text>
+<text x="55" y="427" fill="#173C51" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="21" font-weight="400" text-anchor="start">另開新批次，先做故障測試，再執行 24 小時原始重播。</text>
+<path d="M1448 378 V444 H800 V404" stroke="#006F66" stroke-width="5.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M800.0 412.0L800.0 391.26" stroke="#006F66" stroke-width="5.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M800 378L808.67 395.0L791.33 395.0Z" stroke="#006F66" stroke-width="1" fill="#006F66" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1124" y="424" fill="#006F66" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="22" font-weight="700" text-anchor="middle">Pi USB-A → CN1 Micro-B  /  VCP</text>
+</g>
+<g id="switching">
+<rect x="28" y="885" width="1624" height="140" rx="14" fill="#10354E" stroke="none" stroke-width="1.8"/>
+<circle cx="72" cy="930" r="17" fill="#6FEBCE" stroke="none" stroke-width="2"/>
+<text x="72" y="938" fill="#10354E" font-family="Inter, Noto Sans CJK TC, Microsoft JhengHei, sans-serif" font-size="21" font-weight="700" text-anchor="middle">1</text>
+<text x="109" y="939" fill="#FFFFFF" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="25" font-weight="700" text-anchor="start">停止資料來源</text>
+<text x="54" y="986" fill="#D7EAF5" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="21" font-weight="400" text-anchor="start">結束批次，清空待送資料，關閉串列埠。</text>
+<path d="M567 907L567 1000" stroke="#446677" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="609" cy="930" r="17" fill="#6FEBCE" stroke="none" stroke-width="2"/>
+<text x="609" y="938" fill="#10354E" font-family="Inter, Noto Sans CJK TC, Microsoft JhengHei, sans-serif" font-size="21" font-weight="700" text-anchor="middle">2</text>
+<text x="646" y="939" fill="#FFFFFF" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="25" font-weight="700" text-anchor="start">換接同一個 CN1</text>
+<text x="591" y="986" fill="#D7EAF5" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="21" font-weight="400" text-anchor="start">USB 由 PC 改接 Pi。等待 STM32 就緒。</text>
+<path d="M1103 907L1103 1000" stroke="#446677" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="1145" cy="930" r="17" fill="#6FEBCE" stroke="none" stroke-width="2"/>
+<text x="1145" y="938" fill="#10354E" font-family="Inter, Noto Sans CJK TC, Microsoft JhengHei, sans-serif" font-size="21" font-weight="700" text-anchor="middle">3</text>
+<text x="1182" y="939" fill="#FFFFFF" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="25" font-weight="700" text-anchor="start">重新辨識 VCP</text>
+<text x="1127" y="986" fill="#D7EAF5" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" font-size="21" font-weight="400" text-anchor="start">核對 115200、8N1，換新批次再送幀。</text>
+</g>
+</svg>

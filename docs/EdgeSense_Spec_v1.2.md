@@ -1,0 +1,1172 @@
+<!-- PAGE 01 / PROJECT BRIEF -->
+# EdgeSense 工業 AIoT 專案計畫規格書
+
+**專案名稱　EdgeSense**  
+**中文全名**　結合虛擬感測 MCU 與邊緣決策的工業物聯網監控平台  
+**英文全名**　EdgeSense — Hybrid Industrial AIoT and Edge Decision Platform  
+**文件版本**　v1.2 虛實混合版　2026 年 12 月 16 日　建議儲存庫名稱 `edgesense-aiot`
+
+## 01　從異常判斷到裝置回覆
+
+液壓泵浦疑似內洩，是否值得多收集 30 秒的細節？主展示由 PC 上的 QEMU 模擬感測 MCU，實體 STM32 計算特徵，Raspberry Pi 5 在本機分類、決策與記錄。
+
+> **主展示 B**　核准後，STM32 將回報間隔由 5 秒縮至 1 秒，30 秒後自行復原。**獨立驗收 C**　改由 Pi 供應資料，關閉 PC 與 QEMU，另做 24 小時長測。
+
+### 八個階段的最小可行成果（MVP）
+
+| 階段 | 週次 | 這個版本能展示什麼 | 驗收編號 |
+|---|---|---|---|
+| Phase 0　環境建置 | 00 | 編譯雙目標、執行 QEMU，驗證服務與模型。 | P0-01 至 P0-05 |
+| Phase 1　韌體模擬 | 01–02 | 在 QEMU 攔截壞幀，在 STM32 收到有效資料。 | S1、S3 |
+| Phase 2　裝置通訊 | 03–04 | 實機算出特徵，接受 MQTT 命令並自動復原。 | S2、H1、H2 |
+| Phase 3　後端與分類 | 05–06 | 查到單一週期的特徵、三類分數與傳輸紀錄。 | S4、A 驗證集 |
+| Phase 4　AI 決策 | 07–08 | 比較四種策略，決定是否啟用 System One。 | S5、S6 |
+| Phase 5　可靠度與交付 | 09–10 | 恢復連線後補送資料，讓他人從乾淨環境重現。 | H3、S7、回歸 |
+| Phase 6　虛擬感測與推論 | 11–14 | 比對 Pi 推論，讓 QEMU 產生感測幀。 | G1、G2 評估、P6-20 |
+| Phase 7　混合與獨立驗收 | 15–17 | 先展示虛實混合，再驗證雙板獨立運作。 | M1–M3、G3、G4 |
+
+**投入規劃**　每週 12 小時，共 18 週、90 項任務，預估 216 小時。較前版增加 24 小時。選配 Phase 8 另估。驗收數值待實測。
+
+**查閱方式**　[第 12 頁階段用板](#phase-hardware)、[第 14 頁基準](#architecture)、[第 27 頁主架構](#edge-architecture)、[第 30 頁接線](#phase7-wiring)、[第 32 頁橋接](#bridge)、[第 33 頁混合驗收](#mixed-check)、[第 34 頁故障](#sensor-faults)、[第 35 頁長測](#sensor-longrun)、[第 36 頁實體擴展](#physical-options)。採購見附錄 B、C。
+
+<!-- PAGE 02 / TECHNOLOGY STACK -->
+## 02　最終技術選型
+
+第 0 至 10 週用 PC 建立基準，之後將服務與推論移到 Pi。模式 B 保留 PC 供應模擬資料，模式 C 改由 Pi 供應。兩者使用相同的實體 STM32 韌體。
+
+### 實作基準
+
+| 層級 | 選定技術 | 選用理由與責任 |
+|---|---|---|
+| MCU | NUCLEO-F439ZI，Arm Cortex-M4 | 板載 ST-LINK 與 Ethernet。一條 USB 接重播，網路線接 MQTT。 |
+| 韌體 | C、Zephyr 4.5.0、west、CMake | 共用解析與狀態機，以 Devicetree overlay 和 Kconfig 隔離板級差異。 |
+| 模擬 | QEMU `mps2/an385`、Zephyr、Python | 測試主控韌體，主展示另跑感測端韌體。Python MQTT 模擬裝置只供前期測試。 |
+| 公開資料 | UCI 液壓資料、Python、pySerial | 感測器模擬器預設原速重播 6 通道。合成故障另存，不混入模型評分。 |
+| 通訊 | UART、Ethernet、MQTT 3.1.1、Mosquitto | CRC 檢查串列資料。QoS 1、去重與執行回覆用來核對指令。 |
+| 應用與儲存 | Python、FastAPI、Paho MQTT、PostgreSQL | 單一後端以唯一鍵去重。按批次登錄來源，注入與未知批次禁止下令。 |
+| 故障分類 | scikit-learn、Random Forest | 每 60 秒將 24 維特徵分類為無內洩、輕微或嚴重。 |
+| 決策與推論 | Ollama、D1-Omni 600M、規則引擎 | System One 評分，程式檢查權限。規則為上線比較基準。 |
+| 視覺化 | Grafana | 以 PostgreSQL 查詢回報間隔、命令、複核原因和缺幀。 |
+| 部署與測試 | Linux、Docker Compose、GitHub Actions、pytest、Ztest | 電腦執行本機模型，容器承載服務。CI 跑雙目標編譯、QEMU 與契約測試。 |
+| 邊緣主機 | Raspberry Pi 5、Ubuntu Server 24.04 LTS Arm64 | 承載推論、決策、資料庫與儀表板。只有模式 C 開啟本機重播。 |
+
+### 實驗限定與延後項目
+
+**只供實驗**　以 [Qwen2.5 1.5B](https://ollama.com/library/qwen2.5:1.5b) 作為生成式 LLM 對照組，比較單獨推論與混合路由。交付版不依賴它。各模型保存實際 digest，套件與映像在首次通過測試後鎖版。
+
+**延後投入**　ESP32 留給 Wi-Fi 需求。先測 Pi 的 CPU 版本，MCU 端 TinyML 與額外加速器留作後續實驗。沿用既有 UCI 資料。
+
+<!-- PAGE 03 / PHASE 0   /   WORKSTATION -->
+## 02A　Phase 0　開發環境規格與建置
+
+**第 0 週，預估 12 小時，全程可無板進行。** 在同一台電腦建置韌體，驗證資料、服務與模型。依 02B、02C 的順序執行，02D 與 02E 都可在 02B 完成後獨立進行。
+
+### 開發主機與測試條件
+
+| 項目 | 本計畫採用的基準 | 驗收重點 |
+|---|---|---|
+| 作業系統 | 原生 Ubuntu 24.04 LTS，x86-64、Bash、一般使用者具 sudo 權限。 | 依此環境編寫指令。Windows 或 macOS 上的虛擬機需另驗 USB 和區網。 |
+| 運算與空間 | 建議 4 核心、16 GB RAM、60 GB 可用 SSD，先以 CPU 執行。 | 這是容量估算。資源有限可分批開服務，推論速度留給實驗 B 量測。 |
+| 工具鏈 | Python 3.12、CMake 3.28 以上、DTC 1.4.6 以上、Ninja、Git。 | Zephyr v4.5.0 使用獨立虛擬環境。SDK 依該版本選擇，使用隨附的 QEMU。 |
+| 網路與接孔 | 可下載原始碼、套件、映像與模型。第 2 週起用 USB，第 3 週用測試區網。 | 第 0 週不用開發板、GPU 或 SBC。板卡與線材見附錄 B。 |
+
+### 任務順序與可提前開始的工作
+
+| 編號 | 預估 | 本週應留下的證據 | 最晚完成時間 |
+|---|---:|---|---|
+| P0-01 | 2 h | 主機版本、Python 匯入結果與 UCI 壓縮檔摘要。 | P1-01 核對資料前 |
+| P0-02 | 3 h | Zephyr 提交、模組版本與 Arm SDK 紀錄。 | P0-03 編譯前 |
+| P0-03 | 2 h | 兩份 ELF 及 QEMU 的 Hello World 畫面。 | P1-04 開發解析器前 |
+| P0-04 | 3 h | MQTT 收發、SQL 查詢和 Grafana 健康回覆。 | P2-05 接入 MQTT 前 |
+| P0-05 | 2 h | 模型摘要、三選一回覆及對照模型輸出。 | P4-04 接入模型前 |
+
+> **交接規則**　五項全過即完成 Phase 0。P0-01 至 P0-03 通過即可展開 Phase 1。若容器或模型尚待修復，記下錯誤及重測時間，先做不相依的項目。第 0 週的範例測試不計入 S1 至 S7 或 H1 至 H3。
+
+<!-- PAGE 04 / PHASE 0   /   HOST AND DATA -->
+## 02B　準備 Ubuntu 主機與公開資料
+
+**P0-01　2 小時。** 以下使用新的 `~/edgesense-lab` 工作區。若已有同名目錄，先核對內容，再選擇空白位置。指令分段執行，任一段失敗先處理該段。
+
+### 1　核對主機並安裝共用工具
+
+以 [Zephyr 主機需求](https://docs.zephyrproject.org/latest/develop/getting_started/index.html)為基準。檢查系統、架構、記憶體與磁碟。若 `/var/lib/docker` 位於其他分割區，也要替容器預留空間。
+
+```bash
+cat /etc/os-release
+uname -m
+nproc
+free -h
+df -h "$HOME" /var
+sudo apt update
+sudo apt install git cmake ninja-build gperf ccache dfu-util \
+  device-tree-compiler python3-dev python3-venv python3-tk \
+  build-essential gcc-multilib g++-multilib file libmagic1 \
+  libsdl2-dev wget curl ca-certificates xz-utils unzip jq zstd less openssl
+python3 --version
+cmake --version
+dtc --version
+```
+
+### 2　分開資料分析與韌體工具的 Python 套件
+
+下列環境負責重播、分析和後端測試。下一節另建 `fw` 給 west，兩邊都只透過各自的 Python 安裝套件。輸出版本清單，供重建時比對。
+
+```bash
+mkdir -p ~/edgesense-lab
+cd ~/edgesense-lab
+python3 -m venv app
+app/bin/python -m pip install numpy pandas scikit-learn pyserial \
+  paho-mqtt fastapi uvicorn 'psycopg[binary]' pytest
+app/bin/python -m pip check
+app/bin/python -c 'import sklearn, serial, paho.mqtt, fastapi, psycopg'
+app/bin/python -m pip freeze > app-requirements.txt
+```
+
+### 3　確認公開資料可讀
+
+從 [UCI 液壓資料集](https://archive.ics.uci.edu/dataset/447/condition+monitoring+of+hydraulic+systems)下載原始壓縮檔。保留來源、時間與 CC BY 4.0 授權。若下載連結改版，從資料集頁面下載並以相同檔名保存。
+
+```bash
+base=https://archive.ics.uci.edu/static/public/447
+curl -fL "$base/condition+monitoring+of+hydraulic+systems.zip" -o uci.zip
+unzip -tq uci.zip
+sha256sum uci.zip > uci.sha256
+sha256sum -c uci.sha256
+```
+
+> **通過條件**　套件相依與匯入均無錯誤、ZIP 測試通過且摘要重算一致。自行產生的摘要供日後比對。六通道筆數、標籤與缺值留給 P1-01 驗收。
+
+<!-- PAGE 05 / PHASE 0   /   ZEPHYR AND QEMU -->
+## 02C　建置 Zephyr 並驗證兩個 Arm 目標
+
+### P0-02　取得固定版本與 Arm 工具鏈（3 小時）
+
+完成 P0-01 後，在同一台主機執行。用 [west init](https://docs.zephyrproject.org/latest/develop/west/built-in.html) 指定 [Zephyr v4.5.0](https://docs.zephyrproject.org/latest/releases/index.html)。首次才初始化 `rtos`，若中途斷線，進入既有工作區重跑 `west update`。
+
+```bash
+cd ~/edgesense-lab
+python3 -m venv fw
+source fw/bin/activate
+python -m pip install west
+repo=https://github.com/zephyrproject-rtos/zephyr
+west init -m "$repo" --mr v4.5.0 rtos
+cd rtos
+west update
+cd zephyr
+west packages pip --install
+west zephyr-export
+west sdk install
+```
+
+依[官方 SDK 說明](https://docs.zephyrproject.org/latest/develop/toolchains/zephyr_sdk.html)保留主機工具。若提示挑選工具鏈，選 GNU Arm `arm-zephyr-eabi`。保留安裝時的 SDK 版本及路徑，並確認目前提交與指定標籤一致。
+
+```bash
+git describe --tags --exact-match
+git rev-parse HEAD > ~/edgesense-lab/zephyr-commit.txt
+west --version
+west manifest --freeze > ~/edgesense-lab/west-frozen.yml
+python -m pip freeze > ~/edgesense-lab/fw-requirements.txt
+```
+
+### P0-03　用相同範例做兩次建置（2 小時）
+
+以 [MPS2 AN385](https://docs.zephyrproject.org/latest/boards/arm/mps2/doc/index.html) 和 [NUCLEO-F439ZI](https://docs.zephyrproject.org/latest/boards/st/nucleo_f439zi/doc/index.html) 為目標，分開輸出。只有前者在 QEMU 執行，後者留待第 2 週驗證板端功能。
+
+```bash
+source ~/edgesense-lab/fw/bin/activate
+cd ~/edgesense-lab/rtos/zephyr
+west build -p always -b mps2/an385 -d out/qemu samples/hello_world
+west build -p always -b nucleo_f439zi -d out/stm32 samples/hello_world
+file out/{qemu,stm32}/zephyr/zephyr.elf
+west build -d out/qemu -t run
+```
+
+**驗收**　兩次建置都成功，`file` 列出兩份 Arm ELF，QEMU 印出 Hello World。按 Ctrl+A，放開再按 x 離開。保存建置紀錄、目標名稱與模擬輸出。重開終端時只需重做上段前兩行即可回到韌體環境。
+
+> **失敗時**　找不到 west 時確認虛擬環境。找不到板卡時核對標籤與目標名稱。缺少 QEMU 時檢查 SDK 主機工具。第 2 週插入實板時，以 `ls -l /dev/serial/by-id/` 檢查裝置及存取權限，再做 P1-10。
+
+<!-- PAGE 06 / PHASE 0   /   LOCAL SERVICES -->
+## 02D　驗證 MQTT、PostgreSQL 與 Grafana
+
+**P0-04　3 小時。** 開啟新的 Bash 終端機。若找不到套件，確認已啟用 Universe。此處使用 [Ubuntu 24.04 套件](https://packages.ubuntu.com/search?keywords=docker-compose-v2)。若已依 [Docker 官方流程](https://docs.docker.com/engine/install/ubuntu/)安裝 Engine 與 Compose 外掛，跳過第一行，避免混用兩套來源。
+
+```bash
+sudo apt install docker.io docker-compose-v2
+sudo systemctl start docker
+sudo docker version
+sudo docker compose version
+```
+
+### 1　建立一次性測試環境
+
+在家目錄下建立獨立測試目錄。密碼由系統隨機產生，勿提交設定檔。只有 Grafana 映射到主機的 `127.0.0.1:13000`。
+
+```bash
+cd ~/edgesense-lab
+probe=$(mktemp -d "$PWD/probe-XXXXXXXX")
+cd "$probe"
+umask 077
+cat > compose.yaml <<EOF
+services:
+  mq:
+    image: eclipse-mosquitto:2
+    command: ["mosquitto"]
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_PASSWORD: "$(openssl rand -hex 20)"
+  ui:
+    image: grafana/grafana:latest
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: "$(openssl rand -hex 20)"
+    ports: ["127.0.0.1:13000:3000"]
+EOF
+sudo docker compose config -q
+sudo docker compose up -d
+sudo docker compose ps
+```
+
+### 2　逐項測試，再關閉測試服務
+
+等三個服務啟動，再依序執行。預期看到 [MQTT](https://mosquitto.org/documentation/migrating-to-2-0/) 的 `ok`、[PostgreSQL](https://hub.docker.com/_/postgres) 的 `1` 及 [Grafana](https://grafana.com/docs/grafana/latest/developer-resources/api-reference/http-api/examples/curl-examples/) 的 `true`。保留映像識別碼。最後一行只在本次測試目錄執行，會一併清除測試資料卷。
+
+```bash
+sudo docker compose exec -T mq mosquitto_pub -t p0/test -m ok -r
+sudo docker compose exec -T mq mosquitto_sub -t p0/test -C 1 -W 5
+sudo docker compose exec -T db psql -U postgres -Atc 'SELECT 1'
+curl -fsS http://127.0.0.1:13000/api/health | jq -e '.database=="ok"'
+sudo docker compose images
+sudo docker compose down -v
+```
+
+> **驗證界線**　僅在容器內回送測試訊息。若服務未就緒，先看 `sudo docker compose logs` 再重測。P2-05 前須依第 08A 節設定裝置帳號與主題權限，拒絕匿名及跨裝置存取。
+
+<!-- PAGE 07 / PHASE 0   /   LOCAL INFERENCE -->
+## 02E　確認本機決策模型可用
+
+**P0-05　2 小時。** 在電腦上驗證 Ollama 的決策和文字生成介面。全程使用合成輸入，保留原始回覆，不發布 MQTT 命令。另記首次載入時間。
+
+### 1　安裝服務並取得模型
+
+開啟新終端機。若未安裝，依 [Ollama Linux 指引](https://docs.ollama.com/linux)取得並檢視安裝腳本，確認後執行。已安裝者先進入工作區，略過下載及執行腳本的三行。取得 [D1-Omni](https://ollama.com/library/d1-omni) 與 [Qwen2.5](https://ollama.com/library/qwen2.5:1.5b) 後，保存名稱與完整 digest。
+
+```bash
+cd ~/edgesense-lab
+curl -fsSL https://ollama.com/install.sh -o install-ollama.sh
+less install-ollama.sh
+sh install-ollama.sh
+ollama --version
+sudo systemctl start ollama
+ollama pull d1-omni:600m
+ollama pull qwen2.5:1.5b
+api=http://127.0.0.1:11434
+curl -fsS "$api/api/tags" > model-tags.json
+jq '.models[] | [.name, .digest]' model-tags.json
+```
+
+### 2　送一筆三選一請求及一筆文字生成請求
+
+使用 [System One 介面](https://docs.ollama.com/capabilities/decision)測試三個選項，再用[文字生成介面](https://docs.ollama.com/api/generate)測試對照組。即使模型選擇與預期不同，也應保留該筆輸出供後續分析。
+
+```bash
+curl -fsS "$api/v1/systemone" -H 'Content-Type: application/json' \
+  -d @- > decision.json <<'JSON'
+{
+  "model": "d1-omni:600m", "state": "Pump normal. No alert.",
+  "questions": {"action": {"type": "choice",
+    "instructions": "Choose a reporting action.",
+    "criteria": {"KEEP": "Maintain", "BOOST": "Report faster",
+                 "REVIEW": "Ask operator"}}}
+}
+JSON
+jq -e '.answers.action | .choice as $c | .probabilities as $p |
+  ($p | keys) == ["BOOST","KEEP","REVIEW"] and ($p | has($c)) and
+  all($p[]; type=="number" and . >= 0 and . <= 1)' decision.json
+curl -fsS "$api/api/generate" -H 'Content-Type: application/json' \
+  -d '{"model":"qwen2.5:1.5b","prompt":"Say OK","stream":false}' \
+  > comparison.json
+jq -e '.done and (.response | length > 0)' comparison.json
+```
+
+**通過條件**　兩個模型都有摘要，兩次 jq 檢查皆回傳 true。`choice` 為三個合法選項之一，三個對應機率皆為 0 至 1 的數值，且生成的文字非空。若找不到端點，先查服務版本與 `systemctl status ollama`，再核對模型標籤。
+
+> **交接給 Phase 4**　保留兩份回覆、模型摘要及服務版本。正式實驗再量測 2 秒限制、0.80 門檻與政策符合率。模型目前僅提供建議。
+
+<!-- PAGE 08 / PHASE 1 & 2 -->
+## 03　先驗證韌體，再連接實體裝置
+
+### Phase 1　韌體與模擬（第 1–2 週，24 小時）
+
+**MVP 1　讓相同的資料經過兩個編譯目標。** QEMU 驗證解析器，再將同批資料經 VCP 送入 STM32。保留未修改的重播輸出，供第 13 週核對感測器模擬器的預設模式。
+
+| 範圍 | 工作與驗收方式 |
+|---|---|
+| 起點 | 沿用 P0-01 至 P0-03 的工具鏈與 UCI 壓縮檔。在第 1 週執行附錄 A 的測試向量，板卡可稍後接入。 |
+| 必做 | 專案韌體雙目標整合 6 小時，資料重播與幀格式 6 小時，共用 C 解析器和錯誤測試 8 小時，實板收件 4 小時。 |
+| 展示 | 依序輸入正常、CRC 錯誤及下一個有效週期。畫面顯示接收數、拒收原因與恢復位置。 |
+| 完成條件 | S1、S3 通過，STM32 收到並解析至少一個有效幀。板卡未到時可展示模擬版，實機項目保持待驗。 |
+| 交付與交接 | 提交兩份建置紀錄、`golden.bin`、`bad_crc.bin`、解析測試和 VCP 紀錄。凍結 UART v1 欄位供下一階段使用。 |
+
+### Phase 2　裝置通訊與手動控制（第 3–4 週，24 小時）
+
+**MVP 2　用一筆手動指令讓實機改變回報頻率。** 沿用 Phase 1 的重播器與幀格式。以測試端直接發布 MQTT 指令，先確認裝置行為，後續才能判斷錯誤發生在模型或通訊層。
+
+| 範圍 | 工作與驗收方式 |
+|---|---|
+| 必做 | 逐筆統計與 Python 對照 8 小時，Ethernet 與 MQTT 連線 6 小時，命令、LED 及復原計時 6 小時，實機取證 4 小時。 |
+| 展示 | 在 60 秒週期結束後送 BOOST，重送同一 ID。LED 只亮一次，擷取 applied 與 restored，核對間隔由 5 秒變 1 秒再恢復。 |
+| 完成條件 | S2、H1、H2 通過。30 週期共 1,800 幀無缺漏，24 維特徵誤差在規格內，10 次有效命令均只套用一次。 |
+| 交付與交接 | 保存 `features_diff.csv`、記憶體報告、MQTT 範例訊息與時間軸。以錄製訊息當作後端測資。自動決策留到 Phase 4。 |
+
+<!-- PAGE 09 / PHASE 3 & 4 -->
+## 04　從可查詢的資料到可驗證的決策
+
+### Phase 3　後端、儀表板與分類（第 5–6 週，24 小時）
+
+**MVP 3　從一個圖表上的異常點查回資料來源。** 讀取 Phase 2 的 MQTT 訊息，儲存原始識別碼、特徵、分類分數與版本。先讓使用者看到診斷結果，本階段不自動發布命令。
+
+| 範圍 | 工作與驗收方式 |
+|---|---|
+| 必做 | 資料表、訂閱與 API 7 小時，模擬器與負載對帳 5 小時，Grafana 3 小時，資料分組與分類基準 6 小時，交班政策與案例草稿 3 小時。 |
+| 展示 | 選擇一台裝置，從圖表進入週期紀錄。重送同一筆訊息，確認資料列數維持不變，再切換到缺幀案例查看略過原因。 |
+| 完成條件 | S4 通過。送入 60,000 筆資料與 600 筆重送後，恰有 60,000 筆唯一紀錄。實驗 A 完成驗證集比較，保留測試集尚未開啟。 |
+| 交付與交接 | 資料表遷移、API 契約、儀表板、`split.csv`、分類器與驗證報告。Phase 4 接收三類分數、近期告警與資料品質欄位。 |
+
+### Phase 4　System One 決策與比較（第 7–8 週，24 小時）
+
+**MVP 4　同一筆輕微內洩，交班內容不同就能得到不同的處理建議。** 先只記錄建議，不送命令。模型與規則都要通過相同的權限檢查，實機只接受固定參數的 BOOST。
+
+| 範圍 | 工作與驗收方式 |
+|---|---|
+| 必做 | 完成 90 例政策案例與評分 5 小時，串接模型及規則 7 小時，逾時與權限測試 4 小時，執行實驗 A、B、C 與撰寫結果 8 小時。 |
+| 展示 | 依序提供「請多留半分鐘細節」與「校正中，先由值班同仁確認」。顯示原始選項、最終決定與原因。再停止模型，驗證 REVIEW。 |
+| 完成條件 | S5、S6 通過，公布 A 至 C 的比較結果。若優勢不足，保留規則或人工複核並記錄原因。如實呈現未達標的案例。 |
+| 交付與交接 | 提交逐例決策表、模型及提示版本、傳輸成本表和預設策略。Phase 5 用這份固定設定測試故障，不在測試集反覆調參。 |
+
+<!-- PAGE 10 / PHASE 5 -->
+## 05　從故障復原到作品集交付
+
+### Phase 5　可靠度、持續整合與展示（第 9–10 週，24 小時）
+
+**MVP 5　讓一位沒有開發板的面試官也能重跑關鍵流程。** 以 Phase 4 鎖定的策略做兩次展示。用實板驗證拔線後的行為，再用模擬器確認另一台電腦能否重現同一個決策。
+
+| 工作 | 時數 | 交付物與判斷方法 |
+|---|---:|---|
+| 故障注入 | 7 | 執行實驗 D，保留中斷前後序號、復原時間及指令回覆。實板拔線 3 次均須通過 H3。 |
+| 回歸與 CI | 6 | 重跑兩個編譯目標、Python 與韌體測試。將實機日誌對應到相同提交，核對 H1、H2。 |
+| 無板重現 | 5 | 從空環境按 README 啟動，重播指定案例，停止模型並觀察降級。依 S7 記錄依賴、啟動步驟及結果。 |
+| 展示與發布 | 6 | 完成兩分鐘影片、架構圖、資料授權、四組實驗報告與限制清單。發布前逐項確認 S1 至 S7、H1 至 H3。 |
+
+### 最終驗收時如何選擇展示模式
+
+| 已取得的證據 | 可發布的成果 |
+|---|---|
+| 全部驗收通過，分類與決策達標 | 展示模型提議、政策核准、實機執行與復原，附對照組及實測數據。 |
+| 測試流程完成，模型未過門檻 | 清楚標明規則或測試案例是命令來源。模型僅記錄建議，保留失敗案例與原因。 |
+| 實機項目尚未驗收 | 發布「無板預覽版」。分列 QEMU 測試與 Python 模擬結果，保留 H1 至 H3 的未驗狀態。 |
+
+### Phase 5 的交付範圍
+
+不將控制延伸到馬達或液壓設備，不以重播資料推估剩餘壽命。封存 PC 版作為重跑基準，再依第 19 至 24 節移植推論與服務。兩種部署共用相同的特徵與 MQTT 契約。
+
+> **履歷證據**　以量測紀錄支撐每一項成果。範例包括連續處理的幀數、重送後的唯一筆數、實板復原秒數與決策錯例。沒有取得數據的項目應保留為目標。
+
+<!-- PAGE 11 / DELIVERY PLAN -->
+## 06　PC 與韌體基準計畫（第 0 至 10 週）
+
+基準版本每週 12 小時，含第 0 週共 132 小時。第 2 週首次使用實板，第 4 週驗證手動升頻。第 11 至 17 週再投入 84 小時。各階段需要哪些板卡和模擬器，見[第 12 頁對照表](#phase-hardware)。
+
+| 週次 | 本週工作 | 週末可檢查的成果 |
+|---|---|---|
+| 00 | 準備主機、資料與 SDK，啟動本機服務及推論。 | 雙目標範例、QEMU、容器與模型結果可查。 |
+| 01 | 對齊 UCI 六通道，整合雙目標韌體，建立正常及異常幀。 | 核對 CRC 參考值及解析結果，保存測試向量。 |
+| 02 | 準備板卡，驗證供電、燒錄與 VCP。完成解析器與錯誤測試。 | 共用程式完成 S1、S3。實機收下第一幀，QEMU 能攔下壞幀並恢復。 |
+| 03 | 撰寫逐筆統計器，建立 Python 參考值。實板接有線網路。 | 30 週期特徵對照，附 RAM、Flash、堆疊紀錄。完成 S2、H1。 |
+| 04 | 建立 MQTT 主題、命令狀態機、LED 與自動復原。 | 先用人工測試命令改變回報頻率，保存雙向訊息與時間。完成 H2。 |
+| 05 | 建立 FastAPI、PostgreSQL、裝置模擬與去重，串接儀表板。 | 按 seq 對帳，完成 S4。可檢視裝置來源及實際間隔。 |
+| 06 | 固定資料分組，訓練分類器，起草交班政策與測試案例。 | 交付驗證集結果與分組表，封存分類測試集。 |
+| 07 | 鎖定 90 例與評分規則，串接四種策略，檢查逾時與權限。 | 同一分類對照兩種交班內容，服務停止時能降級。完成 S5。 |
+| 08 | 鎖定版本，跑分類、決策及傳輸實驗。 | 完成實驗 A、B、C 及 S6，記錄錯例與預設策略。 |
+| 09 | 執行實驗 D，測試拔線、補送與指令過期，集中修正跨平台問題。 | 完成 H3，重跑 H1、H2。保存中斷紀錄與限制。 |
+| 10 | 依新環境重跑，錄製影片，整理架構、授權與評估文件。 | 完成 S7，附 10 項驗收狀態，通過後發布軟體 v1.0。 |
+
+### 工期不足時的取捨
+
+優先確保韌體、後端與規則可重現。第 10 週前不依賴 Pi，QEMU 網路與自製前端可延後。若實體板延遲到貨，照常做 Python 模擬、模型與資料庫，但將實機項目列為待驗，僅發布無板預覽版。若模型無法穩定執行，先以規則維持展示，清楚列出未完成的模型比較。
+
+<!-- PAGE 12 / 06A   /   SIMULATION AND HARDWARE -->
+<a id="phase-hardware"></a>
+
+## 06A　Phase 0–7　模擬與實體硬體對照
+
+第 2 週接上 STM32，第 11 週加入 Pi 5。第 15 週以模式 B 展示虛實混合，第 16–17 週另做模式 C 獨立驗收。
+
+| 階段與週次 | 開發 PC | QEMU（MCU） | QEMU（Arm64） | MQTT 裝置模擬器 | STM32 實板 | Pi 5 實板 | 感測輸入 |
+|---|---|---|---|---|---|---|---|
+| Phase 0<br>第 0 週・環境 | 必用<br>工具鏈與服務 | 必用<br>Zephyr 範例 | — | — | 免接板<br>只編譯韌體 | — | PC<br>下載與檢查 |
+| Phase 1<br>第 1–2 週・韌體 | 必用<br>建立測試向量 | 必用<br>解析與壞幀 | — | — | 必用<br>第 2 週收首幀 | — | PC<br>切片與重播 |
+| Phase 2<br>第 3–4 週・通訊 | 必用<br>重播與 Broker | 必用<br>特徵與計時 | — | 選用<br>模擬回覆遺失 | 必用<br>H1 收件、H2 命令 | — | PC<br>原速重播 |
+| Phase 3<br>第 5–6 週・分類 | 必用<br>後端與分類器 | — | — | 必用<br>S4 模擬 100 台 | 選用<br>可用既有紀錄 | — | PC<br>訓練與驗證 |
+| Phase 4<br>第 7–8 週・決策 | 必用<br>策略與模型比較 | — | — | 必用<br>實驗 C 九輪重播 | 免接板<br>離線評估 | — | PC<br>保留集評估 |
+| Phase 5<br>第 9–10 週・復原 | 必用<br>整合與回歸 | 必用<br>韌體回歸測試 | — | 必用<br>S7 無板重現 | 必用<br>H1–H3 實機驗證 | — | PC<br>重播與對帳 |
+| Phase 6<br>第 11–14 週・移植 | 必用<br>建置與串列橋接 | 必用<br>感測韌體測試 | 必用<br>預查後端映像 | 必用<br>Pi 上測試重送 | 免接板<br>比對輸出檔 | 必用<br>原生推論 | PC 與 Pi<br>模擬器比對 |
+| Phase 7 B<br>第 15 週・主展示 | 必用<br>排程與橋接 | 必用<br>虛擬感測 MCU | 停用 | 停用<br>實板收發 | 必用<br>由 PC 接入 VCP | 必用<br>本機全套服務 | PC 供應<br>經 QEMU |
+| Phase 7 C<br>第 16–17 週・獨立 | 關閉<br>不提供服務 | 停用 | 停用 | 停用<br>實板收發 | 必用<br>改接 Pi 的 VCP 線 | 必用<br>本機全套服務 | Pi 供應<br>直接重播 |
+
+**判讀方式**　「必用」表示該階段至少一項任務需要它。「—」表示無需使用。兩列 Phase 7 使用不同批次。
+
+- **韌體模擬**　QEMU 的 `mps2/an385` 執行共用 C 程式。STM32 的 UART、網路與實際時序須在實板驗證。
+- **映像預查**　P6-02 用 QEMU 執行 Arm64 後端。Pi 5 的推論延遲、溫度與長測以原生執行結果為準。
+- **切換輸入**　模式 B 使用 PC 的[虛擬感測 MCU](#bridge)，模式 C 使用 Pi 的[原生重播](#sensor-sim)。兩者均停用 MQTT 裝置模擬器。見[第 30 頁實體接線](#phase7-wiring)。
+
+<!-- PAGE 13 / HARDWARE -->
+## 07　硬體選型與實機接線
+
+選用 [NUCLEO-F439ZI](https://www.st.com/en/evaluation-tools/nucleo-f439zi.html)。板上有 ST-LINK、虛擬串列埠與 RJ45，一條 USB 資料線加一條網路線就能分開傳送重播資料與 MQTT 訊息。[Zephyr 板卡文件](https://docs.zephyrproject.org/latest/boards/st/nucleo_f439zi/doc/index.html)列出 Cortex-M4、乙太網路 MAC、板載 PHY 與 UART 支援。
+
+### 用同一套 Zephyr 應用程式建置兩份韌體
+
+| 環境 | 實作與用途 | 驗證界線 |
+|---|---|---|
+| 實體 STM32 | Zephyr 目標 `nucleo_f439zi`。驗證串列接收、斷線恢復、LED 與記憶體用量。 | 用來確認真實網路行為與板上資源限制。 |
+| QEMU Arm | Zephyr 目標 `mps2/an385`。在 Cortex-M3 虛擬板上跑解析、特徵計算和命令狀態機。 | 與實機共用 C 程式碼，分別編譯。時序、腳位與網路驅動不等同 STM32。 |
+| ESP32 備案 | 若專案改以 Wi-Fi 為主，再評估實體 ESP32 與 ESP-IDF。 | [Espressif QEMU](https://github.com/espressif/esp-toolchain-docs/blob/main/qemu/README.md) 可用虛擬乙太網路，無法驗證 Wi-Fi 或 BLE。 |
+
+[QEMU 的 STM32 清單](https://www.qemu.org/docs/master/system/arm/stm32.html)未列出 F439ZI，且列明缺少 Ethernet 控制器。[Zephyr 的 AN385 文件](https://docs.zephyrproject.org/latest/boards/arm/mps2/doc/mps2_armv7m.html)明列支援 QEMU，適合作為第二個編譯目標。選 Zephyr 可共用執行緒、佇列和網路 API，第一版不必同時維護 ESP-IDF 和 STM32Cube 專案。
+
+### 材料與接線
+
+| 需備項目 | 數量及用途 |
+|---|---|
+| NUCLEO-F439ZI | 1 塊。使用板上燒錄器與 LED，無須外接除錯器。 |
+| USB 資料線 | 1 條，電腦端依接口選 A 或 C，板端 Micro-B 接 ST-LINK CN1。 |
+| RJ45 網路線 | 1 條，從 CN14 接到與電腦互通的測試區網。若電腦直連且缺網路孔，另備 USB 網卡。 |
+| 電腦與網路 | 沿用現有電腦及路由器。建議 Linux，先確認可執行容器與本機推論。 |
+
+依 [ST UM1974，第 7.9 節及 Ethernet 章節](https://www.st.com/resource/en/user_manual/um1974-stm32-nucleo144-boards-mb1137-stmicroelectronics.pdf) 核對 MB1137 版次、USART3 的 PD8/PD9 與 VCP 路由。使用 Ethernet 時確認 JP6、JP7 接通。首批硬體以 **NT$2,000** 為上限。各項料號、購買連結與預算試算見附錄 B。
+
+<!-- PAGE 14 / 08   /   PC BASELINE -->
+<a id="architecture"></a>
+
+## 08　PC 基準架構（Phase 0 至 5）
+
+STM32 從公開資料計算特徵，後端判斷液壓泵浦的內洩程度。System One 提供建議，只有後端能授權限時 `BOOST`。指令僅調整遙測回報間隔，維持原始取樣頻率與泵浦運作狀態。
+
+```mermaid
+flowchart TD
+    R["UCI 液壓資料與 Python 重播器"] -->|"USB VCP 每秒一幀"| M["STM32 NUCLEO-F439ZI · Zephyr / C"]
+    Q["QEMU mps2/an385 · 共用韌體測試"] -.- M
+    M -->|"Ethernet 上傳遙測、週期特徵、狀態與回覆"| B["Mosquitto · MQTT 3.1.1 · QoS 1"]
+    S["Python 模擬裝置"] -.->|"模擬上報與回覆"| B
+    B -.->|"模擬下行"| S
+    subgraph backend["單一後端 · FastAPI 與 Paho MQTT"]
+        I["驗證、去重與 Random Forest 分類"]
+        P["策略選擇與授權檢查"]
+        I -->|"內洩分數與情境"| P
+    end
+    B -->|"訂閱上行訊息"| I
+    P -->|"選用模型時送出狀態與交班備註"| O["Ollama · System One · D1-Omni 600M"]
+    O -->|"建議動作與機率"| P
+    P -->|"僅發布核准的 BOOST"| B
+    B -->|"cmd 限時指令"| M
+    I -->|"遙測、特徵、分類與裝置回覆"| D[("PostgreSQL")]
+    P -->|"決策與指令"| D
+    D -->|"唯讀查詢"| G["Grafana · 核對預期與實際回報間隔"]
+```
+
+**部署環境**　Phase 0 至 5 採以下配置，Phase 6 至 7 改用[邊緣架構](#edge-architecture)。同一台 Ubuntu 24.04 LTS 電腦執行重播程式和 Ollama。Docker Compose 管理 Mosquitto、後端、PostgreSQL 與 Grafana。實板經隔離的測試區網連線。
+
+**無板驗證**　虛線標出兩種測試。QEMU 和實板分別編譯共用的 C 程式碼，獨立驗證解析、統計與指令狀態機。Python 模擬器代替裝置收發 MQTT，測試多裝置負載與重送。網路與實際時序由 STM32 驗收。
+
+<!-- PAGE 15 / 08A   /   OPERATING MODES -->
+## 08A　運行模式與指令驗證
+
+資料從電腦送進韌體，再由裝置主動連線到 MQTT Broker。後端只透過 MQTT 下達指令。即使資料重播和後端在同一台電腦，也能分別觀察串列輸入與網路中斷。
+
+### 用指令 c104 追蹤一次回報頻率變化
+
+1. **核對分類依據。** 沿用第 11 節的範例。批次 7 的第 412 個週期收齊 60 幀後，STM32 上傳 24 維特徵。後端完成內洩分類，再依告警與交班備註決定是否提高回報頻率。
+2. **確認裝置接受指令。** 若後端核准 `BOOST`，便發布 `cmd_id=c104`。裝置確認批次與最新完整週期相符，且距週期結束不超過 10 秒，才套用並回覆 `applied`。重送相同 ID 不會延長時間。
+3. **用遙測驗證結果。** 在 Grafana 對照同一裝置的 `c104` 回覆與實際回報間隔。預期間隔由 5 秒縮至 1 秒，持續 30 秒後由韌體自行恢復為 5 秒，並回覆 `restored`。
+
+### Phase 0 至 5 的三種測試方式
+
+| 模式 | 執行方式與完成條件 |
+|---|---|
+| 無板重現 | PC 端的 Python 模擬器按相同 MQTT 契約收發。QEMU 獨立驗證韌體，兩邊共用參考資料與預期輸出。展示時標示「模擬裝置」。 |
+| 跨平台整合 | 用 QEMU 虛擬 UART 或內嵌固定測資驗證 Arm 程式。[SLIRP](https://docs.zephyrproject.org/latest/services/connectivity/networking/qemu_user_setup.html) 連線屬加分項，若網路驅動未通，維持獨立測試。 |
+| 實機展示 | PC 經 VCP 重播，STM32 經有線網路連到 PC 上的 Mosquitto。儀表板標明實機、裝置 ID 與資料來源。 |
+
+### 軟體分工
+
+- **Zephyr / C**　共用解析器、統計和指令狀態機。用板級 overlay、Kconfig 及傳輸介面隔離 UART、LED 和網路差異。
+- **Python / FastAPI**　單一後端負責訂閱、去重、分類、政策檢查與查詢。推論另用有容量上限的工作佇列，避免阻塞收件。
+- **PostgreSQL / Grafana**　保留特徵、決策、指令與回覆。圖表同時顯示預期與實際回報間隔，避免把 ACK 當成最終結果。
+
+> **網路限制**　服務僅在隔離的測試區網運作。Broker 停用匿名連線，按裝置限制發布與訂閱主題。對外部署前需另驗證 TLS、憑證與權限，第一版不開放網際網路遠端控制。
+
+<!-- PAGE 16 / OPEN DATA -->
+## 09　公開資料與故障分類
+
+採用 UCI 的 [Condition Monitoring of Hydraulic Systems](https://archive.ics.uci.edu/dataset/447/condition+monitoring+of+hydraulic+systems)。來自液壓測試台的 2,205 個操作週期各長 60 秒，同時記錄多種部件狀態。第一版只分類泵浦內洩，避免把四種故障混成一個難以驗證的「健康分數」。
+
+### 六條訊號就能開始
+
+| 通道 | 物理量 | 原始頻率 | 每週期數值量 |
+|---|---|---:|---:|
+| PS1、PS2 | 壓力，bar | 各 100 Hz | 12,000 |
+| EPS1 | 馬達功率，W | 100 Hz | 6,000 |
+| FS1 | 流量，L/min | 10 Hz | 600 |
+| TS1 | 溫度，°C | 1 Hz | 60 |
+| VS1 | 震動速度，mm/s | 1 Hz | 60 |
+| **合計** | **每秒 312 個數值** | | **18,720** |
+
+### 從下載到評估
+
+1. **取得與稽核。** 下載原始壓縮檔，記錄 DOI、下載時間、SHA-256、檔案列數與取樣長度。以 1 起算的原始列號對齊各通道和 `profile.txt`。若缺列或有非有限值，停止匯入並輸出錯誤清單。
+2. **標籤與隔離。** 只用 `profile.txt` 第 3 欄作監督標籤，0 為無內洩、1 為輕微、2 為嚴重。第 5 欄穩定旗標只做分層報告。所有標籤、檔名、列號和時間索引皆不作模型輸入。
+3. **切分再訓練。** 每連續 30 個週期先編為一組，末組可不足 30 筆，同組不拆分。依三類分布配置約 60% 訓練、20% 驗證、20% 測試，固定分組表。檢查每組資料集皆有三類，近重複週期需併組，無法兼顧時揭露缺類與限制。
+4. **同一套特徵。** 每通道取平均、母體標準差、最小與最大，合計 24 維。以 Python 建立參考值，線上使用 MCU 算出的結果。比較多數類別基準與 Random Forest，僅在驗證集調參。
+
+> **授權與證據範圍**　Helwig、Pignanelli、Schütze（2015），[UCI DOI 10.24432/C5CW21](https://doi.org/10.24432/C5CW21)，[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。公開轉換資料時標明擷取通道、切片及格式變更。這批資料可驗證同一試驗台的狀態分類，無法直接推論跨廠泛化能力。
+
+<!-- PAGE 17 / FIRMWARE -->
+## 10　韌體與串列資料契約
+
+選用 [Zephyr 4.5.0](https://docs.zephyrproject.org/latest/releases/index.html) 作為起始版本，第 0 週確認雙目標範例能編譯後，記錄 SDK、QEMU 和 west manifest 版本。重播器每秒送一個完整時間片，保留取樣點順序。高頻取樣點來自檔案，無法用來驗證實體 ADC 取樣時序。
+
+### UART v1　每秒一幀
+
+預計使用 115200 baud、8N1。多位元組欄位一律小端序。VCP 專供二進位資料，停用該埠的 shell 和文字日誌。除錯另用 RTT 或記憶體計數器。
+
+| 位移（byte） | 長度 | 內容 |
+|---|---:|---|
+| 0–3 | 4 B | ASCII `ES`、版本 u8 = 1、週期內秒序 u8 = 0 至 59。 |
+| 4–11 | 8 B | `run_id` 與 `cycle_id` 各 u32，分別識別重播批次和來源週期。換批次時 run_id 不得重用。 |
+| 12–15 | 4 B | 負載長度 u16 = 1248，保留位 u16 = 0。 |
+| 16–1263 | 1,248 B | IEEE 754 float32，按 PS1、PS2、EPS1、FS1、TS1、VS1 分區，依序放 100、100、100、10、1、1 個值。 |
+| 1264–1267 | 4 B | CRC-32/ISO-HDLC，涵蓋表頭及負載，等同 Python `zlib.crc32`，結果存為 u32。 |
+
+**頻寬試算**　每秒 1,268 B，8N1 每 byte 佔 10 bit，約使用 11.0% 線速。若改用 4 倍速測試，約佔 44.0%。實機延遲與斷線驗收固定用原速。
+
+### 執行緒與故障處理
+
+- **接收**　UART 以環形緩衝接收，檢查長度、版本、CRC 與秒序。遇壞幀重新搜尋表頭，缺一秒就標記週期不完整，保留診斷記錄。
+- **統計**　逐筆更新 Welford 統計量，保留每秒摘要。湊齊 60 幀才發出分類特徵，不將整段原始資料常駐 RAM。
+- **通訊**　單一執行緒持有 MQTT 連線。以緊湊結構緩衝 64 筆待送訊息，保留 8 筆給週期結果與事件。滿載先捨棄最舊的一般遙測並計數，斷線按 1、2、4、8 秒退避重連，補送標為歷史，重開機另啟批次。
+
+> **可重現的測試向量**　run 與 cycle 都為 1，秒序為 0，六區各填常數 1.0 至 6.0。預期 CRC 為 `0x88D91FF3`，尾端四個 bytes 為 `F3 1F D9 88`。此為合成測試，不混入 UCI 資料。
+
+<!-- PAGE 18 / INTERFACES -->
+## 11　訊息與指令如何對帳
+
+[Zephyr MQTT Client](https://docs.zephyrproject.org/latest/services/connectivity/networking/api/mqtt.html) 連到 Mosquitto，使用 MQTT 3.1.1。主題前綴統一為 `edgesense/v1/{device_id}/`。採 QoS 1，所有指令均關閉 retain。[MQTT 規範](https://docs.oasis-open.org/mqtt/mqtt/v3.1.1/os/mqtt-v3.1.1-os.html)允許 QoS 1 重複送達，故資料庫和 MCU 都需去重。
+
+### 訊息清單
+
+| 主題尾碼 | 方向 | 最低必要資訊及行為 |
+|---|---|---|
+| `telemetry` | 裝置至後端 | run_id、seq、cycle_id、sec、uptime_ms、實際間隔、最近一秒六通道均值。平時每 5 秒一筆。 |
+| `cycle` | 裝置至後端 | run_id、seq、cycle_id、完整旗標、缺幀數。完整時附 24 維特徵及特徵版本。 |
+| `cmd` | 後端至裝置 | cmd_id、run_id、來源週期、動作及限時參數。唯一允許寫入的動作是提高回報頻率。 |
+| `ack` | 裝置至後端 | cmd_id、run_id、狀態、間隔、裝置單調時鐘值。記錄 applied、rejected 或 restored。 |
+| `status` | 裝置至後端 | 在線狀態、韌體版號、佇列用量及丟棄數。每 10 秒送一次，離線可由遺囑訊息標記。 |
+
+### 指令與回覆範例（兩則獨立訊息）
+
+```text
+{"cmd_id":"c104","run_id":7,"cycle_id":412,"action":"BOOST",
+ "interval_ms":1000,"duration_s":30,"ttl_ms":10000}
+{"cmd_id":"c104","run_id":7,"status":"applied",
+ "interval_ms":1000,"uptime_ms":63200}
+```
+
+**有效期限。** MCU 只接受當前批次、最近完成的完整週期。以該週期結束的本機單調時間起算，超過 10 秒拒絕，無須仰賴兩台機器校時。同一週期只套用一次，重送相同 ID 只回覆結果，不重設計時器。30 秒後自行復原，即使後端離線也有效。
+
+**後端記錄。** 以 `device_id + run_id + seq` 去重遙測與週期訊息，seq 在同批次共用遞增計數器。每個 cmd_id 全域唯一，指令狀態以 `cmd_id + status` 去重。若 2 秒未收到 applied，重送同一 ID 一次。仍未回覆則標成未確認，不把 PUBACK 視為裝置已執行。
+
+**唯讀查詢。** `GET /v1/devices/{id}/latest` 顯示目前節奏，`GET /v1/decisions/{id}` 回傳模型版本、選項分數、政策結果與 ACK 歷史。模型不得直接發布 MQTT 指令。
+
+<!-- PAGE 19 / DECISION POLICY -->
+## 12　讓 System One 處理情境差異
+
+分類器回答「這個週期像哪一種內洩狀態」。決策模型再讀取分類分數、近期告警、資料品質與交班備註，選擇資料回報方式。兩個步驟各自留下輸入與輸出，才能分辨錯誤來自辨識或處置。
+
+### 三個選項與權限
+
+| 選項 | 何時合適 | 系統實際行為 |
+|---|---|---|
+| KEEP | 訊號正常，交班未要求追加記錄。 | 保存本次判斷，不送指令。 |
+| BOOST | 有值得追蹤的變化，且交班允許追加資料。 | 送一筆限時命令，5 秒改為 1 秒一次，持續 30 秒。板上 LED 亮起。 |
+| REVIEW | 情境矛盾、需人工處理或輸入不完整。 | 建立複核事件，顯示原因，維持裝置原設定。 |
+
+### 同一筆分類結果，換兩段交班備註
+
+固定輸入為輕微內洩、最近三個完整週期有兩次告警、網路正常。以下備註由專案作者編寫，用來測試政策，並非 UCI 的維修紀錄。
+
+| 模擬交班內容 | 政策期望 | 判斷依據 |
+|---|---|---|
+| 「若再次出現輕微波動，請多留半分鐘的細節。」 | BOOST | 有明確觀察需求，允許提高回報率。 |
+| 「正在校正，這段時間的異常先交給值班同仁確認。」 | REVIEW | 備註要求人工確認，應保留證據。 |
+
+### 模型接入與降級
+
+在 PC 上以 Ollama 的 [System One API](https://docs.ollama.com/capabilities/decision) 呼叫 [d1-omni:600m](https://ollama.com/library/d1-omni)。用 `POST /v1/systemone`，將狀態與備註傳入 `state`，以 `questions.action` 的 `choice` 題型限制三個選項。將回傳選項、機率、延遲、模型 digest 與政策版本寫入紀錄。
+
+1. **先檢查資料。** 缺幀、嚴重內洩、網路離線或歷史補送資料進入複核或僅記錄，禁止下發 BOOST。
+2. **再檢查模型。** 展示版使用 System One 時，逾時 2 秒、最高選項機率低於 0.80、格式錯誤或服務離線皆回到 REVIEW。混合路由只在實驗 B 離線測試。
+3. **最後由程式授權。** 後端與裝置都固定 BOOST 的參數和有效期。備註無權改動規則。LED 熄滅和 restored 回覆一併標記復原。
+
+<!-- PAGE 20 / EXPERIMENT A -->
+## 13　實驗 A　判斷泵浦內洩的能力
+
+**問題**　STM32 計算的 24 維統計特徵是否足以辨識無內洩、輕微內洩與嚴重內洩？先分清楚「特徵算錯」和「分類器猜錯」，才能決定是否值得調整演算法。
+
+### 測量設計
+
+| 項目 | 設定 |
+|---|---|
+| 資料與標籤 | 第 09 節的 2,205 個週期，以 `profile.txt` 第 3 欄為答案。原始列號僅作追溯。主要用 Python 計算全資料集，實板跑相同定義驗證一致性。 |
+| 對照組 | 以訓練集出現最多的類別作所有預測，記錄三類分布。 |
+| 實驗組 | Random Forest，輸入為 6 通道各 4 個統計量。在訓練集擬合，依驗證結果選超參數，固定隨機種子。 |
+| 控制條件 | 兩組使用同一切分，同一資料清理規則。將同組週期與近重複樣本放在一起，避免跨集合洩漏。 |
+| 時程 | Phase 2 做軟硬體數值對照，Phase 3 檢查驗證集。Phase 4 鎖定特徵和分類器後，才執行保留測試集評估。 |
+
+### 三項指標如何解讀
+
+1. **工程一致性**　逐一比對 30 週期的 720 個特徵。依 S2 檢查容許誤差，另外列出兩端分類結果不一致的週期。若特徵超出容許值，先修正解析或數值計算。
+2. **Macro-F1**　分別計算三類 F1 後取等權平均，和多數類別基準比較。同時公布每類筆數與混淆矩陣，避免只看到整體正確率。
+3. **嚴重內洩召回率**　以正確辨識的嚴重內洩數，除以實際嚴重內洩數。另列穩定及未穩定兩組。若測試集缺少該類，標記無法評估並停用自動觸發。
+
+### 放行與產出
+
+Macro-F1 必須高於基準，嚴重內洩召回率目標至少 0.85，且 S2 要通過。未達標時，實板命令只接受明確標記的測試案例或人工操作。將每週期預測存入 `A_predictions.csv`，補上分組表雜湊、混淆矩陣和最大誤差案例。
+
+> **證據範圍**　這個分數只代表該液壓試驗台的故障分類表現。交班註記與決策政策不參與訓練，設備分類也沒有提供維修動作的正確答案。
+
+<!-- PAGE 21 / EXPERIMENT B -->
+## 14　實驗 B　比較四種決策策略
+
+**問題**　加入交班文字後，System One 能否比規則選對更多處置？若再交給生成式模型複核，新增的等待時間是否值得？四組都先離線執行，只有通過授權的策略可在展示中寫入。
+
+### 同一批輸入，四條決策路徑
+
+| 比較組 | 如何選擇 KEEP、BOOST 或 REVIEW |
+|---|---|
+| 規則 | 使用裝置狀態、告警次數與固定關鍵字詞表。規則在開發集上寫好，測試前鎖定。 |
+| System One | D1-Omni 600M 評分三個選項。最高機率低於 0.80 時轉 REVIEW。保留門檻前的答案供除錯。 |
+| LLM | 由 Qwen2.5 1.5B 直接選一個選項，生成參數固定。解析失敗或逾時轉 REVIEW。僅供離線對照。 |
+| Hybrid | 先跑 System One，僅在輸出合法且低於門檻時，將相同輸入交由 LLM 再判一次。共用 2 秒預算，超時轉 REVIEW。僅供離線對照。 |
+
+### 案例與公平性
+
+- **先寫答案。** 依處理政策編寫 90 個案例，每個動作各 30 例。每類 10 例用於開發，20 例保留測試。同義句與成對變體留在同一區。標籤反映本專案政策，並非 UCI 維修紀錄。
+- **固定輸入。** 四組使用同一份分類輸出、近期告警、資料品質與備註，移除答案。共用 2 秒總逾時與相同的禁止下發條件。保留原始選擇與最終動作，分開統計被攔截及真正放行的錯誤。
+- **控制環境。** 在相同 PC 暖機後，各跑 60 例，順序及版本固定。每例共跑三次供延遲分析，符合率只用第一次結果。記錄逾時、P50、P95、記憶體峰值與 LLM 呼叫數。
+
+### 如何決定上線策略
+
+以符合政策的案例數、誤發 BOOST 數、複核率與逾時率排序。System One 的符合數須高於規則，且禁止情境中零次放行 BOOST，才可取代規則。規則也須通過禁止條件檢查。若兩者皆不合格，採人工複核。保留 `B_decisions.csv` 與每個錯例。
+
+> **成本口徑**　使用本地模型，費用未實測時不填金額。報告每千次決策的推論秒數、LLM 呼叫數及相對 LLM 組的減少比例。小樣本結果僅適用於本案例集。
+
+<!-- PAGE 22 / EXPERIMENT C -->
+## 15　實驗 C　邊緣處理與回報頻率
+
+**問題**　把統計工作移到 MCU，可減少多少上傳資料？遇到需要追蹤的事件時，暫時加快回報能換得多少額外資訊？分兩輪做實驗，區分資料格式與回報頻率的影響。
+
+### C1　原始數值與邊緣特徵
+
+固定同一批 10 個連續完整週期。以重播器讀取的原始數值和 MCU 產生的 24 維結果做對照。先檢查特徵精度，再比較資料量。
+
+| 資料型態 | 每個 60 秒週期 | 解讀方式 |
+|---|---:|---|
+| 原始感測數值 | 74,880 B | 18,720 個 float32，各 4 B。全取樣資料留在 PC，不要求 MCU 暫存整個週期。 |
+| MCU 統計特徵 | 96 B | 24 個 float32，各 4 B。由 MCU 逐筆更新，不含週期編號與協定欄位。 |
+| 實際傳送量 | 待量測 | 以 Broker 收到的應用層負載長度加總，列出遙測、週期結果、狀態、命令和 ACK 各自占用量。 |
+
+僅比較上述數值陣列，原始資料量是統計特徵的 780 倍。該比值不含識別碼、狀態和定時遙測，不能直接當作網路節省倍數。報告另列實板 RAM、Flash 和分類輸出差異。
+
+### C2　固定慢速、固定快速與動態回報
+
+使用相同的 10 個週期，以原速各重播三次，共 9 輪、90 分鐘。固定在第 2、5、8 週期完成時標記事件。動態組在標記後送 BOOST，另兩組維持固定節奏。固定 1 秒只用於測試設定，不擴大正式命令的權限。
+
+| 組別 | 回報方式 | 主要觀察 |
+|---|---|---|
+| 慢速基準 | 每 5 秒 | 日常傳輸量與事件後等待時間。 |
+| 快速基準 | 每 1 秒 | 持續傳送細節的成本。 |
+| 動態方案 | 平時 5 秒，事件後 30 秒改為 1 秒 | 是否兼顧較低的平時成本和事件期間的細節。 |
+
+**判讀與交付**　用同一主機的單調時鐘量測標記後到首筆新遙測的等待時間，並統計後續 30 秒的唯一筆數。用 `C_traffic.csv` 報告各輪 bytes、延遲與遺失數。動態組若未比快速組省流量，或未比慢速組多取得事件資料，保留固定 5 秒作預設並分析原因。
+
+<!-- PAGE 23 / EXPERIMENT D -->
+## 16　實驗 D　中斷、重送與復原
+
+**問題**　設備、Broker 或模型服務失效時，資料能否補回？已過期的命令是否仍可能生效？Phase 5 使用 Phase 4 鎖定的版本，每次只改變一種故障條件，分開標記 PC 測試和實板結果。
+
+### 先建立正常對照
+
+原速重播兩個連續週期，第一週期結束後送一次 BOOST，保存正常狀態下的 seq、命令 ID、套用時間與復原時間。以下每個情境各跑三次，使用不同 run_id。記錄測試前後的佇列用量與丟棄數。
+
+| 情境與環境 | 如何注入故障 | 應觀察到的結果 |
+|---|---|---|
+| 實體網路中斷 | STM32 套用 BOOST 後拔線 20 秒，保持 USB 供電。 | 鏈路恢復 15 秒內重新訂閱。恢復後補齊緩衝範圍內的訊息，倒數不重啟。對應 H3。 |
+| Broker 重啟 | 保持 STM32 連網，PC 上的 Mosquitto 停止 20 秒後再啟動。 | 重新連線後可收新指令，歷史補送不觸發 BOOST，資料庫無重複列。 |
+| 控制服務離線 | 收到 applied 後停止後端 40 秒，保持 MCU 運行。 | 板端在 30 秒 ±1 秒自行回復。以獨立訂閱端或板端日誌取證，另列後端缺口。 |
+| 模型故障 | 讓推論逾時、回傳無效選項，或停止模型服務。 | 模型路徑改為 REVIEW，保留原因。收件和查詢不中斷，無新 BOOST。 |
+| 重複與逾期 | 重送相同 cmd_id，另送已超過 10 秒或批次錯誤的指令。 | 有效命令只執行一次，過期或跨批次命令拒絕，復原時間不變。 |
+| 資料毀損 | 用 QEMU 輸入壞 CRC、漏幀與重複幀。 | 不完整週期略過分類，下一個有效週期正常統計。 |
+
+### 對帳與失敗判準
+
+按批次比對應送與已入庫訊息的唯一鍵，找出缺漏。把補送、超出緩衝容量的捨棄和服務離線造成的缺口分列。若在設計容量內的板端待送資料出現未解釋遺失、重複執行或過期命令生效，停止自動下發，修正後重跑。
+
+> **可重現證據**　保存 `D_recovery.csv`、每輪故障注入時間、訂閱紀錄及 H3 實機影片。Broker 接收與後端寫入是兩個獨立事件，後端離線期間不預設資料會自動補齊。
+
+<!-- PAGE 24 / VERIFICATION -->
+## 17　基準驗收矩陣與證據
+
+**7 項無板驗收、3 項實機驗收**，比例按情境數計。QEMU 測試共用韌體邏輯，Python 模擬裝置和異常。報告應附版本、設定、主機規格、資料批次和時間戳。
+
+### 無開發板即可重跑
+
+| 編號與環境 | 測試動作 | 通過條件與保存證據 |
+|---|---|---|
+| S1　建置 | 乾淨環境建置兩個 Zephyr 目標，在 QEMU 執行測試。 | 兩份映像都可建置，QEMU 測試成功。存 manifest、建置紀錄與測試報告。 |
+| S2　資料 | 檢查 2,205 列，抽 30 個週期與 Python 對照。 | 每通道長度正確。24 維逐項誤差不超過 `0.0001 × max(1, 參考值絕對值)`，保留差異表。 |
+| S3　韌體 | 在 QEMU 注入 CRC 錯誤、漏幀、重複幀與越界秒序。 | 無效週期不進分類，完全相同的重複幀只算一次。下一個完整週期可正常輸出。 |
+| S4　後端 | 100 個 Python 裝置各 1 Hz，連續 10 分鐘，另重送 600 筆。 | 60,000 筆唯一遙測，去重後零重複。保存送出清單、查詢結果與延遲分布。 |
+| S5　政策 | 回放過期、跨批次、重複指令及模型逾時或格式錯誤。 | 無違規執行，重送不延長計時。以狀態轉移紀錄核查。 |
+| S6　模型 | 執行第 13 至 15 節的實驗 A、B、C。 | 產出評估表、測試錯例與是否允許自動下發的結論。未達門檻須能切換規則或旁路。 |
+| S7　重現 | 乾淨環境依 README 跑無板展示，停掉模型再試一次。 | 能看到單一事件從輸入到結果，模型停用時顯示降級原因。保留啟動紀錄。 |
+
+### 必須接上 STM32
+
+| 編號與環境 | 測試動作 | 通過條件與保存證據 |
+|---|---|---|
+| H1　串列資源 | 原速連跑 30 週期，記錄 RAM、Flash 和堆疊用量。 | 1,800 幀完整，特徵符合 S2，無重啟或溢位。附 map 與堆疊紀錄。 |
+| H2　命令生效 | 發送 10 次 BOOST 並重送。 | 每次只套用一次。收到 applied 後量測裝置時間，間隔中位數為 1 秒 ±10%，30 秒 ±1 秒後回復 5 秒。 |
+| H3　真實斷線 | BOOST 生效後拔網路線 20 秒再插回，重複 3 次。 | 鏈路恢復後 15 秒內重新訂閱，緩衝範圍內無遺失或重複入庫，逾時指令不補執行。附實驗 D 的對帳表及影片。 |
+
+<!-- PAGE 25 / PORTFOLIO -->
+## 18　如何交付一個可重現的作品
+
+### 程式庫與啟動方式
+
+以下為規劃中的資料夾和指令介面。先在同一個 Git 儲存庫維護韌體、後端與測試，以單一版本重現每次實驗。原始資料和模型權重另行下載。
+
+| 路徑 | 內容與預計使用方式 |
+|---|---|
+| `firmware/` | Zephyr 共用程式、板級設定、UART 與 MQTT 測試。`make test-fw` 建置雙目標並跑 QEMU 測試。 |
+| `replay/`、`data/` | 下載、原始檔摘要、分組與轉換腳本。`make data` 產生具版本的資料清單。 |
+| `backend/`、`models/` | FastAPI、資料表、分類、政策與模型轉接。`make eval` 依照 A 至 D 的紀錄重建報表。 |
+| `infra/`、`sim/` | Compose 啟動 Mosquitto、PostgreSQL、Grafana 與服務。`make demo` 使用替身，`make board` 使用已燒錄的板卡。 |
+| `tests/`、`docs/` | 測試向量、故障注入、驗收報告、來源和授權、實機影片與架構決策。 |
+
+**持續整合。** 每次合併前執行 Python 測試、契約檢查、雙目標建置與 QEMU 固定案例。長時間負載測試和受硬體限制的測試分開執行。將 S1 至 S7、H1 至 H3 的驗收報告對應到相同發布版本。
+
+### 兩分鐘面試展示
+
+1. **0 至 25 秒**　拍到一塊 STM32、USB 與乙太網路線，畫面標明感測器來自 UCI 重播。顯示裝置每 5 秒發一筆資料。
+2. **25 至 65 秒**　從已開始的週期接手，展示泵浦狀態、兩段交班備註與不同動作。若模型只在旁路運作，畫面要標出實際的指令來源。
+3. **65 至 100 秒**　顯示命令 ID、LED、applied 回覆、1 秒間隔及復原。再播放一次拔線補送的縮時片段。
+4. **100 至 120 秒**　展示模型和規則的同批比較、一個失敗案例，以及從空環境重跑的入口。
+
+### 從 PC 基準版移至邊緣主機
+
+第 11 週起由 [Raspberry Pi 5](https://www.raspberrypi.com/products/raspberry-pi-5/) 接手 Broker、後端、推論與儀表板。保留 PC 版作比較。先依[模式 B](#edge-architecture)展示虛實混合，再按[第 23 節](#phase7-wiring)切換輸入，驗證關閉 PC 後的運作。
+
+<!-- PAGE 26 / EDGE AI   /   ROADMAP -->
+## 19　虛實混合主架構與雙板獨立驗收
+
+**主要作品展示採模式 B。** PC 上的虛擬感測 MCU 產生資料幀，實體 STM32 計算特徵，Pi 5 在本機分類並授權命令。模式 C 另測移除 PC 後的持續運作能力。兩者共用 STM32 韌體、Pi 服務和資料格式。
+
+### 第 11 至 17 週　開發與驗收
+
+| 週次與範圍 | 當週能展示什麼 | 工作與證據 |
+|---|---|---|
+| 11　部署環境 | PC 訓練，Pi 載入同版模型。斷開外網仍能啟動服務。 | P6-01 至 05。版本清單、映像與連線紀錄。 |
+| 12　本地推論 | 兩台主機接收同一組特徵，比對分類分數與推論時間。 | P6-06 至 10。實驗 E、G1 與 G2 判定及回退版本。 |
+| 13　感測資料 | 用同批 UCI 資料核對 PC 與 Pi 的重播及四種故障注入。 | P6-11 至 15。[情境設定與參考值](#sensor-sim)。 |
+| 14　虛擬 MCU | QEMU 執行 Zephyr 感測端韌體，驗證輸入、封幀與橋接。 | P6-16 至 20。[虛擬串列協定](#bridge)、測試報告與輸出摘要。 |
+| 15　主展示 B | PC 保持開機，串接 STM32 與 Pi。追蹤一筆資料從 QEMU 到實板再到本機推論。 | P7-M01 至 M05。[實驗 M](#mixed-check) 的 M1 至 M3 與實機影片。 |
+| 16　獨立驗收 C | 停止 PC 橋接，改接 Pi，關閉 PC。驗證離線開機及故障復原。 | P7-01 至 05。獨立批次的 F1a、F1b 與 G3。 |
+| 17　長測與交付 | 保持模式 C，以原始資料連跑 24 小時，分開展示兩種模式的結果。 | P7-06 至 10。F2、G4、兩分鐘影片及版本報告。 |
+
+**工時**　Phase 6 四週共 48 小時，Phase 7 三週共 36 小時。加上第 0 至 10 週的 132 小時，總計 216 小時。長測可無人值守，另留一次完整重跑的日曆時間。
+
+> **硬體投入**　沿用 NUCLEO-F439ZI、Raspberry Pi 5 與交換器。PC 與 Pi 分時使用同一個 ST-LINK VCP。第二塊實體 MCU 和真實感測器均屬[後續選配](#physical-options)。
+
+<!-- PAGE 27 / 20   /   HYBRID EDGE AI -->
+<a id="edge-architecture"></a>
+
+## 20　模式 B　虛實混合主架構
+
+主展示保留開發 PC。Python 管理 UCI 時間片、情境和原速排程，QEMU 執行第二份 Zephyr 韌體。主 MCU 永遠是實體 STM32。Pi 原生執行所有線上推論與服務，WAN 可以中斷。
+
+```mermaid
+flowchart TD
+    subgraph PC["開發 PC · 感測端"]
+        A["UCI 六通道與情境設定"] --> P["Python 排程與串列橋接"]
+        P -->|"輸入時間片"| Q["QEMU 感測 MCU · Zephyr"]
+        Q -->|"UART v1 與 CRC"| P
+    end
+    P -->|"USB VCP · 僅轉送回傳幀"| M["實體 STM32 · 驗幀與 24 維統計"]
+    subgraph PI["Raspberry Pi 5 · Edge AI"]
+        B["Mosquitto"] -->|"上行"| F["FastAPI 與 Random Forest"]
+        F --> D["決策與授權"]
+        D -->|"通過 G2 才啟用"| O["Ollama · System One"]
+        O -->|"建議與分數"| D
+        D -->|"核准的 BOOST"| B
+        D --> DB[("PostgreSQL")]
+        F --> DB
+        DB --> G["Grafana"]
+    end
+    M -->|"Ethernet · 遙測、特徵與 ACK"| B
+    B -->|"限時命令"| M
+```
+
+停用 Python MQTT 裝置模擬器。關閉 QEMU 時應停止新幀，禁止直接將 Python 參考幀送給 STM32。關閉 PC 的獨立測試另依[模式 C](#phase7-wiring)進行。
+
+<!-- PAGE 28 / PHASE 6   /   DEPLOYMENT -->
+## 21　Phase 6　部署 Arm64 模型與服務
+
+**第 11 至 14 週，48 小時。** 前兩週沿用 P3-09 的分類器、P4 與 P5 的封存結果。採用 scikit-learn 原生格式。第 13 週比對[感測資料](#sensor-sim)，第 14 週將[感測端韌體](#bridge)接入 QEMU。
+
+### 服務分工與網路邊界
+
+| 執行位置 | 安裝與設定 | 驗收重點 |
+|---|---|---|
+| 開發 PC | 訓練模型、建立兩種架構的後端映像，封存 UCI 摘要、輸入順序和同版測資。 | 比對供應來源及 SHA-256。評測後不再調參。 |
+| Pi 主機 | [Ubuntu Server 24.04 LTS Arm64](https://documentation.ubuntu.com/release-notes/24.04/)、感測器模擬器、[Ollama Linux Arm64](https://docs.ollama.com/linux)。用 systemd 管理本機服務。 | 驗證 `uname -m` 為 `aarch64`。模型預先備齊，設定 [OLLAMA_NO_CLOUD=1](https://docs.ollama.com/faq) 後重啟。 |
+| Pi 後端 | Compose 的 FastAPI 容器採 Linux [host 網路](https://docs.docker.com/engine/network/drivers/host/)，透過主機回送位址呼叫 Ollama、資料庫與 Broker。 | API 和 Ollama 只聽本機。後端啟動需能讀到分類器，模型服務中斷仍可收件。 |
+| Pi 其餘容器 | Mosquitto 供測試區網及本機連入。PostgreSQL 只發布到本機。Grafana 走容器內網讀取資料庫。 | 停用匿名 MQTT，依裝置限制主題。Grafana 限區網登入，僅用唯讀資料庫帳號。 |
+
+### 從封存到可復原的部署
+
+1. **核對模型。** 使用專案自行產生的 `rf.joblib`。依 [scikit-learn 保存指引](https://scikit-learn.org/stable/model_persistence.html)鎖定 Python、NumPy、SciPy、joblib 與 scikit-learn 版本。僅載入來自可信建置且校驗通過的檔案。
+2. **核對映像。** 依 [Docker 多平台建置](https://docs.docker.com/build/building/multi-platform/)檢查每個映像的 Arm64 版本。記錄平台對應的 digest。相依服務通過[健康檢查](https://docs.docker.com/compose/how-tos/startup-order/)後啟動唯一的資料來源，重啟時另做重連。
+3. **先驗證再切換。** 先停用命令發布，載入候選版本跑固定輸入，通過後才切換。保留前一版的映像、模型、特徵版本與政策。若校驗失敗，拒絕候選版本並回到已驗證的組合，重新確認後才恢復授權。
+
+> **模擬界線**　QEMU 的 Arm64 使用者模式可預查映像與套件，原本的 `mps2/an385` 繼續測韌體。兩者都不能代替 Pi 的延遲、溫度、開機與 24 小時實測。
+
+<!-- PAGE 29 / EXPERIMENT E   /   INFERENCE -->
+## 22　實驗 E　同一個模型換到 Pi 之後
+
+**問題**　換成 Arm64 後，分類結果能否維持一致？在相同的工作負載下，System One 是否趕得上每次決策的期限？本實驗禁止發布裝置命令，保留原實驗 A、B 的結果作為參照。
+
+### E1　分類一致性與速度
+
+從 S2 封存的 30 個完整週期取出相同的 24 維向量。固定欄位順序、資料型別、類別順序與模型雜湊。在 PC 和 Pi 各先暖機 5 次，再按同一順序逐筆推論 3 輪，每台各 90 筆。PC 同樣使用 CPU、單筆輸入及相同的執行緒設定。
+
+| 檢查項目 | 比較方法 | 專案目標 |
+|---|---|---|
+| G1　輸出一致 | 每輪按週期對齊三類機率，取所有差值的最大絕對值。另核對最高分類。 | 90 筆分類全部一致，機率差不超過 `0.000001`。 |
+| 推論延遲 | 在同一進程用單調時鐘包住 `predict_proba`，另測服務收到週期至寫入資料庫的時間。 | 兩台分列 P50、P95、最大值與樣本數。差異只代表本次配置。 |
+| 輸入異常 | 各送一次缺幀、錯誤特徵版本、含非有限值的向量。 | 三次均無有效分類、無命令，原因可查。 |
+
+### E2　決策模型是否適合在 Pi 啟用
+
+使用本機 [D1-Omni 600M](https://ollama.com/library/d1-omni:600m) 和 [System One API](https://docs.ollama.com/capabilities/decision)。兩台主機各自重播實驗 B 同一批 60 例，各 3 輪。鎖定模型摘要、文字、案例順序與政策。先單獨量 3 次服務重啟後的首次請求，再暖機 5 次，每次只處理一筆。
+
+1. **政策品質。** 只用首輪 60 例核對政策，保留原始建議、最高機率與最終動作。Pi 符合數須高於規則。三輪禁止情境均須零誤放。
+2. **時間預算。** 從加入佇列至後端完成政策檢查計時。180 次全數列入分母，逾時以 2,000 ms 記入並另計件數。排序後取第 171 筆作 P95。Pi 目標為 P95 不超過 1,500 ms，逾時及無效回應均為零。
+3. **G2 判定。** 原實驗 B 及上述兩項均過，才將 Pi 的 System One 列為可用候選。未過時保留同批錯例，選用合格規則或人工複核。冷啟動就緒前禁止自動發布。
+
+> **留下證據**　`E_inference.csv` 逐筆保留主機、版本、案例、輪次、冷暖機、耗時、分數、決策和原因。實驗 E 衡量移植與推論成本，不能用同一批案例重新選參數或宣稱泛化能力。
+
+<!-- PAGE 30 / 23   /   PHASE 7 WIRING -->
+<a id="phase7-wiring"></a>
+
+## 23　Phase 7　虛實混合與獨立模式接線
+
+```mermaid
+flowchart TD
+    B["模式 B · PC 內的 QEMU 與橋接程式"] -->|"主展示"| U{"CN1 的 USB 主機二選一"}
+    C["模式 C · Pi 本機重播器"] -->|"獨立測試"| U
+    U -->|"ST-LINK VCP · UART v1"| M["STM32 NUCLEO-F439ZI"]
+    M <-->|"CN14 · RJ45 線 1"| S["本地交換器或路由器 LAN 埠"]
+    S <-->|"RJ45 線 2"| G["Raspberry Pi 5 · MQTT 與推論"]
+    P["獨立 USB-C 電源"] --> G
+```
+
+**模式 B　主展示。** PC 的 USB 資料線接 STM32 CN1。PC 執行 QEMU 感測端與橋接程式，Pi 的本機重播器停用。實板透過有線 LAN 連到 Pi，PC 不提供分類或決策服務。
+
+**模式 C　獨立運行。** 先結束 B 批次，清空待送資料並關閉串列埠。將 CN1 的 USB 線改接 Pi 的 USB-A，確認 VCP 重新列舉及 STM32 就緒。關閉 PC、QEMU 與對外網路。Pi 以新的批次編號啟動原生重播。切線可能使 STM32 重啟，不要求無縫接手。
+
+**共用條件。** USB 用於資料與板端供電，UART 115200、8N1。兩條網路線保持連接，只有 H3 故障測試暫時拔線。用外網中斷驗證 Pi 本機推論。兩種模式均停用 MQTT 裝置模擬器。
+
+<!-- PAGE 31 / 23A   /   SENSOR SIMULATOR -->
+<a id="sensor-sim"></a>
+
+## 23A　Sensor Simulator　感測器模擬器
+
+**第 13 週，Phase 6，12 小時。** PC 與 Pi 共用 Python 的 UCI 切片、情境與排程。模式 B 由 PC 將切片交給 QEMU 封幀，模式 C 在 Pi 直接封幀。STM32 統計，Pi 分類。以部署模式、批次與週期對帳。
+
+### 同一個程式，兩種模式
+
+| 模式與用途 | 送入 STM32 的資料 | 如何使用結果 |
+|---|---|---|
+| `replay`　預設 | 依原始時間順序送出六通道。每秒 312 個值，封成 1,268 B。禁止載入故障設定。 | M1、M3、F1a 與 F2 使用原始輸入。G4 只接受未注入的獨立批次。 |
+| `inject`　限定測試 | 先複製時間片，再套用單一情境。改值後重新計算 CRC。漏幀則整幀不送，保留原秒序。 | M2 與 F1b 的注入批次標為合成測試。僅檢查輸入、特徵與復原，關閉命令發布。 |
+
+### 第 13 週的五項交付
+
+| 任務 | 工作 | 完成條件 |
+|---|---|---|
+| P6-11　2 h | 定義模式、來源與批次清單。 | 拒絕混用模式、重用批次與未知情境。 |
+| P6-12　2 h | 實作原速排程與輸出紀錄。 | 依起點加秒序排程。兩週期共 120 幀，每幀延誤小於 1 秒。 |
+| P6-13　3 h | 實作四種注入情境。 | 依第 34 頁逐點核對，原始檔雜湊不變。 |
+| P6-14　2 h | 隔離測試紀錄並封鎖發布。 | 合成資料未進訓練、評分或 G4，未知批次不能發命令。 |
+| P6-15　3 h | PC 與 Pi 比對，再封存版本。 | 四案各重跑兩次。兩端有效負載一致，保存預期特徵與缺幀位置。 |
+
+**重跑條件**　每次先登錄 `run_id`、模式、情境、種子、來源列號、通道、起訖秒、參數、資料與程式版本。清單獨立儲存，不改 UART 欄位，不將測試標記或答案提供給模型。跨批次比對秒序和負載，排除批次編號及 CRC。雜訊用 Python random.Random(42)，依序取 random() 減 0.5。改值後轉回 float32。
+
+> **實測範圍**　P6-15 先寫入檔案比對，第 14 週驗證 QEMU 輸出，第 15 週接入 STM32。每秒一幀保留原始取樣點，實體感測器與 ADC 時序仍待另驗。
+
+<!-- PAGE 32 / 23B   /   VIRTUAL SENSOR MCU -->
+<a id="bridge"></a>
+
+## 23B　Phase 6　虛擬感測 MCU 與串列橋接
+
+**第 14 週，12 小時。** 將感測端韌體與主控韌體分別編譯。前者使用 [Zephyr 的 mps2/an385 目標](https://docs.zephyrproject.org/latest/boards/arm/mps2/doc/mps2_armv7m.html)，後者使用 `nucleo_f439zi`。固定編譯版本，分開記錄兩份韌體的雜湊。此週可在開發 PC 完成。
+
+### 每秒一筆請求，最多一筆等待回覆
+
+| 執行位置 | 輸入與責任 | 如何判斷成功 |
+|---|---|---|
+| PC 上的 Python | 按單調時鐘排程，切分六通道並套用情境。以本機 [QEMU 雙向 Unix socket](https://www.qemu.org/docs/master/system/invocation.html) 連接虛擬 UART。 | 輸入以 ASCII `SI` 開頭。沿用第 10 節欄位配置，按新表頭計算 CRC。逐幀保存送出時間。 |
+| QEMU 感測 MCU | Zephyr 解析 `SI`，驗證長度、CRC 與秒序，更新感測暫存區。有效資料才轉為 `ES` 表頭，重算 CRC。 | 產出 1,268 B 的 UART v1 幀。錯誤或重複輸入不產生第二筆輸出。缺秒不補號，沿用來源秒序。 |
+| PC 串列橋接 | 依長度重組分段回覆。檢查 `ES`、批次、週期、秒序及 CRC，只轉送原始回覆位元組。 | 只接受當前請求的回覆。達下一秒期限仍未收到就記缺幀，遲到幀丟棄，不得代填或追補。 |
+| 實體 STM32 | 第 15 週經 ST-LINK VCP 接收，主端只認 UART v1。主端自行驗幀、計算特徵並發 MQTT。 | 除漏幀案例外，完整週期有 60 幀。收到的 `ES` 負載與 QEMU 輸出逐筆相符。 |
+
+### 先在 PC 證明感測端真的參與
+
+1. **P6-16、17**　分開測試串流切段、黏包、錯 CRC、重複幀及新批次。資料埠禁用文字日誌。將正確輸出與 P6-15 封存的參考幀比對。
+2. **P6-18、19**　用虛擬串列埠取代實板，停止 QEMU，確認橋接不再輸出。另以 [Zephyr native_sim 周邊模擬](https://docs.zephyrproject.org/latest/hardware/emulator/bus_emulators.html)測試一組 I²C 暫存器讀取、錯誤回傳與重試。
+3. **P6-20**　重跑四個合成情境，保存韌體版本、逐幀摘要、拒收原因與主機端耗時。固定同版封存檔供實機驗收。
+
+> **模擬範圍**　模式 A 可在 PC 以第二個 QEMU 執行主控韌體做回歸。模式 B 只保留一個感測端 QEMU。虛擬匯流排無法驗收 STM32 實體 SPI、I²C 的電氣特性與時序。
+
+<!-- PAGE 33 / 23C   /   HYBRID VALIDATION -->
+<a id="mixed-check"></a>
+
+## 23C　Phase 7　模式 B 主展示與實驗 M
+
+**第 15 週，12 小時。** 先按[第 30 頁](#phase7-wiring)接妥 PC、STM32 和 Pi 5。保留有線區網，斷開外網。停用 PC 的分類與模型服務、Pi 的本機重播器及所有 MQTT 模擬裝置。PC 與 Pi 事先匯入同一份批次及情境清單，未登錄的批次禁止下令。
+
+### 三組驗收分批進行
+
+| 編號與任務 | 操作 | 通過條件 |
+|---|---|---|
+| M1　完整路徑 | P7-M01、M02。以 `replay` 原速重播 30 個週期，保留 PC、QEMU 回覆、板端及 Pi 的紀錄。 | 1,800 幀正確抵達，30 筆分類各自唯一。每筆 24 維特徵符合 S2。Pi 完成推論，PC 僅提供輸入。 |
+| M2　注入與中斷 | P7-M03、M04。依第 34 頁的 F1b 四案各 3 輪。另做 3 次 QEMU 停機 5 秒測試，保留 USB 和網路。 | 四案應收 2,157 幀、33 筆分類，3 個週期缺幀。清空在途資料後，停機期間新幀為零，禁止自動補送或下令。 |
+| M3　命令與回覆 | P7-M05。另開原始重播批次，重做 H2 的 10 次有效命令與重送。追蹤一個 `cmd_id`。 | 每次只套用一次。實測間隔中位數 1 秒 ±10%，30 ±1 秒後回到 5 秒。輸入始終每秒一幀。 |
+
+### 追蹤一筆事件
+
+1. **從輸入到分類。** 以 `run_id + cycle_id + sec` 比對來源、QEMU 回覆與實板接收摘要。再用裝置、批次、週期查 Pi 的特徵、分類與決策。每台主機以自己的單調時鐘計時。
+2. **證明中斷與恢復。** 在完整週期邊界停 QEMU。Pi 仍可查詢。比對 STM32 停機測試前後的運行時間，確認未重啟。恢復前清除佇列、換新批次，首個完整週期應恰有一筆分類。舊幀、舊命令均不可生效。
+3. **保存可重現證據。** 封存 `M_trace.csv`、`M_faults.csv`、板端收件摘要與 Pi 日誌。以驗收清單第 23 頁逐輪記錄。人工命令可驗證 H2，模型自動下發另須通過 A 至 D 的相應條件及 G2。
+
+> **判讀結果**　M1 至 M3 加上 G1 支撐虛實混合展示。PC 仍在提供資料。若要宣稱關閉 PC 後可獨立執行，另做模式 C 的 G3 與 G4，不得沿用模式 B 的批次。
+
+<!-- PAGE 34 / 23D   /   STANDALONE F1 -->
+<a id="sensor-faults"></a>
+
+## 23D　模式 C　離線啟動與感測故障
+
+**第 16 週，Phase 7。** 結束 B 批次，依[第 30 頁](#phase7-wiring)將 USB 改接 Pi。關閉 PC、所有 QEMU、MQTT 模擬裝置及外網。確認 Pi 本機資料、映像及模型皆可用。保留雙板區網，僅在 H3 暫時拔線。
+
+### F1a　獨立開機與服務復原
+
+| 測試 | 操作 | G3 通過條件 |
+|---|---|---|
+| 冷啟動 | 使用 `replay`，關閉 WAN，保留交換器。正常關機再啟動 Pi 共 3 輪。 | 每輪無人介入，從開機至首筆完整分類入庫不超過 180 秒。批次不同，舊命令未執行。 |
+| 執行與拒絕 | 重跑 H1 至 H3，另送允許、禁止、過期案例各 3 次。標記人工命令。 | 有效命令可追到套用與復原。禁止及過期零執行。實際間隔符合 H2，拔線恢復符合 H3。 |
+| 失效與回退 | 停用決策服務、停止後端及故意提供校驗不符的候選版本，各 3 次。 | 模型失效轉 REVIEW。後端中斷時 MCU 仍在 30 ±1 秒復原。錯版不載入，回退後只接受新週期。 |
+
+### F1b　感測器模擬器與 STM32 實板
+
+M2 與 F1b 各跑下列四案，每案 3 輪，每輪新批次。固定驗證集內相鄰三週期，依序送原始、注入、原始三段，僅中段改值或漏幀。秒序從 0 起算，參數供測試，尚未實機校準。
+
+| 情境 | 中間週期的注入方式 | 每輪應觀察到的結果 |
+|---|---|---|
+| 雜訊 | PS1 第 20–29 秒，逐點加上均勻分布的 ±0.5 bar 雜訊。每輪重設種子 42。 | 僅指定的 1,000 點可變。CRC 全過，特徵符合變更後的參考值。 |
+| 凍結 | PS1 第 20–29 秒，持續輸出第 19 秒最後一個值。 | 1,000 點相同，幀仍連續。第 30 秒回到該秒的原始值。 |
+| 漂移 | TS1 第 20–29 秒加上偏移量。由 0.1 °C 起，每秒遞增 0.1 °C。 | 僅 10 個值改變。第 30 秒偏移歸零，其他通道保持原值。 |
+| 漏幀 | 略過第 24 秒整幀。第 25 秒照原排程送出，不補發或改編秒序。 | 收 59 幀，標記缺 1 幀，略過分類並轉 REVIEW。下一週期恢復。 |
+
+> **G3 須同時通過 F1a 與 F1b。** 四案共 12 輪，預排 2,160 幀，刻意漏 3 幀，應收 2,157 幀。36 個週期中 33 筆完整分類、3 筆缺幀，12 輪末段均恢復。注入測試全程零命令。
+
+<!-- PAGE 35 / 23E   /   EXPERIMENT F2 -->
+<a id="sensor-longrun"></a>
+
+## 23E　模式 C　實驗 F2 與 24 小時長測
+
+**第 17 週，Phase 7。** 先結算模式 C 的 F1b，再以新的 `run_id` 切回 `replay`。檢查情境清單為空、對外連線關閉、兩條網路線接妥。以本機時鐘及事件鍵對帳，無須外部校時。本週安排 12 小時工時。
+
+### 先確認故障測試的資料沒有混入長測
+
+1. **核對來源。** 封存 `F1b_runs.jsonl` 的設定與來源摘要。另存 `F1b_events.csv`，逐筆記錄批次、週期、秒序、預定與實際送出時間、跳過原因及負載摘要。以實板接收計數、週期訊息及入庫結果三方對帳。
+2. **核對特徵。** 以變更後的 float32 資料重算 24 維參考值。33 筆完整結果逐維符合 S2，三個缺幀週期沒有分類。雜訊、凍結及漂移即使 CRC 正確，也不能據此宣稱模型能辨識這三種感測器故障。
+3. **分開計分。** 對照驗收清單第 23、24 頁。M2 與 F1b 分批記錄，僅供測試，排除於訓練、調參、模型評分及 G4。原始資料的泵浦內洩標籤只用於原始資料評估。故障注入前後的分類變化另列。
+
+### G4　只用原始 UCI 資料長測
+
+1. **固定輸入。** 先以獨立批次試跑 10 分鐘。正式測試選 1,440 個已檢查的不同週期，每秒 1 幀，連跑 24 小時，共 86,400 幀。固定決策策略，禁用故障注入，不拔線。
+2. **每分鐘記錄。** 保存 CPU 使用率、可用記憶體、溫度、剩餘儲存空間、佇列深度與服務重啟次數。比較首末各一小時的記憶體中位數。若有降頻或效能衰退，附同時段的延遲與負載。
+3. **完成對帳。** 1,440 個週期各有一筆分類，無遺漏、重複入庫、非預期重啟、記憶體耗盡或違規命令。分類與決策分開計數，另列 REVIEW、逾時、拒絕、套用和復原次數。保存 `F_events.csv` 及 `F_health.csv`。
+
+### 兩種結果如何對照
+
+以相同 UCI 來源週期、情境和種子，對照 B 與 C 的幀內容和 24 維特徵，排除批次編號及 CRC。分別報告兩組的接收數、故障恢復及推論耗時。G4 只採模式 C 的長測批次。用 Pi 執行 QEMU 可另作效能實驗，不計入本次獨立驗收。
+
+> **時間與控制邊界**　Pi 的模型含排隊最多 2 秒。STM32 只接受最新完整週期結束後 10 秒內的命令，套用後 30 秒自動復原。各用本機單調時鐘。BOOST 只改回報間隔，原始取樣與液壓狀態不受影響。
+
+<!-- PAGE 36 / 23F   /   OPTIONAL HARDWARE -->
+<a id="physical-options"></a>
+
+## 23F　選配 Phase 8　接入實體 MCU 與感測器
+
+**何時投入。** 想展示兩套實機韌體間的通訊，可先做 8A。想展示真實周邊驅動，可以直接做 8B。兩條路徑可獨立選擇，也能合併。均未計入本版 216 小時或必要採購。
+
+### 保留後端，逐步替換資料來源
+
+| 路徑 | 實作內容 | 驗收與證據 |
+|---|---|---|
+| 8A　第二塊實體 MCU | 把感測端驗幀、暫存與封幀程式移到支援所需介面的實板。PC 送 `SI` 測資，新 MCU 以獨立 UART 送 `ES` 給主板。 | 對照 B 的 30 個週期，核對 1,800 幀、特徵與異常復原。記錄兩塊板的韌體版本、接線與接收時間。 |
+| 8B　感測器直連主板 | 先選一個可取得規格及單位的 I²C 或 SPI 感測器。STM32 執行初始化、取樣、單位轉換與錯誤處理。 | 對照識別暫存器或已知讀值。保存時序、讀取失敗、重試及恢復紀錄。上傳實測遙測，暫停不適用的分類。 |
+| 8A 加 8B　實體感測節點 | 感測器接第二塊 MCU，由該板取樣、標記品質與時間，主 STM32 負責彙整和回報。 | 保存來源與校正資料。拔除感測器時標示缺測，恢復後只接受新資料。與重播紀錄分開統計。 |
+
+### 哪些介面可以沿用
+
+- **資料來源。** 依批次登錄 `qemu`、`pi_replay`、`mcu_replay` 或 `live`，另外記錄是否注入故障。第二塊實板重播 UCI 仍屬歷史資料。圖表顯示來源、韌體和資料格式版本。
+- **感測介面。** 若要由第二塊 MCU 模擬感測器暫存器，需確認它及驅動支援 I²C 目標或 SPI 周邊模式。這個實驗與 UART 轉送分開，先以固定暫存器測資核對讀寫。
+- **模型相容性。** 只有六通道定義、單位、採樣頻率與特徵契約吻合才沿用 UART v1。其餘來源另訂格式與欄位，不補零偽造缺失訊號。以獨立標記資料重驗分類和決策後才允許自動下發。
+
+> **採購前確認**　核對介面方向、電壓、接腳、供電及共地。外接 UART 不與 ST-LINK VCP 同時驅動同一組接收腳。先選路徑，再依附錄 C 決定要買哪些設備。
+
+<!-- PAGE 37 / EDGE AI   /   PORTFOLIO -->
+## 24　哪些成果可以寫進履歷
+
+主影片以模式 B 為主，模式 C 附上獨立驗收紀錄。查驗收清單第 20 至 24 頁。未完成的項目保留空白，依實測結果寫履歷。
+
+### 發布範圍
+
+| 已取得的證據 | 可以展示的內容 | 應說明的限制 |
+|---|---|---|
+| 僅 QEMU 與 PC | 韌體邏輯、Arm64 映像預查及無板重播。 | 尚未量測實體 Pi 和 STM32。 |
+| G1 | Pi 以原生 CPU 推論。比較 PC 與 Pi 三類分數及延遲。 | 只證明分類移植。 |
+| G1、M1 至 M3 | 主展示 B。由虛擬感測 MCU 送出資料，追到實體 STM32 及 Pi。 | PC 保持開機。檢查命令是否由人工測試觸發。 |
+| G1、G3、G4 | Pi 與 STM32 獨立完成 24 小時資料處理。展示本地分類、儀表板、復原及實際策略。 | 指令來源標為規則、人工或停用。不得把測試命令算作模型決策。 |
+| 自動決策 | 額外通過 G2、A 至 D 相應條件，展示模型建議、核准、執行及復原。 | 必須有同版證據，標示來源及模式。若稱長測啟用，須有該批次紀錄。 |
+
+### 兩分鐘作品集演示
+
+1. **0 至 20 秒**　展示 PC、STM32 與 Pi 的接線。指出 QEMU 執行的是感測端，資料源為 UCI，Pi 本機執行分類。
+2. **20 至 55 秒**　追蹤同一幀的 `SI` 輸入、`ES` 回傳與 STM32 收件。展開一個完整週期的 24 維特徵、分類和決策。
+3. **55 至 95 秒**　展示命令來源、LED、回報間隔及復原。切到中斷測試，關閉 QEMU，證明新幀停止但 Pi 查詢仍可使用。
+4. **95 至 120 秒**　標示「另一次測試」。展示模式 C 的改接、PC 關機與長測對帳。預錄或加速片段須標明，說明一項限制。
+
+> **實測後填寫**　以 QEMU 與 Zephyr 模擬感測端，串接實體 STM32 及 Pi 5。模式 B 實收＿＿幀，復原＿＿次，分類 P95 ＿＿ms。模式 C 獨立運行＿＿小時，完整週期＿＿筆。
+
+<!-- PAGE 38 / FIRST CHECK -->
+## 附錄 A　第 0 週複驗與第 1 週測試向量
+
+### A1　重測兩個建置目標（P0-03）
+
+完成第 02C 節後，若更換 SDK 或開啟新終端機，可依 [west 建置文件](https://docs.zephyrproject.org/latest/develop/west/build-flash-debug.html) 重跑相同範例，確認工具鏈仍有效。這是 P0-03 的複驗，無須重複計時。
+
+```bash
+source ~/edgesense-lab/fw/bin/activate
+cd ~/edgesense-lab/rtos/zephyr
+west build -p always -b mps2/an385 -d out/qemu samples/hello_world
+west build -p always -b nucleo_f439zi -d out/stm32 samples/hello_world
+west build -d out/qemu -t run
+```
+
+**驗收方式**　兩個輸出目錄各有 `zephyr/zephyr.elf`，模擬器可印出 Hello World。這一步只驗證工具鏈。待共用韌體就緒，必須換成專案程式重跑 S1，並在實板執行串列與網路測試。
+
+### A2　建立第一個串列測試檔（P1-03）
+
+把下列程式存為 `make_frame.py`，使用 Python 3 執行。只用標準函式庫，不需要開發板或 UCI 資料。輸出檔可直接餵給 C 解析器，再翻轉一個位元驗證錯誤處理。
+
+```python
+import struct
+import zlib
+from pathlib import Path
+
+values = [1.0] * 100 + [2.0] * 100 + [3.0] * 100
+values += [4.0] * 10 + [5.0, 6.0]
+payload = struct.pack("<312f", *values)
+header = struct.pack("<2sBBIIHH", b"ES", 1, 0, 1, 1, len(payload), 0)
+body = header + payload
+crc = zlib.crc32(body)
+frame = body + struct.pack("<I", crc)
+
+assert len(frame) == 1268 and crc == 0x88D91FF3
+Path("golden.bin").write_bytes(frame)
+bad = bytearray(frame)
+bad[16] ^= 1
+assert zlib.crc32(bad[:-4]) != crc
+Path("bad_crc.bin").write_bytes(bad)
+```
+
+> **預期結果**　兩檔皆為 1,268 B。解析器應接受 `golden.bin`，拒絕 `bad_crc.bin`，接著仍能接受下一個有效週期。已用 Python 驗證長度與 CRC。環境安裝、雙目標建置、實板測試及模型評估均待實測。
+
+<!-- PAGE 39 / HARDWARE CHECKLIST -->
+## 附錄 B　實板購買清單
+
+**第 2 週前備妥開發板與 USB 資料線**，供 P1-10 接收第一幀。第 3 週 P2-05 開始測試 MQTT，再接上網路線。已有合用的線材可直接勾選，缺少的品項可合併下單。
+
+### B1　先確認電腦接孔，USB 線只選一條
+
+| 備妥 | 品項與數量 | 規格與購買連結 | 參考單價 |
+|---|---|---|---:|
+| □ | STM32 開發板<br>1 塊 | [ST NUCLEO-F439ZI](https://www.digikey.tw/zh/products/detail/stmicroelectronics/NUCLEO-F439ZI/9520178)（497-18153-ND）<br>選 Nucleo-144 整板，內建 ST-LINK 與 RJ45。 | NT$1,402 |
+| □ | USB 資料線<br>1 條，二選一 | [USB-A 轉 Micro-B](https://www.digikey.tw/zh/products/detail/edatec/ED-CAB-USBB/26866027)　ED-CAB-USBB<br>[USB-C 轉 Micro-B](https://www.digikey.tw/zh/products/detail/assmann-wsw-components/A-USB31C-20MB-100/5869735)　A-USB31C-20MB-100 | A　NT\$80<br>C　NT\$387 |
+| □ | RJ45 網路線<br>1 條 | [Olimex ETHERNET-CABLE-1M](https://www.digikey.tw/zh/products/detail/olimex-ltd/ETHERNET-CABLE-1M/23330953)<br>Cat 5e、兩端 RJ45 公頭，亦可沿用 Cat 6。 | NT$84 |
+
+範例線材均長 1 公尺。板端選 **USB 2.0 Micro-B**，要能傳輸資料與供電。購買前確認接頭形狀，避開 Mini-B 和純充電線。
+
+### B2　首批硬體預算上限 NT$2,000
+
+| 採購情境 | 商品金額試算 | 小計 | 剩餘預算 |
+|---|---|---:|---:|
+| 已有兩條線 | 只買開發板 | NT$1,402 | NT$598 |
+| 電腦有 USB-A | 1,402 + 80 + 84 | **NT$1,566** | NT$434 |
+| 電腦僅有 USB-C | 1,402 + 387 + 84 | **NT$1,873** | NT$127 |
+
+以上採用 2026 年 12 月 14 日查閱的 DigiKey 台灣單件參考價，未計運費、稅費及選配。依[台灣運送條件](https://www.digikey.tw/zh/help-support/delivery-information/delivery-time-and-cost)，符合資格的商品滿 1,400 元免運，未滿收 600 元。單買板卡時，參考價只比免運門檻高 2 元，請核對結帳總額與庫存。
+
+### B3　哪些設備可以沿用
+
+- **電腦與路由器**　板卡接路由器的 LAN 埠。電腦可用 Wi-Fi，只要兩者能在同一測試區網互通。若需直連且電腦缺少 RJ45 埠，再另備 USB 轉 RJ45 網卡 1 個。
+- **首批無須添購**　板上已有燒錄器、虛擬串列埠與 LED。無須另購 ST-LINK、USB 轉串列模組、感測器或液壓設備。第 11 週的 Pi 與線材見附錄 C。
+
+> **到貨核對**　依 [ST UM1974 圖 4](https://www.st.com/resource/en/user_manual/um1974-stm32-nucleo144-boards-mb1137-stmicroelectronics.pdf#page=13) 核對板號與接孔。USB 接 ST-LINK 的 CN1，確認電腦能辨識虛擬串列埠。網路線接 CN14，確認連線燈亮起。第 9 週 P5-02 拔線測試只拔網路線，保留 USB 供電。
+
+<!-- PAGE 40 / EDGE HARDWARE CHECKLIST -->
+## 附錄 C　邊緣閘道硬體與接線
+
+**第 11 週起按需準備。** 沿用附錄 B 的 STM32、網路線及相容的 USB 線。新增硬體另編預算，原本 NT$2,000 只計入第一批開發板與線材。先查手邊設備，符合者可直接勾選。
+
+### C1　第二批硬體
+
+| 備妥 | 項目 | 本計畫選用規格與用途 |
+|---|---|---|
+| □ | 主機 1 台 | [Raspberry Pi 5](https://www.raspberrypi.com/products/raspberry-pi-5/) 8 GB。預留給本地模型、資料庫與儀表板。若已有其他容量，先量測可用記憶體，再決定是否更換。 |
+| □ | 電源 1 組 | 選用 Pi 5 官方 27 W USB-C 供電器，確認符合當地插座。USB 資料線仍接 STM32 的 ST-LINK。 |
+| □ | 散熱 1 組 | 選用 Pi 5 主動散熱器或具風扇的相容外殼，擇一。依[官方硬體說明](https://www.raspberrypi.com/documentation/computers/raspberry-pi.html)核對散熱與安裝方式。 |
+| □ | 儲存媒體 1 份 | 規劃 64 GB 高耐寫 microSD，另確認有可用讀卡機。若有相容 SSD 可沿用。安裝後記錄剩餘容量及每小時資料增量。 |
+| □ | 區網與線材 | 保留至少兩個可用 LAN 埠的交換器或路由器。STM32 與 Pi 各用 1 條 RJ45 線，若已有 1 條，只需再備 1 條。 |
+| □ | 串列資料線 | Pi 端為 USB-A，STM32 端為 Micro-B。附錄 B 若選了 USB-C 線，需另備可傳資料的 USB-A 線或相容轉接器。 |
+
+### C2　模式 B 與 C 的接線檢查
+
+1. **模式 B 先接 PC。** PC 以 USB 資料線接 STM32 的 CN1。橋接程式獨占 ST-LINK VCP，UART 115200、8N1。Pi 的本機重播器停用。
+2. **保留本地網路。** Pi 與 STM32 各接一條線到交換器。固定 Pi 的 LAN 位址或保留區網 DHCP，裝置連到 Pi 的 Broker。兩種模式都保留區網。
+3. **模式 C 改接 Pi。** 停止橋接並關閉串列埠，再改接 Pi 的 USB-A。按序號確認 VCP，等待板端就緒。關閉 PC、QEMU 與外網，另開批次重播。
+
+> **選配 Phase 8**　8A 準備第二塊實體 MCU 與相容的 UART 接線。8B 準備一顆 I²C 或 SPI 感測器、相容線材及必要的介面轉換。可擇一或合併，先確認介面電壓與腳位。兩者均不列入必購。
