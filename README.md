@@ -6,14 +6,73 @@
 
 ## 第一次使用
 
-準備 Bash、GNU Make、curl、jq、OpenSSL、Git、Docker Engine（含 BuildKit）與支援 `up --wait` 的 Docker Compose。確認目前帳號可執行 `docker version` 和 `docker compose version`。建議至少 4 核心、16 GB RAM、60 GB 可用空間，並檢查 Docker 儲存區的剩餘容量。請先空出本機 13000 與 11434 埠。
+### 1. 安裝 Ubuntu 24.04 主機套件
+
+請先在執行 `make` 的主機上安裝下列工具。P0-04 和 P0-05 會直接在主機呼叫 `curl` 和 `jq` 檢查 Grafana 與 Ollama 的回應。`make restore` 也會用到主機的 `jq`。
 
 ```bash
-# 在儲存庫根目錄執行
+sudo apt-get update
+sudo apt-get install -y bash ca-certificates coreutils curl git iproute2 jq make openssl procps
+```
+
+`procps` 提供 `free`，`coreutils` 提供 `sha256sum` 和 `nproc`，`iproute2` 提供下方檢查連接埠用的 `ss`。Python、uv、Zephyr SDK、QEMU 及 Ollama 都在容器內執行，主機無需另外安裝。
+
+### 2. 準備 Docker
+
+若已有 Docker Engine、BuildKit、Buildx 和 Compose 外掛，可直接進行第 3 步。下列指令使用 Ubuntu 的 Universe 套件庫，若找不到套件，請確認已啟用 Universe。若已使用 [Docker 官方套件庫](https://docs.docker.com/engine/install/ubuntu/)，請沿用該來源，避免混裝。
+
+```bash
+sudo apt-get install -y docker.io docker-buildx docker-compose-v2
+sudo systemctl start docker
+```
+
+### 3. 執行前檢查
+
+進入儲存庫根目錄，用之後要跑 `make` 的帳號執行下列指令，不加 `sudo`。建議至少 4 核心、16 GB RAM、60 GB 可用空間。若 Docker 儲存區在其他分割區，也請確認該處容量。首次執行需連網下載 SDK、套件、容器映像、UCI 資料與模型。
+
+```bash
+for tool in bash make git curl jq openssl sha256sum nproc free ss docker; do
+    command -v "$tool" >/dev/null || echo "找不到 $tool"
+done
+uname -m
+nproc
+free -h
+df -h . /var
+docker version
+docker buildx version
+docker compose version
+docker compose up --help | grep -- --wait
+ss -H -lnt '( sport = :13000 or sport = :11434 )'
+```
+
+- 主機應為 `x86_64`，若看到「找不到」訊息，先補裝對應工具或檢查 `PATH`。
+- `docker version` 應同時顯示 Client 和 Server，`docker buildx version` 應列出版號，[Compose](https://docs.docker.com/reference/cli/docker/compose/up/) 應支援 `--wait` 和 `--wait-timeout`。
+- `ss` 應無輸出。若有服務占用 Grafana 的 `13000` 或 Ollama 的 `11434`，先空出對應連接埠。
+
+若 Docker 已啟動但出現 `permission denied`，請參閱 [Docker 權限設定](https://docs.docker.com/engine/install/linux-postinstall/)。加入 `docker` 群組會授予等同 root 的權限。確認可授予該帳號此權限後，執行 `sudo usermod -aG docker "$USER"`，登出再登入並重做檢查。
+
+### 4. 執行 Phase 0
+
+```bash
 make phase0
 ```
 
-第一次會下載 SDK、建立開發映像並執行 P0-01 至 P0-05。重新執行會沿用相符的映像、資料與模型快取。只要有一項失敗，指令即以非零狀態結束。每次執行都會印出 `artifacts/phase0/<UTC 批次>/`，可從 `run.log` 及下表核對證據。執行時請避免同時開啟另一批相同的服務。
+建置或選用開發映像後，會印出 `artifacts/phase0/<UTC 批次>/`，依序執行 P0-01 至 P0-05。五項都印出 `PASS` 即完成驗收。任一項失敗時指令會以非零狀態結束，可查看該目錄的 `run.log`。若在 `setup` 階段就中止，請查看終端機輸出。重跑會沿用相符的映像、資料與模型快取，請避免同時執行多批。
+
+### 排查 `Error 127`
+
+`Error 127` 通常表示執行腳本的環境找不到某個指令。往上找 `command not found`，確認該工具已安裝且在 `PATH` 中。若在 `MQTT ok`、`SQL 1` 後看到 `scripts/services.sh: line 30: jq: command not found`，在主機補裝 `jq`，先單獨驗證服務，再重跑完整流程。
+
+```bash
+sudo apt-get update
+sudo apt-get install -y jq
+jq --version
+make services && make phase0
+```
+
+Grafana 啟動期間可能短暫出現 `curl: (56) Recv failure`。若隨後執行到 `jq`，表示 `curl` 已重試成功，無需重建映像。
+
+### 常用指令
 
 | 指令 | 用途與證據 |
 | --- | --- |
@@ -72,7 +131,7 @@ USART3 使用 115200、8N1。VCP 僅傳二進位，板端以中斷和 4 KiB 環�
 
 ## 帶到另一台電腦
 
-可直接在新電腦取得同版儲存庫，執行 `make phase0`。若要沿用本機已建好的環境，先在原電腦執行下列指令。
+在新電腦取得同版儲存庫，先依[第一次使用](#第一次使用)安裝主機套件並檢查 Docker，即可執行 `make phase0`。若要沿用本機已建好的環境，先在原電腦執行下列指令。
 
 ```bash
 make pack
