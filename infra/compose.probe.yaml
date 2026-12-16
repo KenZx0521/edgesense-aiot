@@ -1,0 +1,19 @@
+services:
+  mq:
+    image: eclipse-mosquitto:2@sha256:fa12172a051310efe5bcb7a6a11b77bd5faacb82cbacd7742aa758bf024fd8e4
+    command: ["mosquitto"]
+  db:
+    image: postgres:16@sha256:dd87c419ad69e8562b03fd781b009f1c3c8bc23e01aa3b95621b7397385691f8
+    environment:
+      POSTGRES_PASSWORD: ${P0_DB_PASSWORD:?}
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres"]
+      interval: 2s
+      timeout: 3s
+      retries: 45
+  ui:
+    image: grafana/grafana@sha256:0dcf4655bb133fe9f477dadc16c89b28d3da234b4598221ea693c391ac0d68b2
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${P0_UI_PASSWORD:?}
+    ports:
+      - "127.0.0.1:13000:3000"

@@ -1,0 +1,9 @@
+**
+!infra/Dockerfile
+!firmware/requirements.lock
+!firmware/west.yml
+!firmware/sdk.sha256
+!pyproject.toml
+!uv.lock
+!.phase0/zephyr-sdk-1.0.1_linux-x86_64_minimal.tar.xz
+!.phase0/toolchain_gnu_linux-x86_64_arm-zephyr-eabi.tar.xz
