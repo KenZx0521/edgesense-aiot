@@ -46,24 +46,18 @@ def measure(telemetry, start, end):
                 led_activations=after[-1]["led_activations"] - baseline)
 
 
-def verify(dest, s2, replay):
-    run = int(replay.name)
-    version, frames = verify_uart(dest, s2, replay, gap=False)
-    verify_access(dest)
+def cycle_features(s2, count):
     reference = checked_file(s2, "features_reference.csv", "features.sha256")
     features = {int(r[0]): list(map(float, r[1:])) for r in csv.reader(reference.decode().splitlines())
-                if r[0] in ("1", "2")}
-    sent = json.loads((dest / "command.json").read_text())
-    sent_at = datetime.fromisoformat(sent["sent_at"])
-    cmd_id = sent["payload"]["cmd_id"]
-    if (not 3 <= run <= 0xffffffff or not cmd_id or sent_at.tzinfo is None
-            or sent["source"] != "manual_test"
-            or sent["topic"] != ROOT + "cmd" or sent["qos"] != 1 or sent["retain"]
-            or sent["payload"] != json.loads(boost(cmd_id=cmd_id, run_id=run, cycle_id=1))):
-        raise ValueError("invalid test command")
+                if r[0].isdigit() and 1 <= int(r[0]) <= count}
+    if len(features) != count or any(len(values) != 24 for values in features.values()):
+        raise ValueError("incomplete feature reference")
+    return features
 
-    events, telemetry = [], []
-    cycles, acks, seen = {}, {}, {}
+
+def reports(dest, run, version, frames, features):
+    """Check common P2-08/10 evidence. Preserve ACK deliveries for retry attribution."""
+    seen = {}
     online = False
     for row in rows(dest / "messages.jsonl"):
         body = row["payload"]
@@ -75,20 +69,13 @@ def verify(dest, s2, replay):
                 or (kind != "ack" and body.get("historical") is not False)
                 or (kind != "status" and body.get("run_id") != run)):
             raise ValueError("invalid topic, QoS or retain")
-        if kind == "ack":
-            status = body["status"]
-            if (body["cmd_id"] != cmd_id or status not in ("applied", "restored")
-                    or body["interval_ms"] != (1000 if status == "applied" else 5000)
-                    or datetime.fromisoformat(row["received_at"]) < sent_at):
-                raise ValueError("unexpected ACK")
-            key = (cmd_id, status)
-        else:
+        if kind != "ack":
             key = body["seq"]
-        if key in seen:
-            if seen[key] != (kind, body):
-                raise ValueError("conflicting ACK or sequence")
-            continue
-        seen[key] = (kind, body)
+            if key in seen:
+                if seen[key] != (kind, body):
+                    raise ValueError("conflicting sequence")
+                continue
+            seen[key] = (kind, body)
         if kind == "status":
             if (body["firmware_version"] != version or body["online"] is not True
                     or body["dropped"]):
@@ -96,20 +83,55 @@ def verify(dest, s2, replay):
             online = True
         elif kind == "cycle":
             cycle = body["cycle_id"]
-            if (not online or cycle in cycles or cycle not in features
+            if (not online or cycle not in features
                     or body["complete"] is not True or body["missing_count"] or body["missing_seconds"]
-                    or body["feature_version"] != 1
-                    or (cycle == 1 and datetime.fromisoformat(row["received_at"]) > sent_at)):
+                    or body["feature_version"] != 1):
                 raise ValueError("invalid source cycle")
             check_values(body["features"], features[cycle])
-            cycles[cycle] = body["uptime_ms"]
-        elif kind == "ack":
-            acks[status] = body["uptime_ms"]
-        else:
+        elif kind == "telemetry":
             index = (body["cycle_id"] - 1) * 60 + body["sec"]
             if not 0 <= body["sec"] < 60 or index not in frames:
                 raise ValueError("unexpected telemetry frame")
             check_values(body["means"], means(frames[index]))
+        yield kind, row
+
+
+def verify(dest, s2, replay):
+    run = int(replay.name)
+    version, frames = verify_uart(dest, s2, replay, gap=False)
+    verify_access(dest)
+    features = cycle_features(s2, 2)
+    sent = json.loads((dest / "command.json").read_text())
+    sent_at = datetime.fromisoformat(sent["sent_at"])
+    cmd_id = sent["payload"]["cmd_id"]
+    if (not 3 <= run <= 0xffffffff or not cmd_id or sent_at.tzinfo is None
+            or sent["source"] != "manual_test"
+            or sent["topic"] != ROOT + "cmd" or sent["qos"] != 1 or sent["retain"]
+            or sent["payload"] != json.loads(boost(cmd_id=cmd_id, run_id=run, cycle_id=1))):
+        raise ValueError("invalid test command")
+
+    events, telemetry = [], []
+    cycles, acks, seen = {}, {}, {}
+    for kind, row in reports(dest, run, version, frames, features):
+        body = row["payload"]
+        if kind == "cycle":
+            cycle = body["cycle_id"]
+            if cycle in cycles or (cycle == 1 and datetime.fromisoformat(row["received_at"]) > sent_at):
+                raise ValueError("invalid source cycle")
+            cycles[cycle] = body["uptime_ms"]
+        elif kind == "ack":
+            status = body["status"]
+            if (body["cmd_id"] != cmd_id or status not in ("applied", "restored")
+                    or body["interval_ms"] != (1000 if status == "applied" else 5000)
+                    or datetime.fromisoformat(row["received_at"]) < sent_at):
+                raise ValueError("unexpected ACK")
+            if status in seen:
+                if seen[status] != body:
+                    raise ValueError("conflicting ACK")
+                continue
+            seen[status] = body
+            acks[status] = body["uptime_ms"]
+        elif kind == "telemetry":
             telemetry.append(body)
         events.append(dict(host_utc=row["received_at"], event=body.get("status", kind),
                            **{k: body.get(k) for k in ("uptime_ms", "seq", "cycle_id", "sec",

@@ -1,4 +1,4 @@
-"""Check P2-06 and P2-07 against QEMU output and save device-time evidence."""
+"""Check P2-06/07 in QEMU and replay the verified responses for P2-09."""
 
 import csv
 import json
@@ -6,6 +6,7 @@ import sys
 from pathlib import Path
 
 from .commands import POLICY, TIMELINE
+from .verify_tracking import verify as verify_tracking
 
 
 def check(name, cases, lines, out):
@@ -46,6 +47,7 @@ def check(name, cases, lines, out):
     failed = [r["case"] for r in rows if not r["passed"]]
     if failed:
         raise ValueError(f"command {name} mismatch: {failed}")
+    return rows
 
 
 def verify(out):
@@ -59,10 +61,11 @@ def verify(out):
             if group not in groups:
                 raise ValueError(f"unexpected command group: {group}")
             groups[group].append(line)
-    check("policy", POLICY, groups["policy"], out)
-    check("timeline", TIMELINE, groups["timeline"], out)
+    policy = check("policy", POLICY, groups["policy"], out)
+    timeline = check("timeline", TIMELINE, groups["timeline"], out)
     print(f"P2-06/P2-07 PASS: {len(POLICY)} cases, {len(TIMELINE)} events, "
           "one application at 63200 ms, restoration at 93200 ms.")
+    verify_tracking(out, policy, timeline)
 
 
 if __name__ == "__main__":

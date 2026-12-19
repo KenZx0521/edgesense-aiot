@@ -1,4 +1,4 @@
-"""Collect P2-05 and P2-08 evidence inside the temporary Docker network."""
+"""Collect Phase 2 MQTT evidence inside the temporary Docker network."""
 
 import json
 import os
@@ -12,6 +12,8 @@ import paho.mqtt.client as mqtt
 
 from .commands import boost
 from .provision import DEVICE, ROOT
+from .rounds import ROUNDS, RoundTest
+from .tracking import BoostTracker
 
 
 def record(stream, **fields):
@@ -140,6 +142,50 @@ def capture(dest, password, controller=None, run=None):
         raise ValueError(f"expected applied and restored for {cmd_id}, received {replies}")
 
 
+def capture_rounds(dest, password, controller, run):
+    reader, _ = connect("observer", password)
+    if subscribe(reader, ROOT + "+").value != 1:
+        raise ValueError("observer subscription failed")
+    sender, _ = connect("controller", controller)
+    version = (dest.parent / "version.txt").read_text().strip()
+
+    def now():
+        return time.monotonic_ns() // 1_000_000
+
+    def publish(payload, attempt):
+        sent_at = datetime.now(UTC).isoformat()
+        sent = sender.publish(ROOT + "cmd", payload, qos=1, retain=False)
+        if sent.rc:
+            raise RuntimeError(f"MQTT publish failed: {sent.rc}")
+        wait(sender, sent.is_published, 2)
+        record(commands, sent_at=sent_at, source="manual_test", topic=ROOT + "cmd",
+               qos=1, retain=False, payload=payload, attempt=attempt, puback_mid=sent.mid)
+        print("PUBACK", sent.mid, "attempt", attempt, payload)
+
+    test = RoundTest(run, version, publish)
+
+    def receive(c, u, msg):
+        body = json.loads(msg.payload)
+        record(messages, topic=msg.topic, qos=msg.qos, retain=msg.retain, dup=msg.dup, payload=body)
+        if msg.topic != ROOT + "telemetry":
+            print(msg.topic, body)
+        test.receive(now(), msg, body)
+
+    with (dest / "commands.jsonl").open("x") as commands, \
+            (dest / "messages.jsonl").open("x") as messages:
+        reader.on_message = receive
+        print("Observer ready for ten rounds", run)
+        deadline = now() + 900000
+        try:
+            while test.cycle <= ROUNDS:
+                if reader.loop(timeout=0.05) or sender.loop(timeout=0) or now() >= deadline:
+                    raise RuntimeError(f"MQTT disconnected or timed out at cycle {test.cycle}")
+                test.tick(now())
+        finally:
+            sender.disconnect()
+            reader.disconnect()
+
+
 def loopback(board, observer, controller, dest):
     """Exercise allowed MQTT 3.1.1 delivery without sending synthetic data to a board."""
     reader, _ = connect("observer", observer)
@@ -159,24 +205,63 @@ def loopback(board, observer, controller, dest):
                 raise ValueError("unexpected loopback")
             record(stream, topic=topic, qos=1, probe=True)
         if controller:
-            check_commands(writer, board, observer, controller, stream)
+            check_commands(writer, reader, board, observer, controller, stream)
     reader.disconnect()
     writer.disconnect()
 
 
-def check_commands(writer, board, observer, controller, stream):
-    payload = b'{"probe":true}'
+def check_retry(sender, writer, reader, stream):
+    """Isolated mqtt-test only. The simulated board loses the first applied ACK."""
+    tracker = BoostTracker(7, 412)
+    start = time.monotonic_ns()
     received = []
+    reply = None
+
+    def elapsed():
+        return (time.monotonic_ns() - start) // 1_000_000
+
+    def receive_command(client, user, msg):
+        nonlocal reply
+        if msg.topic != ROOT + "cmd" or msg.qos != 1 or msg.retain:
+            raise ValueError("unexpected command delivery")
+        received.append(msg.payload)
+        if len(received) == 1:
+            if msg.payload != boost(cmd_id=tracker.cmd_id).encode():
+                raise ValueError("unexpected command payload")
+            reply = json.dumps(dict(cmd_id=tracker.cmd_id, run_id=7, status="applied",
+                                    interval_ms=1000, uptime_ms=63200))
+            return
+        if len(received) != 2 or received[0] != received[1]:
+            raise ValueError("unexpected command retry")
+        client.publish(ROOT + "ack", reply, qos=1, retain=False)
+
+    writer.on_message = receive_command
+    reader.on_message = lambda c, u, msg: tracker.ack(
+        elapsed(), msg.topic, msg.payload, qos=msg.qos, retain=msg.retain)
+    sender.on_publish = lambda c, u, mid, code, props: tracker.puback(elapsed(), mid)
+    while elapsed() < 5000:
+        tracker.poll(elapsed(), sender.publish)
+        if tracker.status == "unconfirmed" or (tracker.acks and len(tracker.pubacks) == 2):
+            break
+        for client in (sender, writer, reader):
+            remaining = (tracker.deadline_ms or 5000) - elapsed()
+            if remaining <= 0:
+                break
+            if client.loop(timeout=min(10, remaining) / 1000):
+                raise RuntimeError("MQTT command loopback failed")
+    record(stream, topic=ROOT + "cmd", qos=1, probe=True, cmd_id=tracker.cmd_id,
+           retries=tracker.retries, final_status=tracker.status, events=tracker.events)
+    if (tracker.status != "applied" or tracker.retries != 1 or len(received) != 2
+            or len(tracker.pubacks) != 2):
+        raise ValueError("missing command retry, transport receipt or applied ACK")
+    print("P2-09 MQTT loopback PASS: two PUBACKs, one same-ID retry, applied")
+
+
+def check_commands(writer, reader, board, observer, controller, stream):
     sender, _ = connect("controller", controller)
     if subscribe(writer, ROOT + "cmd").value != 1:
         raise ValueError("board subscription failed")
-    writer.on_message = lambda c, u, msg: received.append((msg.topic, msg.payload, msg.qos))
-    sent = sender.publish(ROOT + "cmd", payload, qos=1)
-    wait(sender, sent.is_published)
-    wait(writer, lambda: received)
-    if received.pop() != (ROOT + "cmd", payload, 1):
-        raise ValueError("unexpected command loopback")
-    record(stream, topic=ROOT + "cmd", qos=1, probe=True)
+    check_retry(sender, writer, reader, stream)
     sender.disconnect()
     for user, password, topic in [(DEVICE, board, ROOT + "cmd"),
                                   ("observer", observer, ROOT + "cmd"),
@@ -185,7 +270,7 @@ def check_commands(writer, board, observer, controller, stream):
         client, _ = connect(user, password, mqtt.MQTTv5)
         results = []
         client.on_publish = lambda c, u, mid, code, props: results.append(code.value)
-        client.publish(topic, payload, qos=1)
+        client.publish(topic, b'{"probe":true}', qos=1)
         wait(client, lambda: results)
         if results != [135]:
             raise ValueError(f"unexpected publish permission: {user} {topic}")
@@ -198,17 +283,22 @@ def main(mode, dest):
     controller = extra[0] if extra else None
     with (dest / "access.jsonl").open("x") as stream:
         probe(board, stream)
-    if mode == "mqtt-boost":
+    if mode in ("mqtt-boost", "mqtt-rounds"):
         if not controller:
             raise ValueError("missing controller credentials")
         run = int(os.environ["RUN_ID"])
         if not 3 <= run <= 0xffffffff:
             raise ValueError("choose a fresh u32 run ID >= 3")
-        capture(dest, observer, controller, run)
+        if mode == "mqtt-rounds":
+            capture_rounds(dest, observer, controller, run)
+        else:
+            capture(dest, observer, controller, run)
     elif mode == "mqtt-board":
         capture(dest, observer)
-    else:
+    elif mode == "mqtt-test":
         loopback(board, observer, controller, dest)
+    else:
+        raise ValueError(f"unknown MQTT test mode: {mode}")
 
 
 if __name__ == "__main__":

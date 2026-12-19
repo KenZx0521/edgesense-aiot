@@ -35,11 +35,13 @@ def rows(path):
         yield row
 
 
-def verify_uart(dest, s2, replay, *, gap):
+def verify_uart(dest, s2, replay, *, gap, cycles=2):
     run = int(replay.name)
     version = (dest.parent / "version.txt").read_text().strip()
     source = checked_file(s2, "features.bin", "fixtures.sha256")
-    frames = dict(enumerate(islice(live_frames(source, run), 120)))
+    frames = dict(enumerate(islice(live_frames(source, run), cycles * 60)))
+    if len(frames) != cycles * 60:
+        raise ValueError("not enough source frames for the MQTT replay")
     if gap:
         del frames[24]
     receipts = list(rows(replay / "uart.jsonl"))

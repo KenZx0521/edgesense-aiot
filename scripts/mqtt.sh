@@ -4,14 +4,14 @@ set -euo pipefail
 : "${BATCH:?set BATCH to the mqtt-build directory}" "${IMAGE:?}"
 name=edgesense-mqtt-$$
 mount=()
-if [[ $1 == mqtt-boost ]]; then
+if [[ $1 == mqtt-boost || $1 == mqtt-rounds ]]; then
     : "${RUN_ID:?choose the same fresh run ID as the UART replay}"
     if [[ $(wc -l < "$BATCH/passwords") -ne 3 ]]; then
         echo "BOOST needs a controller account. Use a new mqtt-build batch." >&2
         exit 1
     fi
 fi
-if [[ $1 == mqtt-board || $1 == mqtt-boost ]]; then
+if [[ $1 == mqtt-board || $1 == mqtt-boost || $1 == mqtt-rounds ]]; then
     ip=$(cat "$BATCH/broker.ip")
     [[ $ip =~ ^(10\.|172\.(1[6-9]|2[0-9]|3[01])\.|192\.168\.)[0-9.]+$ ]]
     mount=(-p "$ip:1883:1883")
