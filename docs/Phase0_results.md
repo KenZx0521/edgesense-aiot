@@ -17,6 +17,10 @@
 - D1-Omni 首次請求耗時 0.6054 秒，端點未另提供載入耗時。Qwen2.5 首次請求耗時 1.262 秒，回報載入耗時約 1.037 秒。此處為一次合成輸入，正式評估留待 Phase 4。
 - 編譯時 Zephyr 略過版本較舊的 ccache。QEMU 未連接模擬網路。此批僅驗證工具鏈與範例，未測實板或網路功能，不列入 S1 至 S7 或 H1 至 H3。
 
+## H753ZI 複驗
+
+2026-12-19 執行 `make test-hello`，P0-03 通過。`mps2/an385` 與 `nucleo_h753zi` 均產生 32 位元 Arm ELF，QEMU 印出 `Hello World! mps2/an385`。證據在 `artifacts/phase0/20261219T071922947279055Z/`。
+
 ## 封裝複驗
 
 已在原機執行 `make pack`、`make restore` 與 `make test`。五個映像均載入成功，12 項測試通過。另以空白資料目錄重測 UCI 下載及雜湊。尚未在第二台實體主機驗證。

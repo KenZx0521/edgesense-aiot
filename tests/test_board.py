@@ -2,10 +2,11 @@ import csv
 import os
 import pty
 import threading
+import zlib
 
 import pytest
 
-from replay import board, uart
+from replay import board, metrics, uart
 
 
 @pytest.mark.parametrize("fault", ["none", "version", "value", "crc"])
@@ -51,7 +52,10 @@ def test_replay_sends_original_frames_at_one_hz(tmp_path):
         for index, frame in enumerate(frames):
             while len(sent) < (index + 1) * 1268:
                 sent.extend(os.read(master, 1268))
-            os.write(master, prefix + frame)
+            raw = bytearray(metrics.TRAILER)
+            metrics.COUNTERS.pack_into(raw, 0, index+1, 1000, 480000000, 300, 1, 0, 0, index+1, 0, 0, 1)
+            raw[-4:] = uart.CRC.pack(zlib.crc32(raw[:-4]))
+            os.write(master, prefix + frame + raw)
 
     thread = threading.Thread(target=device, daemon=True)
     thread.start()

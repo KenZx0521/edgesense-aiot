@@ -34,7 +34,7 @@ build() {
 }
 
 build mps2/an385 qemu -DFIXTURES="$(realpath "$OUT")" "${qemu_args[@]}"
-build nucleo_f439zi stm32
+build nucleo_h753zi stm32
 sha256sum -c "$OUT/sources.sha256" "$OUT/fixtures.sha256"
 timeout -k 3 120 "$app" -m replay.verify "$OUT"
 if [[ $1 == phase2 ]]; then

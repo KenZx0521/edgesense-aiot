@@ -1,6 +1,6 @@
 # Phase 1 韌體與模擬驗收紀錄
 
-2026-12-16 執行 `make phase1`，**P1-01 至 P1-09、S1 及 S3 通過**。主機未偵測到 STM32 VCP，P1-10 保持待驗。S2 的 24 維特徵與 H1 資源測量另依後續階段驗收。
+2026-12-16 執行 `make phase1`，**P1-01 至 P1-09、S1 及 S3 通過**。2026-12-19 已在 NUCLEO-H753ZI 完成 **P1-10**。S2 的 24 維特徵與 H1 資源測量另依後續階段驗收。
 
 本機原始紀錄在 `artifacts/phase1/20261216T091821980393366Z/`。開發映像為 `edgesense-dev:9559dcb453f2ef56`，Zephyr v4.5.0，兩份 Arm ELF 均含韌體來源版本 `8b223f056cbf3e1e`。版本取自 `sources.sha256` 的 SHA-256 前 16 碼，涵蓋共用 C、測試、板級設定和建置檔。Python 測試通過 28 項，QEMU Ztest 通過 5 項。其他主機可依 [README](../README.md#phase-1-韌體與模擬) 重跑。
 
@@ -33,4 +33,10 @@
 
 解析器依批次和週期切換，使用秒序位圖和每秒 CRC 判別重送。未收齊時 `complete` 為假，後續分類只能採用完整週期。診斷計數器跨週期累計。這次比對涵蓋每個接受幀的數值，未測分類模型或實體取樣時序。
 
-**P1-10 待驗**　USART3 VCP 韌體與 `make board` 已備妥。pytest 以 Linux 虛擬串列埠測試主機的分段收據、差異偵測及原速重播。實際板卡識別、串列收件及與 QEMU 的比對仍須接上 NUCLEO-F439ZI 才能記錄。操作見 [實板收件](../README.md#p1-10-實板收件)。
+## P1-10 實板首幀通過
+
+2026-12-19 執行 `make phase2`，以 Zephyr v4.5.0 重新建置 `mps2/an385` 和 `nucleo_h753zi`。兩者來源版本均為 `1c9af0c0904bf1a5`。36 項 pytest、S1、S3 與 S2 的 720 項特徵比對均通過。
+
+STM32CubeProgrammer 辨識到 NUCLEO-H753ZI，燒錄後讀回驗證成功。USART3 使用 PD8、PD9，停用主控台與日誌。透過 STLINK-V3E 的 COM7（115200 8N1）送入 P1-03 正常幀 1,268 B，批次 1、週期 1、秒序 0。回覆 1,286 B 與 QEMU 逐位元組相同，版本、標頭、312 個值及 CRC `0x88D91FF3` 共 315 項全數相符。H1 長測與資源驗收仍待後續實測。
+
+本機批次為 `artifacts/phase2/20261219T071922953829645Z/`。板卡識別與燒錄紀錄見 `flash.log`，基準為 `qemu_receipt.bin`。實板證據在 `board/20261219T072023304091Z/` 的 `device.json`、`received.bin`、`comparison.csv`。重測見 [實板收件](../README.md#p1-10-實板收件)。

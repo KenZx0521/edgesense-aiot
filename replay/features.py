@@ -11,11 +11,7 @@ import numpy as np
 
 from .uart import CHANNELS, SECONDS
 from .uci import cycle_frames, parse_row
-
-RUN = 2  # Extend the frozen Phase 1 UCI fixture, never a live replay ID.
-CYCLES = range(1, 31)
-FIELDS = [f"{name}_{stat}" for name in CHANNELS for stat in ("mean", "std", "min", "max")]
-TOLERANCE = 0.0001
+from .s2 import CYCLES, FIELDS, RUN, TOLERANCE
 
 
 def reference(channels):

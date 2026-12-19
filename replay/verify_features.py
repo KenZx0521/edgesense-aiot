@@ -7,7 +7,7 @@ import struct
 import sys
 from pathlib import Path
 
-from .features import CYCLES, FIELDS, RUN, TOLERANCE
+from .s2 import CYCLES, FIELDS, RUN, TOLERANCE
 
 VECTOR = struct.Struct("<24f")
 CASES = {

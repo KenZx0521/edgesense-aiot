@@ -26,7 +26,7 @@ build() {
     file "$OUT/$dest/zephyr/zephyr.elf" | tee -a "$OUT/elf.txt" | grep -E 'ELF 32-bit .* ARM,'
 }
 build mps2/an385 qemu
-build nucleo_f439zi stm32
+build nucleo_h753zi stm32
 
 # Send QEMU's monitor escape after boot. A missing greeting must fail the probe.
 (sleep 5; printf '\001x') | timeout -k 3 30 west build -d "$OUT/qemu" -t run \

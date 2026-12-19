@@ -5,7 +5,7 @@ inputs := infra/Dockerfile .dockerignore pyproject.toml uv.lock firmware/west.ym
 export IMAGE := edgesense-dev:$(shell sha256sum $(inputs) | sha256sum | cut -c1-16)
 export OUT := artifacts/phase0/$(shell date -u +%Y%m%dT%H%M%S%NZ)
 
-.PHONY: phase0 phase1 phase2 setup data toolchain test-fw test-hello services models test shell pack restore board replay
+.PHONY: phase0 phase1 phase2 setup data toolchain test-fw test-hello services models test shell pack restore board replay h1
 setup:
 	bash scripts/build-image.sh
 
@@ -27,11 +27,13 @@ phase1 phase2 data: setup
 	    docker run --rm --user "$$(id -u):$$(id -g)" -e OUT -v "$$PWD:/work" \
 	        "$(IMAGE)" bash scripts/phase1.sh "$@" 2>&1 | tee -a "$(OUT)/run.log"
 
-board replay: setup
-	@set -eu; : "$${PORT:?set PORT to the ST-LINK VCP}" "$${BATCH:?set BATCH to the Phase 1 evidence directory}"; \
+board replay h1: setup
+	@set -eu; : "$${PORT:?set PORT to the ST-LINK VCP}" "$${BATCH:?set BATCH to the firmware evidence directory}"; \
 	port=$$(realpath -e "$$PORT"); test -c "$$port"; \
 	args=(); if [[ "$@" == replay ]]; then \
 	    args=(--run-id "$${RUN_ID:?choose a new run ID}" --start "$${START:-1}" --cycles "$${CYCLES:-2}"); \
+	elif [[ "$@" == h1 ]]; then \
+	    args=(--run-id "$${RUN_ID:?choose a new run ID}" --h1); \
 	fi; \
 	docker run --rm --user "$$(id -u):$$(id -g)" --group-add "$$(stat -c %g "$$port")" \
 	    --device "$$port:$$port:rw" -v "$$PWD:/work" "$(IMAGE)" \

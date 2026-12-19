@@ -2,7 +2,7 @@
 
 開發主機以 Ubuntu 24.04 LTS、x86-64 為基準。Phase 0 在 PC 上驗證 UCI 液壓資料、Zephyr 雙目標、三個本機服務與兩個 Ollama 模型。這一階段不需要 STM32、Pi 或 GPU。
 
-本機已完成 [Phase 0 驗收與封裝複驗](docs/Phase0_results.md)、[Phase 1 無板驗收](docs/Phase1_results.md)及 [P2-01、P2-02 特徵驗收](docs/Phase2_results.md)。STM32 實板首幀 P1-10 仍待驗。
+本機已完成 [Phase 0 驗收與封裝複驗](docs/Phase0_results.md)、[Phase 1 模擬與實板首幀驗收](docs/Phase1_results.md)及 [P2-01 至 P2-04 特徵與實板驗收](docs/Phase2_results.md)。下一項實板驗收為 P2-05 MQTT 回報。
 
 ## 第一次使用
 
@@ -102,18 +102,24 @@ Grafana 啟動期間可能短暫出現 `curl: (56) Recv failure`。若隨後執�
 
 ### P1-10 實板收件
 
-將 NUCLEO-F439ZI 的 ST-LINK CN1 接到主機。用 ST-LINK 將該批 `stm32/zephyr/zephyr.hex` 燒錄到板上，確認 USB VCP 路徑並關閉占用該埠的終端機。以下指令只開啟指定的串列埠，不會燒錄。
+將 NUCLEO-H753ZI 的 ST-LINK CN1 接到主機。用 ST-LINK 將該批 `stm32/zephyr/zephyr.hex` 燒錄到板上，確認 USB VCP 路徑並關閉占用該埠的終端機。以下指令只開啟指定的串列埠，不會燒錄。
 
 ```bash
 ls -l /dev/serial/by-id/
-export BATCH=artifacts/phase1/20261216T091821980393366Z  # 換成 make phase1 印出的相對路徑
+export BATCH=artifacts/phase2/20261219T071922953829645Z  # 使用同次 make phase1 或 make phase2 的路徑
 export PORT=/dev/ttyACM0                                # 換成實際 ST-LINK VCP
 make board
 ```
 
-USART3 使用 115200、8N1。VCP 僅傳二進位，板端以中斷和 4 KiB 環形緩衝收件。每個首次接受的有效幀會回傳 `ER`、16 字元韌體版本、由解析結果重建的 UART v1 幀。這個 1,286 B 的診斷回覆只用於 Phase 1，送入的 UART v1 仍為 1,268 B。主機逐項比對 `qemu_receipt.bin`，保留 `$BATCH/board/<UTC 時間>/` 下的 `device.json`、`received.bin` 和 `comparison.csv`。連續重測同一合成幀前先按板上 RESET，以免被去重。
+若 ST-LINK 由 Windows 管理，請在專案根目錄的 PowerShell 使用已安裝 pySerial 的 Python 3.12 以上版本。將批次路徑和 COM 埠換成本機實際值，重測前按 RESET。
 
-實板收件成功後，可用 `make replay RUN_ID=3 START=1 CYCLES=2` 按原速重播 UCI。每秒送一幀並檢查回覆，保留 `artifacts/replays/3/` 下的重播資料和 `timing.csv`。1、2 留給固定測資，每次實際重播需指定新的 u32 編號。主機會拒絕已存在的批次目錄。
+```powershell
+python -m replay.board artifacts/phase2/20261219T071922953829645Z COM7
+```
+
+USART3（PD8 TX、PD9 RX）使用 115200、8N1。VCP 僅傳二進位，板端以中斷和 4 KiB 環形緩衝收件。每個首次接受的有效幀會回傳 `ER`、16 字元韌體版本、由解析結果重建的 UART v1 幀。基本收據為 1,286 B，送入的 UART v1 仍為 1,268 B。主機逐項比對 `qemu_receipt.bin`，保留 `$BATCH/board/<UTC 時間>/` 下的 `device.json`、`received.bin` 和 `comparison.csv`。連續重測同一合成幀前先按板上 RESET，以免被去重。
+
+實板收件成功後，可用 `make replay RUN_ID=4 START=1 CYCLES=2` 按原速重播 UCI。每秒送一幀並檢查回覆，保留 `artifacts/replays/4/` 下的重播資料和 `timing.csv`。1、2 留給固定測資，每次實際重播需指定新的 u32 編號。主機會拒絕已存在的批次目錄。
 
 ## Phase 2 無板特徵驗收
 
@@ -128,6 +134,36 @@ USART3 使用 115200、8N1。VCP 僅傳二進位，板端以中斷和 4 KiB 環�
 | `features_schema.json`、`features_reference.csv` | 週期清單、欄位順序、常數檢查及 30 × 24 個參考值。首欄 `cycle_id` 僅供對帳。 |
 | `features.bin`、`fixtures.sha256`、`features.sha256` | 1,800 幀 UART v1、各測資及 Python 程式與參考值的雜湊。原有 `replay.bin` 仍為 120 幀。 |
 | `console.log`、`features_diff.csv`、`features_summary.json` | QEMU 原始輸出、720 項誤差與上限、最大誤差位置、分段及故障重播與正常結果相同的週期。 |
+
+## P2-03、P2-04 實板原速重播與資源量測
+
+先執行 `make phase2`，以 ST-LINK 燒錄同批 H753ZI 的 `stm32/zephyr/zephyr.hex` 並重設。關閉其他串列終端，測試期間保持主機清醒、板卡供電，預留 30 分鐘。以下兩種方式擇一，批次路徑換成此次建置輸出，編號換成未使用的 u32。
+
+Linux 主機可直接存取 ST-LINK VCP 時使用以下指令。
+
+```bash
+make h1 BATCH=artifacts/phase2/20261219T073005418625472Z PORT=/dev/ttyACM0 RUN_ID=5
+```
+
+Windows 管理 COM7 時，在專案根目錄以安裝 pySerial 的 Python 執行。這條路徑沿用已產生的 S2 資料，不需在 Windows 安裝 NumPy。
+
+```powershell
+python -m replay.board artifacts/phase2/20261219T073005418625472Z COM7 --run-id 5 --h1
+```
+
+主機保留 `features.bin` 的 30 個來源週期及負載，僅更新 run_id 與 CRC。每秒依起始單調時間加幀序排程。實際重播（run_id ≥ 3）在基本收據後附加 288 B 診斷資料，包含 11 個小端 u32 計數與狀態欄位、6 個執行緒槽位、24 個 float32 及診斷 CRC32。只有完整週期的特徵有效。使用舊版韌體無法取得量測資料。
+
+完整收件後自動核對。原始證據留在 `artifacts/replays/<run_id>/`，可離線重算，不必重送或連接板卡。
+
+```bash
+python3 -m replay.h1 artifacts/phase2/20261219T073005418625472Z artifacts/replays/3
+```
+
+| 本機檔案 | 內容 |
+| --- | --- |
+| `device.json`、`replay.bin`、`received.bin`、`timing.csv` | 板卡、送收原始位元組及主機排程、送出、收齊時間 |
+| `frames.csv`、`cycles.csv` | 板端計時、堆疊餘量、每週期收件數、累計重啟及溢位 |
+| `features_diff.csv`、`resources.json` | 720 項 S2 比對、幀率、分位數、各記憶體區段、堆疊和佇列峰值 |
 
 ## 帶到另一台電腦
 

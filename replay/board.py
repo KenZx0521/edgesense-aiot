@@ -10,6 +10,8 @@ from pathlib import Path
 import serial
 from serial.tools.list_ports import comports
 
+from . import h1
+from .metrics import TRAILER, decode, live_frames
 from .uart import HEADER, SIZE, vectors
 
 PREFIX = 18  # ER + 16 ASCII characters identifying the firmware sources
@@ -58,9 +60,10 @@ def first_frame(port, expected, dest):
 
 def replay(port, prefix, dest):
     with open_vcp(port) as vcp, (dest / "replay.bin").open("rb") as source, \
-            (dest / "timing.csv").open("w", newline="") as log:
+            (dest / "received.bin").open("wb") as capture, \
+            (dest / "timing.csv").open("w", newline="", buffering=1) as log:
         timing = csv.writer(log)
-        timing.writerow(["run_id", "cycle_id", "sec", "scheduled_s", "sent_s", "match"])
+        timing.writerow(["run_id", "cycle_id", "sec", "scheduled_s", "sent_s", "match", "received_s"])
         vcp.reset_input_buffer()
         start = time.monotonic()
         for index, frame in enumerate(iter(lambda: source.read(SIZE), b"")):
@@ -68,10 +71,17 @@ def replay(port, prefix, dest):
             time.sleep(max(0, start + index - time.monotonic()))
             sent = time.monotonic() - start
             reply = exchange(vcp, frame)
-            timing.writerow([run, cycle, sec, index, sent, reply == prefix + frame])
+            raw = vcp.read(TRAILER) if reply == prefix + frame else b""
+            received = time.monotonic() - start
+            capture.write(reply + raw)
+            capture.flush()
+            timing.writerow([run, cycle, sec, index, sent, reply == prefix + frame, received])
             if reply != prefix + frame:
-                (dest / "received.bin").write_bytes(reply)
                 raise ValueError(f"receipt mismatch at cycle {cycle} second {sec}")
+            counters, _, _ = decode(raw)
+            if index % 60 == 0 or sec == 59:
+                print(f"Frame {index+1}, cycle {cycle}, second {sec}, "
+                      f"overflows {counters[5]}, dropped bytes {counters[6]}", flush=True)
 
 
 def main():
@@ -79,9 +89,16 @@ def main():
     parser.add_argument("batch", type=Path)
     parser.add_argument("port")
     parser.add_argument("--run-id", type=int, help="new UCI replay run (default: P1-10 golden)")
-    parser.add_argument("--start", type=int, default=1)
-    parser.add_argument("--cycles", type=int, default=2)
+    parser.add_argument("--start", type=int)
+    parser.add_argument("--cycles", type=int)
+    parser.add_argument("--h1", action="store_true", help="replay all 30 fixed S2 cycles")
     args = parser.parse_args()
+    if args.h1 and (args.run_id is None or args.start is not None or args.cycles is not None):
+        parser.error("--h1 requires --run-id and fixes the replay range")
+    if args.start is None:
+        args.start = 1
+    if args.cycles is None:
+        args.cycles = 2
     expected = (args.batch / "qemu_receipt.bin").read_bytes()
     now = datetime.now(UTC)
     if args.run_id is None:
@@ -93,12 +110,17 @@ def main():
     dest.mkdir(parents=True, exist_ok=False)
     info = next((p for p in comports() if p.device == args.port), None)
     metadata = {"time": now.isoformat(), "batch": str(args.batch), "port": args.port,
-                "board": "nucleo_f439zi", "usb": info.hwid if info else None,
+                "board": "nucleo_h753zi", "usb": info.hwid if info else None,
                 "version": expected[2:PREFIX].decode(), "serial": "115200 8N1"}
     (dest / "device.json").write_text(json.dumps(metadata, indent=2) + "\n")
     print(f"Evidence: {dest}")
     if args.run_id is None:
         first_frame(args.port, expected, dest)
+    elif args.h1:
+        source = h1.checked_file(args.batch, "features.bin", "fixtures.sha256")
+        (dest / "replay.bin").write_bytes(b"".join(live_frames(source, args.run_id)))
+        replay(args.port, expected[:PREFIX], dest)
+        h1.verify(args.batch, dest)
     else:
         from scripts.check_data import verify
         from .uci import prepare
