@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1680" height="1050" viewBox="0 0 1680 1050" role="img" aria-labelledby="title description">
+<title id="title">EdgeSense P2-05 實板 MQTT 網路架構</title>
+<desc id="description">Windows PC 透過 COM7 重播 UCI 資料，NUCLEO-H753ZI 經 USB 回送收據。板子在 192.168.1.93，透過 CN14 主動連到同一台 PC 的 192.168.1.76 TCP 1883，由 Docker 內的 Mosquitto 轉送三類回報給 Paho 觀測端。</desc>
+<defs>
+  <style>
+    text { font-family: "Noto Sans CJK TC", "Microsoft JhengHei", "WenQuanYi Zen Hei", sans-serif; fill: #10354e; font-size: 24px }
+    .brand { font-size:44px; font-weight:700 }
+    .title { font-size:38px; font-weight:700 }
+    .heading { font-size:30px; font-weight:700 }
+    .label { font-size:25px; font-weight:700 }
+    .small { font-size:22px; fill:#385a6e }
+    .green { fill:#006f66 }
+    .blue { fill:#12649a }
+    .rule { stroke:#c8d9e3; stroke-width:2 }
+    .panel { fill:#f5f9fc; stroke:#c8d9e3; stroke-width:2 }
+    .usb { fill:#edfaf6; stroke:#78beb4; stroke-width:2 }
+    .lan { fill:#edf6fc; stroke:#89b6d4; stroke-width:2 }
+  </style>
+  <marker id="usb" markerWidth="5" markerHeight="5" refX="4" refY="2.5" orient="auto"><path d="M0 0L5 2.5L0 5Z" fill="#006f66"/></marker>
+  <marker id="net" markerWidth="5" markerHeight="5" refX="4" refY="2.5" orient="auto"><path d="M0 0L5 2.5L0 5Z" fill="#12649a"/></marker>
+</defs>
+<rect width="1680" height="1050" fill="white"/>
+<g id="heading">
+  <rect x="28" y="26" width="54" height="54" rx="13" fill="#006f66"/>
+  <path d="M37 53H44L49 42L56 65L62 37L67 53H74" stroke="white" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="100" y="69" class="brand">EdgeSense</text>
+  <path d="M366 34V74" class="rule"/>
+  <text x="388" y="68" class="title">P2-05　實板 MQTT 網路架構</text>
+  <text x="1648" y="62" text-anchor="end" class="label blue">2026-12-19　·　run_id 5</text>
+  <text x="30" y="122" class="small">同一台 PC 經 USB 傳送原始資料，經有線區網接收板端統計結果。圖中 IP 為本次實測值，重測前請重新確認。</text>
+</g>
+<g id="pc">
+  <rect x="30" y="160" width="564" height="594" rx="22" class="panel"/>
+  <text x="60" y="211" class="heading">開發電腦　Windows</text>
+  <text x="60" y="251" class="blue">192.168.1.76/24</text>
+  <rect x="60" y="282" width="504" height="140" rx="14" class="usb"/>
+  <text x="84" y="324" class="label green">Python 重播器　·　COM7</text>
+  <text x="84" y="363">UCI 前兩個週期，共送出 119 幀</text>
+  <text x="84" y="399" class="small">逐幀核對韌體版本、資料與連線狀態</text>
+  <text x="60" y="476" class="label">Docker Desktop</text>
+  <rect x="60" y="497" width="504" height="91" rx="14" class="lan"/>
+  <text x="84" y="534" class="label blue">Mosquitto 2.1.4　·　TCP 1883</text>
+  <text x="84" y="569" class="small">驗證帳密，依裝置限制主題權限</text>
+  <path d="M103 588V639" stroke="#12649a" stroke-width="4" marker-end="url(#net)"/>
+  <text x="130" y="624" class="small blue">容器內轉送　·　QoS 1</text>
+  <rect x="60" y="645" width="504" height="83" rx="14" class="lan"/>
+  <text x="84" y="680" class="label blue">Paho 觀測端　·　observer</text>
+  <text x="84" y="712" class="small">保存 UTC 接收時間與原始訊息</text>
+</g>
+<g id="board">
+  <rect x="1130" y="160" width="520" height="594" rx="22" class="panel"/>
+  <text x="1160" y="211" class="heading">NUCLEO-H753ZI</text>
+  <text x="1160" y="251" class="blue">192.168.1.93　·　DHCP 配發</text>
+  <rect x="1160" y="282" width="460" height="140" rx="14" class="usb"/>
+  <text x="1184" y="324" class="label green">STLINK-V3E　·　VCP / USART3</text>
+  <text x="1184" y="363">Zephyr 解析 UART v1 資料幀</text>
+  <text x="1184" y="399" class="small">檢查 CRC、去重、累計六通道統計</text>
+  <path d="M1390 422V491" stroke="#12649a" stroke-width="4" marker-end="url(#net)"/>
+  <rect x="1160" y="497" width="460" height="231" rx="14" class="lan"/>
+  <text x="1184" y="538" class="label blue">CN14　·　RJ45 乙太網路</text>
+  <text x="1184" y="579">板端主動建立 MQTT 連線</text>
+  <text x="1184" y="618" class="small">裝置 ID　h753zi</text>
+  <path d="M1184 641H1596" class="rule"/>
+  <text x="1184" y="677" class="small">待送佇列最多 64 筆</text>
+  <text x="1184" y="708" class="small">重連補送時標記 historical</text>
+</g>
+<g id="links" text-anchor="middle">
+  <text x="862" y="248" class="label green">USB　·　115200 8N1</text>
+  <text x="862" y="299" class="small green">原速重播　每秒一幀</text>
+  <path d="M564 319H1152" stroke="#006f66" stroke-width="5" marker-end="url(#usb)"/>
+  <path d="M1160 372H572" stroke="#006f66" stroke-width="5" marker-end="url(#usb)"/>
+  <text x="862" y="410" class="small green">ER 收據與網路診斷</text>
+  <text x="862" y="487" class="label blue">有線區網　192.168.1.0/24</text>
+  <text x="862" y="525" class="small blue">MQTT 3.1.1　·　QoS 1　·　retain 關閉</text>
+  <path d="M1160 548H572" stroke="#12649a" stroke-width="5" marker-end="url(#net)"/>
+  <text x="862" y="590" class="small blue">板端發布三類回報</text>
+  <rect x="626" y="622" width="472" height="106" rx="14" fill="#fff8ea" stroke="#e2c58c" stroke-width="2"/>
+  <text x="862" y="658" class="label" style="fill:#87510a">Windows 臨時入站規則</text>
+  <text x="862" y="692" class="small">僅允許上述板端 IP 連入 TCP 1883</text>
+  <text x="862" y="718" class="small">測完移除規則並關閉 Broker</text>
+</g>
+<g id="topics">
+  <path d="M30 790H1650" class="rule"/>
+  <text x="32" y="836" class="heading">主題前綴　edgesense/v1/h753zi/</text>
+  <text x="1648" y="834" text-anchor="end" class="small">拒絕匿名連線、跨裝置發布與訂閱</text>
+  <path d="M527 866V1016M1135 866V1016" class="rule"/>
+  <text x="32" y="905" class="heading blue">telemetry　遙測</text>
+  <text x="32" y="955">每 5 秒回報六通道均值</text>
+  <text x="32" y="996" class="small">共 23 筆，138 項均值通過比對</text>
+  <text x="568" y="905" class="heading blue">cycle　週期結果</text>
+  <text x="568" y="955">第 1 週期缺秒序 24，僅回報缺口</text>
+  <text x="568" y="996" class="small">第 2 週期完整，24 項特徵通過比對</text>
+  <text x="1176" y="905" class="heading blue">status　裝置狀態</text>
+  <text x="1176" y="955">每 10 秒回報版本及佇列用量</text>
+  <text x="1176" y="996" class="small">共 14 筆即時狀態，丟棄 0 筆</text>
+</g>
+</svg>

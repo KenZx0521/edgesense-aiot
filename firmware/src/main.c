@@ -4,7 +4,7 @@
 #include <zephyr/kernel.h>
 #include <zephyr/sys/crc.h>
 #include <zephyr/sys/ring_buffer.h>
-#include "uart_v1.h"
+#include "publisher.h"
 
 static const struct device *const vcp = DEVICE_DT_GET(DT_ALIAS(edgesense_uart));
 static struct es_parser parser;
@@ -53,6 +53,7 @@ static void receive(const struct device *dev, void *user_data)
 	}
 }
 
+#ifndef CONFIG_MQTT_LIB
 static void stack_usage(const struct k_thread *thread, void *arg)
 {
 	ARG_UNUSED(arg);
@@ -68,6 +69,8 @@ static void stack_usage(const struct k_thread *thread, void *arg)
 	}
 }
 
+#endif
+
 static void send_bytes(const void *buffer, size_t size)
 {
 	const uint8_t *bytes = buffer;
@@ -81,8 +84,29 @@ static void acknowledge(const struct es_frame *frame)
 {
 	es_receipt(frame, reply);
 	sample.sequence++;
+#ifdef CONFIG_MQTT_LIB
+	if (frame->run >= 3) {
+		es_publish_frame(frame, parser.stats.seconds[frame->sec]);
+	}
+#endif
 }
 
+#ifdef CONFIG_MQTT_LIB
+static void cycle_result(const struct es_cycle *cycle)
+{
+	if (cycle->run >= 3) {
+		es_publish_cycle(cycle);
+	}
+}
+
+static void report(void)
+{
+	uint8_t info[6] = {0};
+
+	es_network_info(info);
+	send_bytes(info, sizeof(info));
+}
+#else
 static void report(void)
 {
 	sample.uptime_ms = k_uptime_get_32();
@@ -100,6 +124,8 @@ static void report(void)
 	send_bytes(&sample, sizeof(sample));
 }
 
+#endif
+
 int main(void)
 {
 	uint8_t data[256];
@@ -111,7 +137,11 @@ int main(void)
 	CoreDebug->DEMCR |= CoreDebug_DEMCR_TRCENA_Msk;
 	DWT->CYCCNT = 0;
 	DWT->CTRL |= DWT_CTRL_CYCCNTENA_Msk;
+#ifdef CONFIG_MQTT_LIB
+	es_init(&parser, acknowledge, cycle_result);
+#else
 	es_init(&parser, acknowledge, NULL);
+#endif
 	int rc = uart_irq_callback_user_data_set(vcp, receive, NULL);
 
 	if (rc < 0) {
@@ -119,7 +149,12 @@ int main(void)
 	}
 	uart_irq_rx_enable(vcp);
 	while (true) {
+#ifdef CONFIG_MQTT_LIB
+		k_sem_take(&available, K_MSEC(25));
+		es_tick();
+#else
 		k_sem_take(&available, K_FOREVER);
+#endif
 		uint32_t n;
 
 		/* Stop at each frame boundary so the next receipt cannot overwrite this one. */

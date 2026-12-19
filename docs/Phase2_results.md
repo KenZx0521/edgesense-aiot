@@ -62,3 +62,31 @@ Python 將原始列轉成與 UART v1 相同的 float32，再以 NumPy float64 �
 收件緩衝位於 AXI SRAM 的 `0x24003640`。依 [ST RM0433 的記憶體對映](https://community.st.com/ysqtg83639/attachments/ysqtg83639/stm32-mcu-products-forum/58237/1/RM0433.pdf#page=133)，DMA1、DMA2 可達該區，BDMA 不可達。板上 SCB CCR 的 I-cache、D-cache 位元皆開啟。此版 `CONFIG_UART_INTERRUPT_DRIVEN=y` 且停用 DMA，收發皆由 CPU 存取，不涉及 CPU 與 DMA 共用快取資料。未實測 DMA 傳輸。
 
 原始收據、板端時序、週期計數、特徵差異及資源表見 `artifacts/replays/3/`。依 [README](../README.md#p2-03p2-04-實板原速重播與資源量測) 可離線複驗。H1 總驗收待 P5-05 回歸。
+
+## P2-05　實板 MQTT 回報
+
+![P2-05 網路架構。PC 經 USB 傳送資料，NUCLEO-H753ZI 經有線區網回報至同一台 PC 的 Mosquitto，再轉送至 Paho 觀測端。](pictures/EdgeSense_P2-05_Network.png)
+
+[開啟向量圖（SVG）](pictures/EdgeSense_P2-05_Network.svg) · [查看高解析度圖（PNG）](pictures/EdgeSense_P2-05_Network.png)
+
+2026-12-19 使用 NUCLEO-H753ZI、STLINK-V3E COM7、Zephyr v4.5.0 與 Mosquitto 2.1.4。實板韌體 `afeff4f173cc0db4` 經 SWD 1 MHz 在硬體重設下燒錄，讀回驗證成功。Flash 使用 103,444 B，AXI SRAM 使用 84,812 B。MQTT 版與 P2-04 量測版分開建置。
+
+CN14 接線後，板端回報乙太網路連線成功，DHCP 取得 `192.168.1.93`。PC `192.168.1.76` 兩次 ping 皆成功。Windows 私人網路新增僅允許該板連入 TCP 1883 的臨時規則後，確認 TCP 連線與 MQTT 3.1.1 資料。JP6、SB72 的實體位置未目視核對，乙太網路功能已由以上實測確認。
+
+測試採用 S2 批次 `20261219T073311056134163Z` 的前兩列，改用 run_id 5 並重新計算 CRC。批次 4 只用於先前的連線診斷。以下統計排除診斷批次及標為 `historical` 的補送資料。狀態訊息不屬於特定批次，計入觀測期間的即時狀態。
+
+| 檢查項目 | 實測 |
+| --- | --- |
+| UART | 119 幀均收到版本與內容相符的收據，連線旗標及 MQTT 旗標皆為 1 |
+| 第 1 週期 | 08:31:30.592 UTC 收到缺幀結果，僅缺秒序 24，未附特徵 |
+| 第 2 週期 | 08:32:29.589 UTC 收到完整結果，無缺幀，特徵版本 1，24/24 項符合 S2 容許值 |
+| 遙測 | 收到 23 筆，138 項六通道均值與對應秒序的來源值相符，板端間隔 5,000–5,050 ms |
+| 狀態 | 收到 14 筆即時狀態，板端間隔 10,015–10,107 ms，丟棄計數為 0 |
+
+收件完成後確認測試 Broker 已關閉，Windows 臨時防火牆規則及 TCP 1883 監聽數均為 0。
+
+匿名連線遭拒，裝置訂閱自己的 `cmd` 取得 QoS 1，訂閱其他裝置的 `cmd` 及跨裝置萬用主題均收到失敗碼 128。MQTT 3.1.1 和 MQTT 5 的跨裝置遙測發布都在 Broker 日誌中記為拒絕，後者另收到原因碼 135。ACL 測試使用同一裝置帳號的 Paho 用戶端。板端資料透過乙太網路以 QoS 1 發布，retain 關閉。
+
+本機證據位於 `artifacts/mqtt/20261219T082435865935972Z/`，燒錄記錄為 `flash.log`，收件子目錄 `mqtt-board-20261219T082947865435974Z/` 保留 `messages.jsonl`、`access.jsonl`、`broker.log`。UART 收據與時間見 `artifacts/replays/5/`。重跑與離線核對方式見 [README](../README.md#p2-05-實板-mqtt-回報)。
+
+回歸批次 `artifacts/phase2/20261219T083012299262696Z/` 通過 54 項 pytest、7 項 QEMU Ztest、S1、S2、S3 及雙目標建置。P2-05 只涵蓋回報與主題授權，命令執行與 H2 另行驗收。

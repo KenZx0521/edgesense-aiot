@@ -1,0 +1,55 @@
+"""Drive the P2-05 gap and complete cycles through the ST-LINK VCP at 1 Hz."""
+
+import argparse
+import ipaddress
+import json
+import time
+from datetime import UTC, datetime
+from itertools import islice
+from pathlib import Path
+
+from .board import exchange, open_vcp
+from .h1 import checked_file
+from .metrics import live_frames
+
+
+def send(batch, s2, port, run):
+    if not 3 <= run <= 0xffffffff:
+        raise ValueError("choose a fresh u32 run ID >= 3")
+    source = checked_file(s2, "features.bin", "fixtures.sha256")
+    version = (batch / "version.txt").read_text().strip()
+    dest = Path("artifacts/replays") / str(run)
+    dest.mkdir(parents=True, exist_ok=False)
+    prefix = b"ER" + version.encode()
+    print(f"Evidence: {dest}", flush=True)
+    with open_vcp(port) as vcp, (dest / "uart.jsonl").open("x") as log, \
+            (dest / "received.bin").open("xb") as capture:
+        vcp.reset_input_buffer()
+        start = time.monotonic()
+        for index, frame in enumerate(islice(live_frames(source, run), 120)):
+            if index == 24:
+                continue
+            time.sleep(max(0, start + index - time.monotonic()))
+            reply = exchange(vcp, frame)
+            info = vcp.read(6)
+            capture.write(reply + info)
+            if reply != prefix + frame or len(info) != 6:
+                raise ValueError(f"invalid P2-05 receipt at index {index}")
+            row = dict(received_at=datetime.now(UTC).isoformat(), version=version, port=port,
+                       run_id=run, index=index, carrier=info[0], mqtt=info[1],
+                       ip=str(ipaddress.IPv4Address(info[2:])))
+            print(json.dumps(row), file=log, flush=True)
+            if index % 15 == 0 or index % 60 == 59:
+                print(row, flush=True)
+            if not all(info[:2]):
+                raise RuntimeError(f"network not ready: {row}")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("batch", type=Path)
+    parser.add_argument("s2", type=Path)
+    parser.add_argument("port")
+    parser.add_argument("run", type=int)
+    args = parser.parse_args()
+    send(args.batch, args.s2, args.port, args.run)

@@ -50,3 +50,14 @@ restore:
 	tar -xOf artifacts/edgesense-phase0.tar manifest.json | jq -e --arg image "$(IMAGE)" 'any(.[].RepoTags[]; . == $$image)'
 	docker image load -i artifacts/edgesense-phase0.tar
 	docker image inspect "$(IMAGE)" --format '{{.Id}}'
+
+.PHONY: mqtt-build
+mqtt-build: export OUT := artifacts/mqtt/$(shell date -u +%Y%m%dT%H%M%S%NZ)
+mqtt-build: setup
+	@echo "Evidence: $(OUT)"
+	docker run --rm --user "$$(id -u):$$(id -g)" -e OUT -e BROKER_IP \
+	    -v "$$PWD:/work" "$(IMAGE)" bash scripts/mqtt-build.sh
+
+.PHONY: mqtt-test mqtt-board
+mqtt-test mqtt-board: setup
+	bash scripts/mqtt.sh "$@"

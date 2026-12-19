@@ -2,7 +2,7 @@
 
 開發主機以 Ubuntu 24.04 LTS、x86-64 為基準。Phase 0 在 PC 上驗證 UCI 液壓資料、Zephyr 雙目標、三個本機服務與兩個 Ollama 模型。這一階段不需要 STM32、Pi 或 GPU。
 
-本機已完成 [Phase 0 驗收與封裝複驗](docs/Phase0_results.md)、[Phase 1 模擬與實板首幀驗收](docs/Phase1_results.md)及 [P2-01 至 P2-04 特徵與實板驗收](docs/Phase2_results.md)。下一項實板驗收為 P2-05 MQTT 回報。
+本機已完成 [Phase 0 驗收與封裝複驗](docs/Phase0_results.md)、[Phase 1 模擬與實板首幀驗收](docs/Phase1_results.md)及 [P2-01 至 P2-04 特徵與實板驗收](docs/Phase2_results.md)。[P2-05 實板 MQTT 回報](docs/Phase2_results.md#p2-05-實板-mqtt-回報)已通過，下一項為 P2-06 命令有效範圍。
 
 ## 第一次使用
 
@@ -165,6 +165,39 @@ python3 -m replay.h1 artifacts/phase2/20261219T073005418625472Z artifacts/replay
 | `frames.csv`、`cycles.csv` | 板端計時、堆疊餘量、每週期收件數、累計重啟及溢位 |
 | `features_diff.csv`、`resources.json` | 720 項 S2 比對、幀率、分位數、各記憶體區段、堆疊和佇列峰值 |
 
+## P2-05 實板 MQTT 回報
+
+[實測網路架構圖（SVG）](docs/pictures/EdgeSense_P2-05_Network.svg) · [高解析度 PNG](docs/pictures/EdgeSense_P2-05_Network.png) · [驗收紀錄](docs/Phase2_results.md#p2-05-實板-mqtt-回報)
+
+在可信的隔離測試區網使用。確認 CN14 接妥、JP6 與 SB72 為 ON，路由器提供 DHCP。PC 使用固定的私人 IPv4，範例位址請換成當次測試值。MQTT 3.1.1 使用明文帳密，勿設定路由器轉送或對外公開。若主機防火牆阻擋入站，只為板端 IP 至這台 PC 的 TCP 1883 暫時放行，測完移除。
+
+1. 執行 `make phase2` 取得 S2 批次，再依下列指令建置獨立的 MQTT 版韌體及測試 Broker 權限。每次建置都產生新帳密。將 `BATCH` 設為此次 `Evidence` 印出的專案相對路徑。整個目錄含密碼、標頭與可讀出密碼的映像，請保留在本機，勿提交或分享。
+2. 燒錄 `$BATCH/stm32/zephyr/zephyr.hex` 並重設。此版本使用 DHCP，實際重播的 ER 收據後接 6 bytes（連線旗標、MQTT 旗標、網路序 IPv4）。P2-03、P2-04 的 288 B 量測請使用 `make phase2` 的韌體。
+3. 在第一個終端機啟動 `mqtt-board`，等到顯示即時 `status` 後，在另一個終端機開始串列重播。收件端最多等待 300 秒，收到同批兩個週期後關閉並移除 Broker。保留終端輸出的收件目錄。
+
+```bash
+make mqtt-build BROKER_IP=192.168.1.76
+export BATCH=artifacts/mqtt/20261219T082435865935972Z
+make mqtt-test
+make mqtt-board
+```
+
+在能開啟 VCP 且已安裝 pySerial 的主機上執行下列指令。依序代入 MQTT 建置目錄、S2 批次、串列埠與未用過的 run_id（至少 3）。Windows 可直接使用 COM7，Linux 依實際情況替換為 `/dev/ttyACM0`。
+
+```powershell
+python -m replay.mqtt_board artifacts/mqtt/20261219T082435865935972Z artifacts/phase2/20261219T073311056134163Z COM7 5
+```
+
+送出前兩個 UCI 週期，維持每秒一幀的原始時槽，跳過第 1 週期秒序 24。缺幀週期在下一週期或下一批次首幀抵達時結算，完整週期收齊 60 幀即結算。若最後一個週期不完整，需再送下一週期的首幀才會得到缺口清單。
+
+收件目錄下的 `access.jsonl` 記錄權限測試，`broker.log` 留存拒絕與 QoS 紀錄，`messages.jsonl` 留存 UTC 接收時間與三類訊息。用下列指令離線核對 UART 原始收據、六通道均值、板端間隔、缺口與 24 項特徵。請替換為實際收件路徑、S2 批次及重播目錄。
+
+```bash
+python3 -m replay.verify_mqtt "$BATCH/mqtt-board-20261219T082947865435974Z" artifacts/phase2/20261219T073311056134163Z artifacts/replays/5
+```
+
+`make mqtt-test` 僅在 Docker 網路驗證合法收發與 ACL。裝置帳號僅可發布自身的 `telemetry`、`cycle`、`status`，只可訂閱自己的 `cmd`。觀測帳號只能讀三類回報。MQTT 3.1.1 的 PUBACK 沒有拒絕原因碼，故同時檢查 Broker 的拒絕日誌，並以 MQTT 5 客戶端對同一權限再測一次。裝置端尚未執行命令。
+
 ## 帶到另一台電腦
 
 在新電腦取得同版儲存庫，先依[第一次使用](#第一次使用)安裝主機套件並檢查 Docker，即可執行 `make phase0`。若要沿用本機已建好的環境，先在原電腦執行下列指令。
@@ -193,5 +226,5 @@ make phase0
 ## 資料與服務邊界
 
 - 原始檔 `data/raw/uci.zip` 取自 Helwig、Pignanelli、Schütze（2015），[Condition Monitoring of Hydraulic Systems](https://doi.org/10.24432/C5CW21)，[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。保留原始檔，另取 PS1、PS2、EPS1、FS1、TS1、VS1 按秒切片並轉成小端序 float32。雜湊不符時先保留異常檔、查核來源，再移開舊檔重跑。
-- MQTT 與 PostgreSQL 不發布主機埠。Grafana 僅在 `127.0.0.1:13000` 提供測試，隨機密碼不寫入 Git。此設定限容器內探測，P2-05 另設裝置帳號與主題權限。
+- Phase 0 的 MQTT 與 PostgreSQL 不發布主機埠。Grafana 僅在 `127.0.0.1:13000` 提供測試，隨機密碼不寫入 Git。此設定限容器內探測，P2-05 另設裝置帳號與主題權限。
 - Ollama 僅在 `127.0.0.1:11434` 提供測試。容器結束後保留 `edgesense-p0-models` 卷。兩個模型都比對完整 digest，若上游標籤變動，須核實後更新 `scripts/check_models.py`。記錄第一次請求耗時及介面有提供的載入時間。合成輸入不會觸發 MQTT。

@@ -27,3 +27,8 @@ if(CONFIG_ZTEST)
 else()
   target_sources(app PRIVATE src/main.c)
 endif()
+
+if(CONFIG_MQTT_LIB)
+  target_include_directories(app PRIVATE "${ES_MQTT_CONFIG}")
+  target_sources(app PRIVATE src/messages.c src/publisher.c)
+endif()
