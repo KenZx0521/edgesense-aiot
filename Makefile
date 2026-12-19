@@ -58,6 +58,6 @@ mqtt-build: setup
 	docker run --rm --user "$$(id -u):$$(id -g)" -e OUT -e BROKER_IP \
 	    -v "$$PWD:/work" "$(IMAGE)" bash scripts/mqtt-build.sh
 
-.PHONY: mqtt-test mqtt-board
-mqtt-test mqtt-board: setup
+.PHONY: mqtt-test mqtt-board mqtt-boost
+mqtt-test mqtt-board mqtt-boost: setup
 	bash scripts/mqtt.sh "$@"

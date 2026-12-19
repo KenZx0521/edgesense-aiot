@@ -136,6 +136,9 @@ int main(void)
 	DWT->CYCCNT = 0;
 	DWT->CTRL |= DWT_CTRL_CYCCNTENA_Msk;
 #ifdef CONFIG_MQTT_LIB
+	if (es_led_init()) {
+		return -ENODEV;
+	}
 	es_init(&parser, acknowledge, cycle_result);
 #else
 	es_init(&parser, acknowledge, NULL);
@@ -167,6 +170,9 @@ int main(void)
 				if (parser.frame.run >= 3) {
 					report();
 				}
+#ifdef CONFIG_MQTT_LIB
+				es_tick(); /* Also service the deadline during continuous UART traffic. */
+#endif
 				sample.cycles = 0;
 			}
 		}

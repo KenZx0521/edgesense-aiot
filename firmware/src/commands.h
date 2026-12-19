@@ -13,7 +13,7 @@ struct es_ack {
 	char cmd_id[ES_COMMAND_ID_MAX + 1];
 	uint32_t run_id, interval_ms;
 	int64_t uptime_ms;
-	bool applied;
+	enum { ES_ACK_REJECTED, ES_ACK_APPLIED, ES_ACK_RESTORED } status;
 };
 
 /* Zero-initialize. Serialize updates and use the same monotonic clock for

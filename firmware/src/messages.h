@@ -1,19 +1,23 @@
 #ifndef EDGESENSE_MESSAGES_H
 #define EDGESENSE_MESSAGES_H
 
-#include "uart_v1.h"
+#include "commands.h"
 
 #define ES_CAPACITY 64
 #define ES_JSON_SIZE 1024
 
-enum es_kind { TELEMETRY, CYCLE, STATUS };
+enum es_kind { TELEMETRY, CYCLE, STATUS, ACK };
 
 struct es_message {
 	enum es_kind kind;
-	uint32_t seq, uptime, run, cycle;
+	uint32_t seq, run, cycle;
+	int64_t uptime;
 	union {
+		struct es_ack ack;
 		struct {
 			uint32_t sec, interval;
+			int led;
+			uint32_t led_activations;
 			float means[ES_CHANNELS];
 		};
 		struct {

@@ -12,7 +12,7 @@ def test_firmware_messages_and_queue(tmp_path):
     exe = tmp_path / "messages"
     subprocess.run(["cc", "-std=c11", "-Wall", "-Wextra", "-Werror", "-iquote", "firmware/src",
                     '-DES_VERSION="0123456789abcdef"', "tests/messages.c",
-                    "firmware/src/messages.c", "-o", exe], check=True)
+                    "firmware/src/messages.c", "firmware/src/commands.c", "-o", exe], check=True)
     raw = subprocess.check_output([exe], text=True)
     telemetry, gap, complete, status = map(json.loads, raw.splitlines())
     assert telemetry["historical"] and telemetry["interval_ms"] == 5000
@@ -34,9 +34,10 @@ def test_no_public_broker(tmp_path, address):
 
 def test_per_build_credentials(tmp_path):
     provision(tmp_path, "192.168.1.10")
-    board, observer = (tmp_path / "passwords").read_text().splitlines()
+    board, observer, controller = (tmp_path / "passwords").read_text().splitlines()
     header = (tmp_path / "mqtt_config.h").read_text()
-    assert board in header and observer not in header
+    assert board in header and observer not in header and controller not in header
+    assert len({board, observer, controller}) == 3
     with pytest.raises(FileExistsError):
         provision(tmp_path, "192.168.1.10")
 

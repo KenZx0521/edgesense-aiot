@@ -14,7 +14,7 @@ def provision(out, address):
     if not any(ip in ipaddress.IPv4Network(cidr)
                for cidr in ("10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16")):
         raise ValueError("expected a private LAN IPv4 address")
-    passwords = {user: secrets.token_hex(24) for user in (DEVICE, "observer")}
+    passwords = {user: secrets.token_hex(24) for user in (DEVICE, "observer", "controller")}
     with (out / "passwords").open("x") as f:
         print(*passwords.values(), sep="\n", file=f)
     (out / "mqtt_config.h").write_text(

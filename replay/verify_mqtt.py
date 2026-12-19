@@ -35,12 +35,13 @@ def rows(path):
         yield row
 
 
-def verify(dest, s2, replay):
+def verify_uart(dest, s2, replay, *, gap):
     run = int(replay.name)
     version = (dest.parent / "version.txt").read_text().strip()
     source = checked_file(s2, "features.bin", "fixtures.sha256")
     frames = dict(enumerate(islice(live_frames(source, run), 120)))
-    del frames[24]
+    if gap:
+        del frames[24]
     receipts = list(rows(replay / "uart.jsonl"))
     if [r["index"] for r in receipts] != list(frames) or any(
             r["version"] != version or r["run_id"] != run or r["carrier"] != 1 or r["mqtt"] != 1
@@ -56,19 +57,28 @@ def verify(dest, s2, replay):
         if raw.read(1):
             raise ValueError("trailing UART bytes")
 
-    reference = checked_file(s2, "features_reference.csv", "features.sha256")
-    features = next(row[1:] for row in csv.reader(reference.decode().splitlines()) if row[0] == "2")
+    return version, frames
+
+
+def verify_access(dest):
     access = {r["action"]: r["code"] for r in rows(dest / "access.jsonl")}
     if access != {"anonymous": 135, "own cmd SUBACK": 1, "foreign cmd SUBACK": 128,
                   "wildcard SUBACK": 128, "foreign PUBACK (MQTT 5)": 135}:
         raise ValueError("missing access-control evidence")
 
+
+def verify(dest, s2, replay):
+    run = int(replay.name)
+    version, frames = verify_uart(dest, s2, replay, gap=True)
+    verify_access(dest)
+    reference = checked_file(s2, "features_reference.csv", "features.sha256")
+    features = next(row[1:] for row in csv.reader(reference.decode().splitlines()) if row[0] == "2")
     cycles = {}
     telemetry, statuses = [], []
     seen = {}
     for row in rows(dest / "messages.jsonl"):
         body = row["payload"]
-        if body["historical"] or body.get("run_id", run) != run:
+        if body.get("historical") or body.get("run_id", run) != run:
             continue
         topic = row["topic"]
         if row["qos"] != 1 or row["retain"] or topic not in (

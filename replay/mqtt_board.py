@@ -1,4 +1,4 @@
-"""Drive the P2-05 gap and complete cycles through the ST-LINK VCP at 1 Hz."""
+"""Drive two cycles at 1 Hz over ST-LINK VCP, with a gap only for P2-05."""
 
 import argparse
 import ipaddress
@@ -13,7 +13,7 @@ from .h1 import checked_file
 from .metrics import live_frames
 
 
-def send(batch, s2, port, run):
+def send(batch, s2, port, run, boost=False):
     if not 3 <= run <= 0xffffffff:
         raise ValueError("choose a fresh u32 run ID >= 3")
     source = checked_file(s2, "features.bin", "fixtures.sha256")
@@ -27,14 +27,14 @@ def send(batch, s2, port, run):
         vcp.reset_input_buffer()
         start = time.monotonic()
         for index, frame in enumerate(islice(live_frames(source, run), 120)):
-            if index == 24:
+            if index == 24 and not boost:
                 continue
             time.sleep(max(0, start + index - time.monotonic()))
             reply = exchange(vcp, frame)
             info = vcp.read(6)
             capture.write(reply + info)
             if reply != prefix + frame or len(info) != 6:
-                raise ValueError(f"invalid P2-05 receipt at index {index}")
+                raise ValueError(f"invalid MQTT firmware receipt at index {index}")
             row = dict(received_at=datetime.now(UTC).isoformat(), version=version, port=port,
                        run_id=run, index=index, carrier=info[0], mqtt=info[1],
                        ip=str(ipaddress.IPv4Address(info[2:])))
@@ -51,5 +51,6 @@ if __name__ == "__main__":
     parser.add_argument("s2", type=Path)
     parser.add_argument("port")
     parser.add_argument("run", type=int)
+    parser.add_argument("--boost", action="store_true", help="P2-08: replay both cycles intact")
     args = parser.parse_args()
-    send(args.batch, args.s2, args.port, args.run)
+    send(args.batch, args.s2, args.port, args.run, args.boost)

@@ -19,14 +19,14 @@ int main(int argc, char **argv)
 	enum es_decision result = es_command_receive(&state, request, len, now, &ack);
 
 	if (result != ES_APPLIED) {
-		assert(!state.original.applied && !state.restore_ms);
+		assert(state.original.status != ES_ACK_APPLIED && !state.restore_ms);
 		assert(es_command_interval(&state, now) == 5000);
 		if (result == ES_INVALID) {
 			return 0;
 		}
-		assert(result == ES_REJECTED && !ack.applied);
+		assert(result == ES_REJECTED && ack.status == ES_ACK_REJECTED);
 	} else {
-		assert(ack.applied && state.restore_ms == now + 30000);
+		assert(ack.status == ES_ACK_APPLIED && state.restore_ms == now + 30000);
 		assert(es_command_interval(&state, now + 29999) == 1000);
 		assert(es_command_interval(&state, now + 30000) == 5000);
 	}

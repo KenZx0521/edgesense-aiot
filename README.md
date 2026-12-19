@@ -2,7 +2,7 @@
 
 開發主機以 Ubuntu 24.04 LTS、x86-64 為基準。Phase 0 在 PC 上驗證 UCI 液壓資料、Zephyr 雙目標、三個本機服務與兩個 Ollama 模型。這一階段不需要 STM32、Pi 或 GPU。
 
-本機已完成 [Phase 0 驗收與封裝複驗](docs/Phase0_results.md)、[Phase 1 模擬與實板首幀驗收](docs/Phase1_results.md)及 [P2-01 至 P2-05 特徵與實板驗收](docs/Phase2_results.md)。[P2-06、P2-07 無板命令驗收](#p2-06p2-07-無板命令驗收)已通過，下一項為 P2-08 實板限時升頻與自動復原。
+本機已完成 [Phase 0 驗收與封裝複驗](docs/Phase0_results.md)、[Phase 1 模擬與實板首幀驗收](docs/Phase1_results.md)及 [P2-01 至 P2-08](docs/Phase2_results.md)。[P2-08 實板限時升頻與自動復原](#p2-08-實板限時升頻與自動復原)已通過單輪驗收，下一項為 P2-09 追蹤未確認的命令。
 
 ## 第一次使用
 
@@ -123,7 +123,7 @@ USART3（PD8 TX、PD9 RX）使用 115200、8N1。VCP 僅傳二進位，板端以
 
 ## Phase 2 無板特徵驗收
 
-執行 `make phase2` 或 `make test-fw`。兩者都會重跑 Phase 1 無板測試，比對 P2-01、P2-02 的 30 個完整週期，並驗證 P2-06、P2-07 的命令政策與去重。證據存於 `artifacts/phase2/<UTC 批次>/`。實板收件、原速長測、資源量測和 MQTT 另行驗收。
+執行 `make phase2` 或 `make test-fw`。兩者都會重跑 Phase 1 無板測試，比對 P2-01、P2-02 的 30 個完整週期，並驗證 P2-06 至 P2-08 的命令政策、去重與復原。證據存於 `artifacts/phase2/<UTC 批次>/`。實板收件、原速長測、資源量測和 MQTT 另行驗收。
 
 固定取 UCI 原始第 1–30 列，沿用測資批次 2。Python 從每列的 float32 原值以 NumPy float64 計算參考值。韌體對通過檢核及去重的每筆取樣更新 Welford 統計量，保留每秒六通道平均。每個週期收齊 60 個唯一秒序即輸出一次 24 個 float32。缺幀時只記錄診斷資訊。
 
@@ -196,7 +196,7 @@ python -m replay.mqtt_board artifacts/mqtt/20261219T082435865935972Z artifacts/p
 python3 -m replay.verify_mqtt "$BATCH/mqtt-board-20261219T082947865435974Z" artifacts/phase2/20261219T073311056134163Z artifacts/replays/5
 ```
 
-`make mqtt-test` 僅在 Docker 網路驗證合法收發與 ACL。裝置帳號僅可發布自身的 `telemetry`、`cycle`、`status`，只可訂閱自己的 `cmd`。觀測帳號只能讀三類回報。MQTT 3.1.1 的 PUBACK 沒有拒絕原因碼，故同時檢查 Broker 的拒絕日誌，並以 MQTT 5 客戶端對同一權限再測一次。裝置端尚未執行命令。
+`make mqtt-test` 僅在 Docker 網路驗證合法收發與 ACL。裝置帳號僅可發布自己的 `telemetry`、`cycle`、`status`、`ack`，只可訂閱自己的 `cmd`。觀測帳號 `observer` 只能讀四類回報，測試帳號 `controller` 只能發布給這塊板子的 `cmd`。MQTT 3.1.1 的 PUBACK 沒有拒絕原因碼，故同時檢查 Broker 的拒絕日誌，並以 MQTT 5 客戶端對同一權限再測一次。`make mqtt-board` 沿用 P2-05 流程，不下發命令。
 
 ## P2-06、P2-07 無板命令驗收
 
@@ -221,7 +221,35 @@ python3 -m replay.verify_commands artifacts/phase2/20261219T113841484123683Z
 | `policy.bin`、`command_policy.csv` | 各案獨立開始，逐列比對輸入、有效批次、最新完整週期、預期與實際決策、間隔及 ACK。 |
 | `timeline.bin`、`command_timeline.csv` | 全程共用同一狀態，核對命令 ID、原回覆、復原時刻和剩餘毫秒。重送的 ACK 保留首次套用時的間隔，當下目標間隔看 `report_interval_ms`。 |
 
-原始輸出見 `console.log` 的 `COMMAND` 行。[無板結果](docs/Phase2_results.md#p2-06-命令有效範圍)涵蓋狀態機。實板訂閱 `cmd`、發布 `ack`、LED 與實際回報節奏留待 P2-08。
+原始輸出見 `console.log` 的 `COMMAND` 行。[無板結果](docs/Phase2_results.md#p2-06-命令有效範圍)涵蓋狀態機。
+
+## P2-08 實板限時升頻與自動復原
+
+先依 [P2-05](#p2-05-實板-mqtt-回報) 準備可信區網、S2 測資及 MQTT 建置。使用本版 `make mqtt-build` 產生的三組帳密，燒錄同批 HEX 並重設。板端連線後訂閱 `edgesense/v1/h753zi/cmd`，收到 QoS 1 訂閱確認才將收據中的 MQTT 旗標設為 1。測試 Broker 禁止 retain。
+
+1. 在第一個終端機執行以下指令。將 `BATCH` 換成燒錄批次，兩端使用相同且未用過的 `RUN_ID`（至少 3）。等到看到即時 `status`。
+
+   ```bash
+   export BATCH=artifacts/mqtt/20261219T115558506862517Z
+   make mqtt-test
+   make mqtt-boost RUN_ID=9
+   ```
+
+2. 在可開啟 VCP 的主機上執行以下指令，依序代入 MQTT 批次、S2 批次、串列埠及編號。`--boost` 會原速送出兩個完整週期，共 120 幀。觀察板上綠燈 LD1。第二個週期結束後，腳本會移除 Broker，另請移除自行新增的防火牆規則。
+
+   ```powershell
+   python -m replay.mqtt_board artifacts/mqtt/20261219T115558506862517Z artifacts/phase2/20261219T113841484123683Z COM7 9 --boost
+   ```
+
+3. 用第一個終端機印出的收件目錄、同一份 S2 測資及對應的重播目錄離線複驗。以下範例重算[已通過的批次 7](docs/Phase2_results.md#p2-08-實板限時升頻與自動復原)。
+
+   ```bash
+   python3 -m replay.verify_boost "$BATCH/mqtt-boost-20261219T115721766978358Z" artifacts/phase2/20261219T113841484123683Z artifacts/replays/7
+   ```
+
+`mqtt-boost` 在指定批次第 1 週期的即時完整結果抵達後送出一筆人工測試命令。發令端收到 MQTT PUBACK 就斷線，唯讀端繼續收件。板子確認 LD1（PB0）亮起才回覆 `applied`，到期自行切回 5 秒，確認熄燈後回覆 `restored`。兩則 ACK 保留同一個 `cmd_id`。韌體以本機單調時鐘檢查期限，沒有新 UART 幀或 MQTT 斷線時仍會復原。
+
+`command.json` 留存命令和送出時間，`messages.jsonl` 保存原始回報與 UTC 收件時間。離線核對產生 `boost_timeline.csv` 及 `boost_summary.json`。以相鄰遙測的 `uptime_ms` 差值核對實際間隔，跨越套用時刻的第一個間隔不計入升頻中位數。復原後至少再看兩個完整間隔。遙測的 `led_on` 是 GPIO 讀值，`led_activations` 是本次開機以來成功點亮的次數。
 
 ## 帶到另一台電腦
 

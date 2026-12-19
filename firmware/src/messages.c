@@ -50,7 +50,11 @@ int es_json(char *buffer, size_t size, const struct es_message *m, bool historic
 	const float *values = NULL;
 	unsigned int count = 0;
 
-	APPEND("{\"seq\":%" PRIu32 ",\"uptime_ms\":%" PRIu32 ",\"historical\":%s",
+	if (m->kind == ACK) {
+		/* Retrying a command must yield the exact original application ACK. */
+		return es_ack_json(buffer, size, &m->ack);
+	}
+	APPEND("{\"seq\":%" PRIu32 ",\"uptime_ms\":%" PRId64 ",\"historical\":%s",
 	       m->seq, m->uptime, historical ? "true" : "false");
 	if (m->kind == STATUS) {
 		APPEND(",\"online\":true,\"firmware_version\":\"" ES_VERSION "\""
@@ -59,6 +63,8 @@ int es_json(char *buffer, size_t size, const struct es_message *m, bool historic
 		APPEND(",\"run_id\":%" PRIu32 ",\"cycle_id\":%" PRIu32, m->run, m->cycle);
 	}
 	if (m->kind == TELEMETRY) {
+		APPEND(",\"led_on\":%s,\"led_activations\":%" PRIu32,
+		       m->led < 0 ? "null" : (m->led ? "true" : "false"), m->led_activations);
 		APPEND(",\"sec\":%" PRIu32 ",\"interval_ms\":%" PRIu32 ",\"means\":[",
 		       m->sec, m->interval);
 		values = m->means;

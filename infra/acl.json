@@ -5,13 +5,15 @@
   },
   "clients": [
     {"username":"h753zi", "roles":[{"rolename":"board"}]},
-    {"username":"observer", "roles":[{"rolename":"observer"}]}
+    {"username":"observer", "roles":[{"rolename":"observer"}]},
+    {"username":"controller", "roles":[{"rolename":"controller"}]}
   ],
   "roles": [
     {"rolename":"board", "acls":[
       {"acltype":"publishClientSend","topic":"edgesense/v1/h753zi/telemetry","allow":true},
       {"acltype":"publishClientSend","topic":"edgesense/v1/h753zi/cycle","allow":true},
       {"acltype":"publishClientSend","topic":"edgesense/v1/h753zi/status","allow":true},
+      {"acltype":"publishClientSend","topic":"edgesense/v1/h753zi/ack","allow":true},
       {"acltype":"subscribeLiteral","topic":"edgesense/v1/h753zi/cmd","allow":true},
       {"acltype":"publishClientReceive","topic":"edgesense/v1/h753zi/cmd","allow":true}
     ]},
@@ -19,7 +21,11 @@
       {"acltype":"subscribeLiteral","topic":"edgesense/v1/h753zi/+","allow":true},
       {"acltype":"publishClientReceive","topic":"edgesense/v1/h753zi/telemetry","allow":true},
       {"acltype":"publishClientReceive","topic":"edgesense/v1/h753zi/cycle","allow":true},
-      {"acltype":"publishClientReceive","topic":"edgesense/v1/h753zi/status","allow":true}
+      {"acltype":"publishClientReceive","topic":"edgesense/v1/h753zi/status","allow":true},
+      {"acltype":"publishClientReceive","topic":"edgesense/v1/h753zi/ack","allow":true}
+    ]},
+    {"rolename":"controller", "acls":[
+      {"acltype":"publishClientSend","topic":"edgesense/v1/h753zi/cmd","allow":true}
     ]}
   ]
 }

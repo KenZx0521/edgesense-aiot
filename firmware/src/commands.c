@@ -164,19 +164,20 @@ enum es_decision es_command_receive(struct es_commands *s, const char *json, siz
 	/* A retry may arrive after expiry or restoration. Match the entire
 	 * request before returning the saved ACK, never re-arm the timer.
 	 */
-	if (s->original.applied && !strcmp(cmd.id, s->original.cmd_id)) {
+	if (s->original.status == ES_ACK_APPLIED && !strcmp(cmd.id, s->original.cmd_id)) {
 		if (cmd.cycle != s->applied_cycle) {
 			return ES_REJECTED;
 		}
 		*ack = s->original;
 		return ES_REPLAY;
 	}
-	if ((s->original.applied && cmd.cycle == s->applied_cycle) || now < s->restore_ms ||
+	if ((s->original.status == ES_ACK_APPLIED && cmd.cycle == s->applied_cycle) ||
+	    now < s->restore_ms ||
 	    now - s->ended_ms > ES_COMMAND_TTL_MS ||
 	    now > INT64_MAX - ES_BOOST_DURATION_S * 1000) {
 		return ES_REJECTED;
 	}
-	ack->applied = true;
+	ack->status = ES_ACK_APPLIED;
 	ack->interval_ms = ES_BOOST_INTERVAL_MS;
 	s->original = *ack;
 	s->applied_cycle = cmd.cycle;
@@ -186,10 +187,15 @@ enum es_decision es_command_receive(struct es_commands *s, const char *json, siz
 
 int es_ack_json(char *buffer, size_t size, const struct es_ack *ack)
 {
+	static const char *const status[] = {
+		[ES_ACK_REJECTED] = "rejected",
+		[ES_ACK_APPLIED] = "applied",
+		[ES_ACK_RESTORED] = "restored",
+	};
 	int n = snprintf(buffer, size,
 			 "{\"cmd_id\":\"%s\",\"run_id\":%" PRIu32 ",\"status\":\"%s\","
 			 "\"interval_ms\":%" PRIu32 ",\"uptime_ms\":%" PRId64 "}",
-			 ack->cmd_id, ack->run_id, ack->applied ? "applied" : "rejected",
+			 ack->cmd_id, ack->run_id, status[ack->status],
 			 ack->interval_ms, ack->uptime_ms);
 
 	return n < 0 || (size_t)n >= size ? -1 : n;
