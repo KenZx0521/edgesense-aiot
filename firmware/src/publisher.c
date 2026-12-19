@@ -4,6 +4,7 @@
 #include <zephyr/net/dhcpv4.h>
 #include <zephyr/net/mqtt.h>
 #include <zephyr/net/socket.h>
+#include "commands.h"
 #include "mqtt_config.h"
 #include "messages.h"
 #include "publisher.h"
@@ -13,6 +14,7 @@
 static struct es_queue queue;
 K_MUTEX_DEFINE(lock);
 static struct es_message latest;
+static struct es_commands commands;
 static uint32_t last_report, last_status;
 static bool fresh;
 static atomic_t connected;
@@ -36,9 +38,16 @@ void es_network_info(uint8_t info[6])
 	}
 }
 
-/* The UART thread owns latest, and never waits for a socket. */
+/* The UART thread owns latest and commands, and never waits for a socket. */
 void es_publish_frame(const struct es_frame *frame, const float means[ES_CHANNELS])
 {
+	es_command_run(&commands, frame->run);
+	if (frame->run < 3) {
+		/* Diagnostic runs invalidate the previous command window too. */
+		fresh = false;
+		latest.run = frame->run;
+		return;
+	}
 	if (latest.run != frame->run) {
 		last_report = k_uptime_get_32();
 	}
@@ -52,11 +61,13 @@ void es_publish_frame(const struct es_frame *frame, const float means[ES_CHANNEL
 
 void es_publish_cycle(const struct es_cycle *cycle)
 {
+	int64_t now = k_uptime_get();
 	struct es_message m = {
 		.kind = CYCLE, .run = cycle->run, .cycle = cycle->cycle,
-		.uptime = k_uptime_get_32(), .missing = cycle->missing,
+		.uptime = (uint32_t)now, .missing = cycle->missing,
 	};
 
+	es_command_cycle(&commands, cycle, now);
 	if (cycle->complete) {
 		memcpy(m.features, cycle->features, sizeof(m.features));
 	}
@@ -67,10 +78,11 @@ void es_publish_cycle(const struct es_cycle *cycle)
 
 void es_tick(void)
 {
-	uint32_t now = k_uptime_get_32();
+	int64_t uptime = k_uptime_get();
+	uint32_t now = (uint32_t)uptime;
 
 	k_mutex_lock(&lock, K_FOREVER);
-	if (fresh && now - last_report >= 5000) {
+	if (fresh && now - last_report >= es_command_interval(&commands, uptime)) {
 		latest.uptime = now;
 		latest.interval = now - last_report;
 		last_report = now;

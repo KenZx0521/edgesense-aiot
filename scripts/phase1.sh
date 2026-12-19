@@ -8,7 +8,8 @@ app=/opt/app/.venv/bin/python
 qemu_args=()
 if [[ $1 == phase2 ]]; then
     "$app" -m replay.features "$OUT"
-    qemu_args+=(-DES_TEST_FEATURES=ON)
+    "$app" -m replay.commands "$OUT"
+    qemu_args+=(-DES_TEST_FEATURES=ON -DES_TEST_COMMANDS=ON)
     sha256sum replay/*.py scripts/phase1.sh "$OUT"/features_{reference.csv,schema.json} > "$OUT/features.sha256"
 fi
 sha256sum "$OUT"/*.bin > "$OUT/fixtures.sha256"
@@ -40,4 +41,5 @@ timeout -k 3 120 "$app" -m replay.verify "$OUT"
 if [[ $1 == phase2 ]]; then
     sha256sum -c "$OUT/features.sha256"
     "$app" -m replay.verify_features "$OUT"
+    "$app" -m replay.verify_commands "$OUT"
 fi

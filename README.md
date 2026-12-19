@@ -2,7 +2,7 @@
 
 開發主機以 Ubuntu 24.04 LTS、x86-64 為基準。Phase 0 在 PC 上驗證 UCI 液壓資料、Zephyr 雙目標、三個本機服務與兩個 Ollama 模型。這一階段不需要 STM32、Pi 或 GPU。
 
-本機已完成 [Phase 0 驗收與封裝複驗](docs/Phase0_results.md)、[Phase 1 模擬與實板首幀驗收](docs/Phase1_results.md)及 [P2-01 至 P2-04 特徵與實板驗收](docs/Phase2_results.md)。[P2-05 實板 MQTT 回報](docs/Phase2_results.md#p2-05-實板-mqtt-回報)已通過，下一項為 P2-06 命令有效範圍。
+本機已完成 [Phase 0 驗收與封裝複驗](docs/Phase0_results.md)、[Phase 1 模擬與實板首幀驗收](docs/Phase1_results.md)及 [P2-01 至 P2-05 特徵與實板驗收](docs/Phase2_results.md)。[P2-06、P2-07 無板命令驗收](#p2-06p2-07-無板命令驗收)已通過，下一項為 P2-08 實板限時升頻與自動復原。
 
 ## 第一次使用
 
@@ -123,7 +123,7 @@ USART3（PD8 TX、PD9 RX）使用 115200、8N1。VCP 僅傳二進位，板端以
 
 ## Phase 2 無板特徵驗收
 
-執行 `make phase2` 或 `make test-fw`。兩者都會重跑 Phase 1 無板測試，再比對 P2-01、P2-02 的 30 個完整週期。證據存於 `artifacts/phase2/<UTC 批次>/`。實板收件、原速長測、資源量測和 MQTT 另行驗收。
+執行 `make phase2` 或 `make test-fw`。兩者都會重跑 Phase 1 無板測試，比對 P2-01、P2-02 的 30 個完整週期，並驗證 P2-06、P2-07 的命令政策與去重。證據存於 `artifacts/phase2/<UTC 批次>/`。實板收件、原速長測、資源量測和 MQTT 另行驗收。
 
 固定取 UCI 原始第 1–30 列，沿用測資批次 2。Python 從每列的 float32 原值以 NumPy float64 計算參考值。韌體對通過檢核及去重的每筆取樣更新 Welford 統計量，保留每秒六通道平均。每個週期收齊 60 個唯一秒序即輸出一次 24 個 float32。缺幀時只記錄診斷資訊。
 
@@ -197,6 +197,31 @@ python3 -m replay.verify_mqtt "$BATCH/mqtt-board-20261219T082947865435974Z" arti
 ```
 
 `make mqtt-test` 僅在 Docker 網路驗證合法收發與 ACL。裝置帳號僅可發布自身的 `telemetry`、`cycle`、`status`，只可訂閱自己的 `cmd`。觀測帳號只能讀三類回報。MQTT 3.1.1 的 PUBACK 沒有拒絕原因碼，故同時檢查 Broker 的拒絕日誌，並以 MQTT 5 客戶端對同一權限再測一次。裝置端尚未執行命令。
+
+## P2-06、P2-07 無板命令驗收
+
+執行 `make phase2`。QEMU 使用與 STM32 共用的 [C 命令狀態機](firmware/src/commands.c)，以指定的板端毫秒值測試期限，不需接板或啟動 Broker。已有本批 `console.log` 時可單獨重建兩份 CSV。
+
+```bash
+python3 -m replay.verify_commands artifacts/phase2/20261219T113841484123683Z
+```
+
+命令格式依規格第 11 節。七個欄位各出現一次，順序不限。韌體接受長度 1 至 64 的可見 ASCII `cmd_id`，不含空白、雙引號或反斜線。數值欄位使用無號 32 位整數。格式錯誤不套用，也不產生 ACK。
+
+```json
+{"cmd_id":"c104","run_id":7,"cycle_id":412,"action":"BOOST","interval_ms":1000,"duration_s":30,"ttl_ms":10000}
+```
+
+新命令只接受上述動作與固定參數。以本批最新完整週期收齊 60 幀的裝置單調時間為起點，0 至 10,000 ms 皆可套用。同批 UCI 週期依原始列號遞增，缺幀或重複結算不會更新起點。換批次的第一個有效幀會清除舊狀態。
+
+每個週期最多套用一次。韌體在 RAM 保存最近套用的 ID、週期、原始 ACK 與復原時刻。最新完整週期的相同命令即使在期限或倒數結束後重送，也只回傳原始 ACK。改參數、同週期換 ID 或跨週期沿用上次 ID 都會被拒絕。發送端負責確保 ID 全域唯一。
+
+| 證據 | 如何核對 |
+| --- | --- |
+| `policy.bin`、`command_policy.csv` | 各案獨立開始，逐列比對輸入、有效批次、最新完整週期、預期與實際決策、間隔及 ACK。 |
+| `timeline.bin`、`command_timeline.csv` | 全程共用同一狀態，核對命令 ID、原回覆、復原時刻和剩餘毫秒。重送的 ACK 保留首次套用時的間隔，當下目標間隔看 `report_interval_ms`。 |
+
+原始輸出見 `console.log` 的 `COMMAND` 行。[無板結果](docs/Phase2_results.md#p2-06-命令有效範圍)涵蓋狀態機。實板訂閱 `cmd`、發布 `ack`、LED 與實際回報節奏留待 P2-08。
 
 ## 帶到另一台電腦
 

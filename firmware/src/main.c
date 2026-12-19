@@ -85,9 +85,7 @@ static void acknowledge(const struct es_frame *frame)
 	es_receipt(frame, reply);
 	sample.sequence++;
 #ifdef CONFIG_MQTT_LIB
-	if (frame->run >= 3) {
-		es_publish_frame(frame, parser.stats.seconds[frame->sec]);
-	}
+	es_publish_frame(frame, parser.stats.seconds[frame->sec]);
 #endif
 }
 
