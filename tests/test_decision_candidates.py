@@ -1,5 +1,6 @@
 import csv
 import hashlib
+import json
 import math
 from collections import defaultdict
 from pathlib import Path
@@ -29,6 +30,18 @@ def test_verify_files_and_reject_wrong_server(monkeypatch, tmp_path):
         with pytest.raises(ValueError, match="SHA-256"):
             compare.verify("test", tmp_path)
         (tmp_path / name).write_bytes(b"fixture")
+
+
+def test_candidate_warmup_preserves_raw_schema(monkeypatch, tmp_path):
+    monkeypatch.setattr(compare, "verify", lambda *a: compare.CANDIDATES["d3-mini"])
+    monkeypatch.setattr(compare, "candidate_runtime", lambda *a: {"id": "d3-mini"})
+    probs = dict(KEEP=0.8, BOOST=0.1, REVIEW=0.1)
+    monkeypatch.setattr(systemone, "choose", lambda *a, **kw: systemone.Suggestion("KEEP", probs, 10))
+    out = tmp_path / "candidates"
+    compare.compare("d3-mini", tmp_path, out, 11436)
+    for prompt in compare.PROMPTS:
+        run = json.loads((out / prompt / "run.json").read_text())
+        assert run["warmup"] == dict(raw="KEEP", probabilities=probs, elapsed_ms=10, failure=None)
 
 
 def test_chinese_template_and_temperature():

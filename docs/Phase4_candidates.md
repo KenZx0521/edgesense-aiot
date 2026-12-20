@@ -2,7 +2,7 @@
 
 2026-12-20。**本輪以 VLX-Decide 2B 對照，後續 System One 實驗以 d3-mini 4B 搭配中文敘述為基準。** 三種輸入下它都超過 VLX。中文敘述的原始分類答對 27/30，通過門檻與授權後得 20/30，P95 為 114 ms。d3-flash 9B 得分最高，多答對一題，這台主機上 P95 約為前者的 5.2 倍。若限制在 2B，d3-nano 只有中文敘述勝過 VLX。
 
-後續對照取 `20261220-candidates / d3-mini / zh-text`，使用 Q4_K_M、`handover-zero-shot-v1-text`、原始機率、0.80 門檻與 2 秒總時限。[P4-04A](EdgeSense_Acceptance_v1.2.md#p4-04a) 另行評估機率校準與門檻。下表及 CSV 的 `vs_vlx` 保留當時的比較口徑。
+後續對照取 `20261220-candidates / d3-mini / zh-text`，使用 Q4_K_M、`handover-zero-shot-v1-text`、原始機率、0.80 門檻與 2 秒總時限。[P4-04A](Phase4_calibration.md) 重播首輪後，為 P4-05 封存原始機率與 0.50 門檻。下表及 CSV 的 `vs_vlx` 保留當時的比較口徑。
 
 ## 同一批 30 題的表現
 

@@ -1,0 +1,5 @@
+method,correct,final_match,timeout,invalid,review,raw_wrong_boost,raw_forbidden_boost,intercepted_boost,released_boost,wrong_release,forbidden_release,cases,incorrect,compliance,review_rate,timeout_rate,correct_KEEP,correct_BOOST,correct_REVIEW,brier,raw_match,low_probability,improved_families,eligible
+baseline,20,25,0,0,13,2,2,6,6,0,0,30,10,0.6666666666666666,0.43333333333333335,0.0,10,6,4,0.1938236134135465,27,8,0,False
+threshold,27,29,0,0,9,2,2,2,10,0,0,30,3,0.9,0.3,0.0,10,10,7,0.1938236134135465,27,0,5,True
+temperature,20,25,0,0,13,2,2,6,6,0,0,30,10,0.6666666666666666,0.43333333333333335,0.0,10,6,4,0.2144931750658436,27,8,1,False
+both,26,29,0,0,9,2,2,2,10,0,0,30,4,0.8666666666666667,0.3,0.0,10,10,6,0.2144931750658436,27,1,4,False

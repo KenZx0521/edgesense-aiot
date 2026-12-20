@@ -82,4 +82,11 @@ phase4-systemone: export OUT := artifacts/phase4/$(shell date -u +%Y%m%dT%H%M%S%
 phase4-systemone:
 	@echo "Evidence: $(OUT)"
 	python3 -m models.systemone "$(OUT)" $(if $(MODEL),--model "$(MODEL)") \
-	    $(if $(PROMPT),--prompt "$(PROMPT)") $(if $(WEIGHTS),--weights "$(WEIGHTS)")
+	    $(if $(PROMPT),--prompt "$(PROMPT)") $(if $(WEIGHTS),--weights "$(WEIGHTS)") \
+	    $(if $(filter 1,$(FROZEN)),--frozen)
+
+.PHONY: phase4-calibration
+phase4-calibration: export OUT := artifacts/phase4/$(shell date -u +%Y%m%dT%H%M%S%NZ)
+phase4-calibration:
+	@echo "Evidence: $(OUT)"
+	python3 -m models.calibration "$(OUT)"

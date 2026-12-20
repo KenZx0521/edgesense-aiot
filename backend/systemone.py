@@ -44,20 +44,51 @@ ENGLISH = {
 
 
 @dataclass(frozen=True)
+class Calibration:
+    temperature: float = 1.0
+    threshold: float = MIN_PROBABILITY
+
+    def __post_init__(self):
+        if (type(self.temperature) not in (int, float) or not 0.25 <= self.temperature <= 3
+                or type(self.threshold) not in (int, float) or not 0 < self.threshold <= 1):
+            raise ValueError("invalid decision calibration")
+
+    def scale(self, probabilities):
+        """Scale a validated choice distribution. T=1 preserves exact threshold ties."""
+        if self.temperature == 1:
+            return probabilities
+        weights = {a: probabilities[a] ** (1 / self.temperature) for a in ACTIONS}
+        total = math.fsum(weights.values())
+        return {a: w / total for a, w in weights.items()}
+
+
+@dataclass(frozen=True)
 class Suggestion:
     raw: str | None
     probabilities: dict[str, float] | None
     elapsed_ms: float
     failure: str | None = None
+    calibration: Calibration = Calibration()
+
+    def raw_record(self):
+        """Warmup evidence describes the service response before any calibration."""
+        return dict(raw=self.raw, probabilities=self.probabilities, elapsed_ms=self.elapsed_ms,
+                    failure=self.failure)
+
+    @property
+    def decision_probabilities(self):
+        if self.probabilities is not None:
+            return self.calibration.scale(self.probabilities)
 
     @property
     def top_probability(self):
-        return max(self.probabilities.values()) if self.probabilities else None
+        probs = self.decision_probabilities
+        return max(probs.values()) if probs else None
 
     @property
     def low_probability(self):
         top = self.top_probability
-        return self.failure is None and top is not None and top < MIN_PROBABILITY
+        return self.failure is None and top is not None and top < self.calibration.threshold
 
 
 def _unique(pairs):

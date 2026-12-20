@@ -2,7 +2,7 @@
 
 開發主機以 Ubuntu 24.04 LTS、x86-64 為基準。Phase 0 在 PC 上驗證 UCI 液壓資料、Zephyr 雙目標、三個本機服務與兩個 Ollama 模型。這一階段不需要 STM32、Pi 或 GPU。
 
-本機已完成 [Phase 0 驗收與封裝複驗](docs/Phase0_results.md)、[Phase 1 模擬與實板首幀驗收](docs/Phase1_results.md)及 [P2-01 至 P2-10](docs/Phase2_results.md)。[P2-10 十輪實板命令驗收](docs/Phase2_results.md#p2-10-十輪實板命令驗收)全數通過。[Phase 3 的 10 項驗收與 S4](docs/Phase3_results.md)及 [P4-01 至 P4-04](docs/Phase4_results.md)均已通過。實驗 A 僅驗證集已評分，實驗 B 僅用開發集測試規則與決策模型，未啟用自動命令。
+本機已完成 [Phase 0 驗收與封裝複驗](docs/Phase0_results.md)、[Phase 1 模擬與實板首幀驗收](docs/Phase1_results.md)及 [P2-01 至 P2-10](docs/Phase2_results.md)。[P2-10 十輪實板命令驗收](docs/Phase2_results.md#p2-10-十輪實板命令驗收)全數通過。[Phase 3 的 10 項驗收與 S4](docs/Phase3_results.md)及 [P4-01 至 P4-04A](docs/Phase4_results.md)均已通過。實驗 A 僅驗證集已評分，實驗 B 僅用開發集測試規則與決策模型，未啟用自動命令。
 
 ## 第一次使用
 
@@ -351,7 +351,7 @@ S4 依序執行 1、10、50、100 台各 600 秒，約 40 分鐘。各裝置每�
 
 ### P4-04　System One 零樣本三選一
 
-**後續比較基準為 d3-mini 4B**，使用 Q4_K_M、中文敘述（`zh-text`）、未校準的選項機率、0.80 門檻及 2 秒時限。開發集原始符合 27/30，通過門檻和授權後得 20/30。[P4-04A](docs/EdgeSense_Acceptance_v1.2.md#p4-04a) 將另外評估機率校準與門檻。規則仍是正式上線策略的比較基準。
+**System One 基準為 d3-mini 4B**，使用 Q4_K_M、中文敘述（`zh-text`）及 2 秒時限。`make phase4-systemone` 保留 P4-04 的原始機率與 0.80 門檻，開發集原始符合 27/30，通過門檻和授權後得 20/30。加上 `FROZEN=1` 可套用 [P4-04A 封存的 0.50 門檻](#p4-04a)。規則仍是正式上線策略的比較基準。
 
 用 Python 3.12 和 curl 在主機執行，無需 MQTT 或實板。[下載、啟動與自動清理範例](docs/Phase4_candidates.md#重現一次比較)使用暫存權重。已有權重時，從專案根目錄啟動以下本機服務，於另一終端執行 `make phase4-systemone`。若權重放在別處，調整檔案路徑並傳入 `WEIGHTS=權重目錄`。程式會核對本機檔案 SHA-256 及服務別名，請確保服務載入同一檔案。
 
@@ -402,6 +402,16 @@ done
 ```
 
 [初輪開發結果](docs/Phase4_results.md#p4-04)列出三種模型的原始符合數、門檻後得分與誤放。[以 VLX 為基準的八個候選模型](docs/Phase4_candidates.md)另列 d3、D1 2B、H2O 與 Chinese Decision 的比較及重現步驟。可用 `uv run --locked python -m pytest -q tests/test_systemone.py tests/test_decision_candidates.py` 離線複驗。
+
+<a id="p4-04a"></a>
+
+### P4-04A　離線校準與門檻選擇
+
+從儲存庫根目錄執行 `make phase4-calibration`。只需 Python 3.12 標準函式庫，直接重播 d3-mini 的首輪 30 筆開發紀錄。無需權重、推論服務或裝置。每次在 `artifacts/phase4/<UTC 批次>/` 產生折外逐例 CSV、訓練門檻對照、四組統計和選用設定，並核對設定摘要。
+
+8 個語句群各留出一次，只有調整門檻通過採用條件。**[封存設定](models/decision_calibration.json)採用原始機率與 0.50 門檻**，折外得分 27/30，複核 9/30，錯誤放行 0 筆。達到門檻仍須通過授權。詳見[分折、選擇準則及錯例](docs/Phase4_calibration.md)。
+
+可執行 `uv run --locked python -m pytest -q tests/test_calibration.py` 離線複驗。若已按上節啟動 d3-mini 服務，可執行 `make phase4-systemone FROZEN=1` 重跑開發集。此模式只接受 `d3-mini / zh-text`，逐例另存套用設定後的 `decision_p_*`，保留原始 `p_*`。
 
 ## 帶到另一台電腦
 

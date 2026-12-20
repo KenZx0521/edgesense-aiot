@@ -1,0 +1,22 @@
+{
+  "version": "decision-calibration-v1",
+  "model": "d3-mini",
+  "digest": "1e5e5a87dd6903b6d8585331eee94a2f01d5069e369b143e1dceb9de51ba2902",
+  "prompt": "zh-text",
+  "prompt_version": "handover-zero-shot-v1-text",
+  "actions": [
+    "KEEP",
+    "BOOST",
+    "REVIEW"
+  ],
+  "question_sha256": "895d778c5062438761f3d2da5239830b6f3c4a07800a1586129c682cd606e8df",
+  "timeout_ms": 2000,
+  "policy": "handover-v1",
+  "scoring": "scoring-v1",
+  "dataset": "handover-cases-v1",
+  "batch": "20261220-candidates",
+  "csv_sha256": "a6ed42ffb0b92985102462d2b6b3eaa956990cb87d2f0e2846df2c58d0fcfbf2",
+  "method": "threshold",
+  "temperature": 1.0,
+  "threshold": 0.5
+}

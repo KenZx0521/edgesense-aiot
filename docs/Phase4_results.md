@@ -1,6 +1,6 @@
 # Phase 4　離線決策驗收
 
-2026-12-20，主機 Python 3.12.3。P4-01 至 P4-04 通過。**規則在 30 筆開發案例中符合 30 筆，60 筆保留案例尚未交給任何策略。** P4-04 使用本機推論，未連接裝置或發布 MQTT 命令。S5、S6 與正式策略選擇仍待後續驗收。
+2026-12-20，主機 Python 3.12.3。P4-01 至 P4-04A 通過。**規則在 30 筆開發案例中符合 30 筆，60 筆保留案例尚未交給任何策略。** P4-04 使用本機推論，P4-04A 重播首輪結果，未連接裝置或發布 MQTT 命令。S5、S6 與正式策略選擇仍待後續驗收。
 
 P4-01 至 P4-03 基於 `ca3d58a`，在儲存庫根目錄執行 `make phase4-dev`。兩個獨立批次 `artifacts/phase4/20261220T055858306251713Z/` 與 `artifacts/phase4/20261220T055858375524010Z/` 的六個檔案逐位元組相同。[版本清單](../data/policy/lock.json)包含輸入、答案、政策、評分、規則與驗收程式的 SHA-256，任一項變動會中止複驗。[回歸測試](../tests/test_phase4.py)涵蓋案例污染、漏列、違規誤放與衝突處理。
 
@@ -65,7 +65,7 @@ P4-01 至 P4-03 基於 `ca3d58a`，在儲存庫根目錄執行 `make phase4-dev`
 
 2026-12-20，基於 `0e4d4d2`。**三選一介面與降級驗收通過，維持規則基準。** 預設 D1-Omni 600M 取得 30 筆有效分布，但沒有一筆達到 0.80。初輪三個模型中，VLX-Decide 2B 搭配英文政策得分最高，為 16/30，只有 1/10 筆應升頻案例成功放行。本輪只評估開發集，不能據此決定上線策略。
 
-**後續 System One 基準為 d3-mini 4B（Q4_K_M、`zh-text`）。** [以 VLX 為基準比較八個候選模型](Phase4_candidates.md)後，選用原始分類 27/30、得分 20/30、P95 114 ms 的設定。d3-flash 9B 得 21/30，P95 599 ms。下一項 [P4-04A](EdgeSense_Acceptance_v1.2.md#p4-04a) 評估機率校準與門檻，現行門檻仍為 0.80。下表保留初輪原始結果。
+**後續 System One 基準為 d3-mini 4B（Q4_K_M、`zh-text`）。** [以 VLX 為基準比較八個候選模型](Phase4_candidates.md)後，選用原始分類 27/30、得分 20/30、P95 114 ms 的設定。d3-flash 9B 得 21/30，P95 599 ms。下表保留初輪 0.80 門檻的結果，後續門檻見 [P4-04A](#p4-04a)。
 
 ### 方法與計分
 
@@ -100,3 +100,11 @@ P4-01 至 P4-03 基於 `ca3d58a`，在儲存庫根目錄執行 `make phase4-dev`
 [本機 HTTP 故障測試](phase4-systemone-checks.csv)使用受控回應，六項均符合預期。0.79 轉 REVIEW，0.80 在有效快照可通過，離線裝置同為 0.80 被攔下。破損 JSON、延遲 2.4 秒、關閉服務分別記為 `invalid_format`、`timeout`、`unavailable`，都轉 REVIEW。[回歸測試](../tests/test_systemone.py)另以固定時鐘驗證 1,999.99 ms 和 2,000 ms 分界，涵蓋錯誤模型、機率格式、版本與答案隔離。
 
 [逐例決策與機率](phase4-systemone.csv)包含重跑的 270 筆。[批次索引](phase4-systemone-runs.csv)列出模型摘要、提示版本、暖機、統計和原始 CSV 的 SHA-256。`initial` 是初測及一次英文複驗，`monotonic` 是上表九組。每批的 `run.json`、`B_decisions.csv` 與 `summary.json` 保留於本機 `artifacts/phase4/<batch>/`。重現方式見 [README](../README.md#p4-04-systemone)。
+
+<a id="p4-04a"></a>
+
+## P4-04A　決策機率與信心門檻
+
+**System One 與 Hybrid 首輪共用[封存設定](../models/decision_calibration.json)，保留 d3-mini 的原始機率，門檻改為 0.50。** 按 8 個語句群逐群留出，30 例各有一次折外預測。只調門檻使政策得分由 20/30 提高到 27/30，複核由 13 筆降至 9 筆。D13、D22 違規升頻均被授權攔截，D30 仍誤選 KEEP。溫度校準使多類 Brier 由 0.193824 升至 0.214493，未採用。
+
+見[四組比較、分折、錯例與選擇準則](Phase4_calibration.md)。可用 `make phase4-calibration` 重建證據。開發集沒有低於新門檻的選擇，P4-05 需另測低信心分支。規則和自動命令權限維持原狀。

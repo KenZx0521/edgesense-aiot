@@ -22,7 +22,7 @@ def compare(model, folder, out, port):
         text_state = prompt == "zh-text"
         warmup = systemone.choose(WARMUP, model, port, timeout_ms=120_000,
                                   question=question, text_state=text_state)
-        save(path, "run.json", dict(prompt=version, question=question, warmup=vars(warmup)))
+        save(path, "run.json", dict(prompt=version, question=question, warmup=warmup.raw_record()))
         if warmup.failure:
             raise RuntimeError(f"{model} warmup: {warmup.failure}")
         rows, totals = run_development(model, port, question, text_state=text_state)

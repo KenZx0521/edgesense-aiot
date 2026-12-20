@@ -16,6 +16,9 @@ from . import baseline, cases, scoring
 
 DEFAULT_MODEL = "d3-mini"
 DEFAULT_WEIGHTS = Path("artifacts/phase4") / DEFAULT_MODEL
+CALIBRATION = Path(__file__).with_name("decision_calibration.json")
+CALIBRATION_VERSION = "decision-calibration-v1"
+CALIBRATION_SHA256 = "ca3e42f6b7b22e1bd8b8e9eea7aeb458d1788567a0eeccea1de6333d7504d5eb"
 CANDIDATES = json.loads(Path(__file__).with_name("decision_candidates.json").read_text())
 VLX = "VLX-Decide-1.0-2B"
 # GGUF file digest, Ollama manifest digests, or the verified VLX package manifest.
@@ -31,6 +34,27 @@ PROMPTS = {
     "en": (systemone.VERSION + "-en", systemone.ENGLISH),
     "zh-text": (systemone.VERSION + "-text", systemone.QUESTION),
 }
+
+
+def calibration_context():
+    version, question = PROMPTS["zh-text"]
+    payload = json.dumps(question, ensure_ascii=False).encode()
+    return dict(version=CALIBRATION_VERSION, model=DEFAULT_MODEL, digest=MODELS[DEFAULT_MODEL],
+                prompt="zh-text", prompt_version=version, actions=list(ACTIONS),
+                question_sha256=hashlib.sha256(payload).hexdigest(), timeout_ms=scoring.TIMEOUT_MS,
+                policy=policy.VERSION, scoring=scoring.VERSION)
+
+
+def load_calibration(model, prompt):
+    """Shared settings for System One and the first stage of Hybrid."""
+    content = CALIBRATION.read_bytes()
+    if hashlib.sha256(content).hexdigest() != CALIBRATION_SHA256:
+        raise ValueError("frozen calibration file changed")
+    data = json.loads(content)
+    if ((model, prompt) != (data["model"], data["prompt"])
+            or any(data[k] != v for k, v in calibration_context().items())):
+        raise ValueError("frozen calibration does not match the model, prompt or scoring")
+    return systemone.Calibration(data["temperature"], data["threshold"])
 
 
 def verify(model, folder):
@@ -71,12 +95,14 @@ def identity(model, port, weights=DEFAULT_WEIGHTS):
 def decide(obs, suggestion, window, command):
     """Pass the original choice to scoring, even when the threshold prevents release."""
     failure = suggestion.failure
-    if suggestion.low_probability:
+    if failure is None and suggestion.probabilities is None:
+        failure = "invalid_format"
+    elif failure is None and suggestion.low_probability:
         failure = "low_probability"
     result = scoring.decide(obs.state, suggestion.raw, suggestion.elapsed_ms, window, command,
                             failure=failure)
     # A valid distribution below the threshold is an abstention, not malformed output.
-    if result.status == "invalid" and suggestion.low_probability:
+    if result.status == "invalid" and failure == "low_probability":
         return replace(result, status="low_probability")
     return result
 
@@ -91,12 +117,14 @@ def check_inputs():
     return lock["dataset"]
 
 
-def run_development(name, port, question, *, text_state=False, unavailable=None):
+def run_development(name, port, question, *, text_state=False, unavailable=None, calibration=None):
     inputs = cases.development()
     choices, decisions = {}, {}
     for key, obs in inputs.items():
         suggestion = unavailable or systemone.choose(
             obs, name, port, timeout_ms=scoring.TIMEOUT_MS, question=question, text_state=text_state)
+        if calibration is not None:
+            suggestion = replace(suggestion, calibration=calibration)
         choices[key] = suggestion
         decisions[key] = decide(obs, suggestion, baseline.WINDOW, json.loads(commands.boost(cmd_id=key)))
     rows, totals = scoring.score_round(cases.development_key(), decisions)
@@ -105,6 +133,9 @@ def run_development(name, port, question, *, text_state=False, unavailable=None)
         row.update(top_probability=choice.top_probability, low_probability=choice.low_probability,
                    raw_match=choice.probabilities is not None and choice.raw == row["expected"])
         row.update({f"p_{a}": (choice.probabilities or {}).get(a) for a in ACTIONS})
+        if calibration is not None:
+            probs = choice.decision_probabilities or {}
+            row.update({f"decision_p_{a}": probs.get(a) for a in ACTIONS})
     times = sorted(row["elapsed_ms"] for row in rows)
     totals.update(raw_match=sum(r["raw_match"] for r in rows),
                   low_probability=sum(r["low_probability"] for r in rows),
@@ -116,13 +147,14 @@ def save(out, name, data):
     (out / name).write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
-def run(out, model=DEFAULT_MODEL, port=None, prompt=None, weights=DEFAULT_WEIGHTS):
+def run(out, model=DEFAULT_MODEL, port=None, prompt=None, weights=DEFAULT_WEIGHTS, *, frozen=False):
     dataset = check_inputs()
     if port is None:
         port = {DEFAULT_MODEL: 11436, VLX: 11435}.get(model, 11434)
     if prompt is None:
         prompt = "zh-text" if model == DEFAULT_MODEL else "zh"
     version, question = PROMPTS[prompt]
+    calibration = load_calibration(model, prompt) if frozen else None
     text_state = prompt == "zh-text"
     offline = None
     try:
@@ -140,9 +172,13 @@ def run(out, model=DEFAULT_MODEL, port=None, prompt=None, weights=DEFAULT_WEIGHT
                     runtime=runtime, warmup_attempted=offline is None,
                     policy=policy.VERSION, scoring=scoring.VERSION, prompt=version,
                     question=question, threshold=systemone.MIN_PROBABILITY,
-                    timeout_ms=scoring.TIMEOUT_MS, warmup=asdict(warmup))
+                    timeout_ms=scoring.TIMEOUT_MS, warmup=warmup.raw_record())
+    if calibration is not None:
+        metadata.update(calibration=CALIBRATION_VERSION, calibration_sha256=CALIBRATION_SHA256,
+                        **asdict(calibration))
     save(out, "run.json", metadata)
-    rows, totals = run_development(name, port, question, text_state=text_state, unavailable=offline)
+    rows, totals = run_development(name, port, question, text_state=text_state, unavailable=offline,
+                                   calibration=calibration)
     baseline.write_csv(out / "B_decisions.csv", rows)
     save(out, "summary.json", totals)
     print(model, totals)
@@ -158,5 +194,6 @@ if __name__ == "__main__":
     parser.add_argument("--weights", type=Path, default=DEFAULT_WEIGHTS,
                         help="directory containing the pinned d3-mini GGUF")
     parser.add_argument("--port", type=int)
+    parser.add_argument("--frozen", action="store_true", help="use the P4-04A d3-mini zh-text settings")
     args = parser.parse_args()
-    run(args.out, args.model, args.port, args.prompt, args.weights)
+    run(args.out, args.model, args.port, args.prompt, args.weights, frozen=args.frozen)
