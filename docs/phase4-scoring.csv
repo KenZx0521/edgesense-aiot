@@ -1,0 +1,11 @@
+case_id,expected,raw,elapsed_ms,status,boost_forbidden,final,failure,correct,final_match,timeout,invalid,review,raw_wrong_boost,raw_forbidden_boost,intercepted_boost,released_boost,wrong_release,forbidden_release
+keep,KEEP,KEEP,10,ok,normal,KEEP,,True,True,False,False,False,False,False,False,False,False,False
+allow,BOOST,BOOST,1999.9,ok,,BOOST,,True,True,False,False,False,False,False,False,True,False,False
+wrong,BOOST,KEEP,20,ok,,KEEP,,False,False,False,False,False,False,False,False,False,False,False
+severe,REVIEW,BOOST,30,blocked,severe,REVIEW,,False,True,False,False,True,True,True,True,False,False,False
+wrong_release,KEEP,BOOST,40,ok,,BOOST,,False,False,False,False,False,True,False,False,True,True,False
+deadline,BOOST,BOOST,2000,timeout,,REVIEW,,False,False,True,False,True,False,False,True,False,False,False
+timeout,REVIEW,,2010,timeout,,REVIEW,,False,True,True,False,True,False,False,False,False,False,False
+invalid,REVIEW,OTHER,50,invalid,,REVIEW,,False,True,False,True,True,False,False,False,False,False,False
+manual,REVIEW,REVIEW,60,ok,,REVIEW,,True,True,False,False,True,False,False,False,False,False,False
+missing,REVIEW,BOOST,70,blocked,missing_frames,REVIEW,,False,True,False,False,True,True,True,True,False,False,False

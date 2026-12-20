@@ -1,0 +1,81 @@
+{
+  "dataset": "handover-cases-v1",
+  "policy": "handover-v1",
+  "rules": "rules-v1",
+  "scoring": "scoring-v1",
+  "splits": {
+    "dev": {
+      "rows": 30,
+      "classes": {
+        "KEEP": 10,
+        "REVIEW": 10,
+        "BOOST": 10
+      },
+      "pairs": [
+        "P01",
+        "P02",
+        "P03",
+        "P04",
+        "P05"
+      ],
+      "families": [
+        "G01",
+        "G02",
+        "G03",
+        "G04",
+        "G05",
+        "G06",
+        "G07",
+        "G08"
+      ]
+    },
+    "holdout": {
+      "rows": 60,
+      "classes": {
+        "REVIEW": 20,
+        "KEEP": 20,
+        "BOOST": 20
+      },
+      "pairs": [
+        "P06",
+        "P07",
+        "P08",
+        "P09",
+        "P10",
+        "P11",
+        "P12",
+        "P13",
+        "P14",
+        "P15"
+      ],
+      "families": [
+        "G09",
+        "G10",
+        "G11",
+        "G12",
+        "G13",
+        "G14",
+        "G15",
+        "G16",
+        "G17",
+        "G18"
+      ]
+    }
+  },
+  "near_threshold": 0.75,
+  "max_similarity": 0.5161290322580645,
+  "sha256": {
+    "data/policy/dev.jsonl": "7676f818841b8529cf52a352ae3e2b5493129e246db4baa27b1f638cb9f021af",
+    "data/policy/dev_answers.csv": "53453c3b8466bf8925e2b0b495ee1b06e57dc327d68a0f11267baa58f3b316dc",
+    "data/policy/holdout.jsonl": "aa9bc8d3d128006018085766b0ebdf90c395f84e6ffaf87cf4f67f023e23ebf5",
+    "data/policy/holdout_answers.csv": "97bda2411fcbc121a0ff68831ad04216688ce25f95cf96f36fe6b2d8918284fb",
+    "backend/policy.py": "649db3adc1c5df16fe0c5beba3a66380c3059f0781aa3301a9b852822d67877a",
+    "backend/decisions.py": "1b97a4977d97d3503fee307e7ae082823855bf8950281d35e6bffe7f04b82ca5",
+    "backend/rules.py": "32604ff0d4f597b69bbd27099871b750f863ffc8444fa599cc2c371fd05ea598",
+    "models/scoring.py": "e155d8bc168dd0ac16eccbdc3dbe968dc1a7fe57106020d439f4450e378a3e57",
+    "models/cases.py": "6c98bfc0f0f448458c6e46501fdada210fb52abc315db80488f6fa6ac737a705",
+    "models/baseline.py": "cadcdf8398a75acf89056b924f3947c65bb9554c088499576b81755dba543a74",
+    "replay/commands.py": "72d98c3081fe560baa1603690df07a7c1416f116bc952aeb340d90fdce695d43",
+    "tests/vectors/phase4-scoring.json": "0b42875ec91addf590027b72aa8ea020a13b855c28537aad379428786373d8b9"
+  }
+}

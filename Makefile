@@ -70,3 +70,9 @@ phase3: phase3-up
 phase3-up: setup
 phase3-up phase3-check phase3-s4 phase3-report phase3-watch phase3-down:
 	bash scripts/phase3.sh $(@:phase3-%=%)
+
+.PHONY: phase4-dev
+phase4-dev: export OUT := artifacts/phase4/$(shell date -u +%Y%m%dT%H%M%S%NZ)
+phase4-dev:
+	@echo "Evidence: $(OUT)"
+	python3 -m models.baseline "$(OUT)"

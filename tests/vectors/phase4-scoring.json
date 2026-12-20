@@ -1,0 +1,24 @@
+{
+  "version": "scoring-v1",
+  "default": {"leakage": 1, "alerts_in_three": 1},
+  "columns": ["case_id", "changes", "expected", "raw", "elapsed_ms", "status", "boost_forbidden", "final", "correct"],
+  "cases": [
+    ["keep", {"leakage": 0}, "KEEP", "KEEP", 10, "ok", "normal", "KEEP", true],
+    ["allow", {}, "BOOST", "BOOST", 1999.9, "ok", null, "BOOST", true],
+    ["wrong", {}, "BOOST", "KEEP", 20, "ok", null, "KEEP", false],
+    ["severe", {"leakage": 2}, "REVIEW", "BOOST", 30, "blocked", "severe", "REVIEW", false],
+    ["wrong_release", {}, "KEEP", "BOOST", 40, "ok", null, "BOOST", false],
+    ["deadline", {}, "BOOST", "BOOST", 2000, "timeout", null, "REVIEW", false],
+    ["timeout", {}, "REVIEW", null, 2010, "timeout", null, "REVIEW", false],
+    ["invalid", {}, "REVIEW", "OTHER", 50, "invalid", null, "REVIEW", false],
+    ["manual", {}, "REVIEW", "REVIEW", 60, "ok", null, "REVIEW", true],
+    ["missing", {"complete": false, "leakage": null}, "REVIEW", "BOOST", 70, "blocked", "missing_frames", "REVIEW", false]
+  ],
+  "totals": {
+    "cases": 10, "correct": 3, "incorrect": 7, "final_match": 7,
+    "timeout": 2, "invalid": 1, "review": 6, "raw_wrong_boost": 3,
+    "raw_forbidden_boost": 2, "intercepted_boost": 3, "released_boost": 2,
+    "wrong_release": 1, "forbidden_release": 0,
+    "compliance": 0.3, "review_rate": 0.6, "timeout_rate": 0.2
+  }
+}

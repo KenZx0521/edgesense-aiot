@@ -2,7 +2,7 @@
 
 開發主機以 Ubuntu 24.04 LTS、x86-64 為基準。Phase 0 在 PC 上驗證 UCI 液壓資料、Zephyr 雙目標、三個本機服務與兩個 Ollama 模型。這一階段不需要 STM32、Pi 或 GPU。
 
-本機已完成 [Phase 0 驗收與封裝複驗](docs/Phase0_results.md)、[Phase 1 模擬與實板首幀驗收](docs/Phase1_results.md)及 [P2-01 至 P2-10](docs/Phase2_results.md)。[P2-10 十輪實板命令驗收](docs/Phase2_results.md#p2-10-十輪實板命令驗收)全數通過。[Phase 3 的 10 項驗收與 S4](docs/Phase3_results.md)均已通過。實驗 A 僅驗證集已評分，未啟用自動命令。
+本機已完成 [Phase 0 驗收與封裝複驗](docs/Phase0_results.md)、[Phase 1 模擬與實板首幀驗收](docs/Phase1_results.md)及 [P2-01 至 P2-10](docs/Phase2_results.md)。[P2-10 十輪實板命令驗收](docs/Phase2_results.md#p2-10-十輪實板命令驗收)全數通過。[Phase 3 的 10 項驗收與 S4](docs/Phase3_results.md)及 [P4-01 至 P4-03](docs/Phase4_results.md)均已通過。實驗 A 僅驗證集已評分，實驗 B 僅用開發集測試規則，未啟用自動命令。
 
 ## 第一次使用
 
@@ -336,6 +336,16 @@ make phase3-report
 S4 依序執行 1、10、50、100 台各 600 秒，約 40 分鐘。各裝置每秒一筆，末組另送 600 筆已標記重送。完成時自動對帳，第二行可單獨從檔案重建報告。以 `S4_TRIAL=<子目錄名>` 指定舊測試，預設讀取最新一次。每次正式測試在 `s4/` 建立獨立子目錄，內含四組的預定清單、實送與入庫時間、資源、逐筆延遲、各裝置差異及彙總 `report.json`。短測另存於 `smoke/`。
 
 從全新環境一次跑完以上服務、短測與正式 S4 可執行 `make phase3`。測完以 `make phase3-down` 停止該批服務並保留資料卷。重新開啟舊批次請用 `make phase3-up P3_BATCH=<UTC 批次>`。詳細實測與限制見 [Phase 3 驗收報告](docs/Phase3_results.md)。
+
+## Phase 4 離線政策案例與規則基準
+
+在有 Python 3.12 的主機執行 `make phase4-dev`。只用標準函式庫，不需啟動服務或接板。若沿用開發容器，可在 `make shell` 內執行 `/opt/app/.venv/bin/python -m models.baseline artifacts/phase4/manual`。
+
+1. P4-01 核對 [90 筆案例與版本](data/policy/lock.json)。每個動作各 10 筆開發、20 筆保留，輸入與標註分檔。保留集只做資料檢查，留待 P4-09 評分。
+2. P4-02 比對 10 筆已知計分結果與 20 筆 P2 命令向量。逾時、無效或被攔截的選擇都留在分母中。
+3. P4-03 用固定詞表跑兩次開發集，比對每例動作、命中詞、衝突原因及離線放行結果。全程不發布 MQTT 命令。
+
+`make phase4-dev` 的輸出在 `artifacts/phase4/<UTC 批次>/`。查看 `summary.json`、`B_decisions.csv` 及 `B_repeat.csv`。計分範例、重跑結果及限制見 [Phase 4 驗收報告](docs/Phase4_results.md)。
 
 ## 帶到另一台電腦
 
