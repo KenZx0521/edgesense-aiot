@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1340" height="222" viewBox="0 0 1340 222" role="img" aria-labelledby="title desc">
+<title id="title">MB1364 電源選擇，JP2 只能裝一個跳帽</title>
+<desc id="desc">CN1 朝上。A 的跳帽在 JP2 最上排，B 的跳帽在第三排。只有 B 需使用外側 CN11 的 6 腳外部 5 V 和 8 腳地。依 ST UM2407 圖 10、12 和表 22 繪製。</desc>
+<style>text{font-family:"Liberation Sans",Arial,"Noto Sans CJK TC","Microsoft JhengHei","WenQuanYi Zen Hei",sans-serif}</style>
+<rect x="0" y="0" width="1340" height="222" rx="0" fill="#ffffff" stroke="none" stroke-width="2"/>
+<g id="JP2-A">
+<rect x="0" y="0" width="394" height="222" rx="16" fill="#e7f2fc" stroke="none" stroke-width="2"/>
+<text x="20" y="40" font-size="29" text-anchor="start" font-weight="700" fill="#165d9c">A   /   JP2   第 1 排</text>
+<rect x="28" y="57" width="84" height="148" rx="8" fill="#10364e" stroke="none" stroke-width="2"/>
+<rect x="30" y="61" width="80" height="32" rx="4" fill="#ffd371" stroke="none" stroke-width="2"/>
+<circle cx="51" cy="77" r="7" fill="#10364e" stroke="none" stroke-width="2"/>
+<circle cx="88" cy="77" r="7" fill="#10364e" stroke="none" stroke-width="2"/>
+<text x="136" y="86" font-size="26" text-anchor="start" font-weight="700" fill="#165d9c">STLINK</text>
+<text x="274" y="86" font-size="25" text-anchor="start" font-weight="700" fill="#165d9c">〔1–2〕</text>
+<circle cx="51" cy="113" r="7" fill="#c6d6e0" stroke="none" stroke-width="2"/>
+<circle cx="88" cy="113" r="7" fill="#c6d6e0" stroke="none" stroke-width="2"/>
+<text x="136" y="122" font-size="26" text-anchor="start" font-weight="400" fill="#466173">VIN</text>
+<text x="274" y="122" font-size="25" text-anchor="start" font-weight="400" fill="#466173">〔3–4〕</text>
+<circle cx="51" cy="149" r="7" fill="#c6d6e0" stroke="none" stroke-width="2"/>
+<circle cx="88" cy="149" r="7" fill="#c6d6e0" stroke="none" stroke-width="2"/>
+<text x="136" y="158" font-size="26" text-anchor="start" font-weight="400" fill="#466173">EXT</text>
+<text x="274" y="158" font-size="25" text-anchor="start" font-weight="400" fill="#466173">〔5–6〕</text>
+<circle cx="51" cy="185" r="7" fill="#c6d6e0" stroke="none" stroke-width="2"/>
+<circle cx="88" cy="185" r="7" fill="#c6d6e0" stroke="none" stroke-width="2"/>
+<text x="136" y="194" font-size="26" text-anchor="start" font-weight="400" fill="#466173">CHGR</text>
+<text x="274" y="194" font-size="25" text-anchor="start" font-weight="400" fill="#466173">〔7–8〕</text>
+</g>
+<g id="JP2-B">
+<rect x="414" y="0" width="394" height="222" rx="16" fill="#e6f6f1" stroke="none" stroke-width="2"/>
+<text x="434" y="40" font-size="29" text-anchor="start" font-weight="700" fill="#007367">B   /   JP2   第 3 排</text>
+<rect x="442" y="57" width="84" height="148" rx="8" fill="#10364e" stroke="none" stroke-width="2"/>
+<circle cx="465" cy="77" r="7" fill="#c6d6e0" stroke="none" stroke-width="2"/>
+<circle cx="502" cy="77" r="7" fill="#c6d6e0" stroke="none" stroke-width="2"/>
+<text x="550" y="86" font-size="26" text-anchor="start" font-weight="400" fill="#466173">STLINK</text>
+<text x="688" y="86" font-size="25" text-anchor="start" font-weight="400" fill="#466173">〔1–2〕</text>
+<circle cx="465" cy="113" r="7" fill="#c6d6e0" stroke="none" stroke-width="2"/>
+<circle cx="502" cy="113" r="7" fill="#c6d6e0" stroke="none" stroke-width="2"/>
+<text x="550" y="122" font-size="26" text-anchor="start" font-weight="400" fill="#466173">VIN</text>
+<text x="688" y="122" font-size="25" text-anchor="start" font-weight="400" fill="#466173">〔3–4〕</text>
+<rect x="444" y="133" width="80" height="32" rx="4" fill="#ffd371" stroke="none" stroke-width="2"/>
+<circle cx="465" cy="149" r="7" fill="#10364e" stroke="none" stroke-width="2"/>
+<circle cx="502" cy="149" r="7" fill="#10364e" stroke="none" stroke-width="2"/>
+<text x="550" y="158" font-size="26" text-anchor="start" font-weight="700" fill="#007367">EXT</text>
+<text x="688" y="158" font-size="25" text-anchor="start" font-weight="700" fill="#007367">〔5–6〕</text>
+<circle cx="465" cy="185" r="7" fill="#c6d6e0" stroke="none" stroke-width="2"/>
+<circle cx="502" cy="185" r="7" fill="#c6d6e0" stroke="none" stroke-width="2"/>
+<text x="550" y="194" font-size="26" text-anchor="start" font-weight="400" fill="#466173">CHGR</text>
+<text x="688" y="194" font-size="25" text-anchor="start" font-weight="400" fill="#466173">〔7–8〕</text>
+</g>
+<g id="CN11-EXT">
+<rect x="828" y="0" width="512" height="222" rx="16" fill="#f0f5f8" stroke="none" stroke-width="2"/>
+<text x="850" y="40" font-size="29" text-anchor="start" font-weight="700" fill="#10364e">僅限 B   /   左側 CN11 頂端</text>
+<rect x="858" y="59" width="36" height="34" rx="5" fill="#ffffff" stroke="#c6d6e0" stroke-width="1"/>
+<text x="876" y="85" font-size="25" text-anchor="middle" font-weight="700" fill="#466173">1</text>
+<rect x="901" y="59" width="36" height="34" rx="5" fill="#ffffff" stroke="#c6d6e0" stroke-width="1"/>
+<text x="919" y="85" font-size="25" text-anchor="middle" font-weight="700" fill="#466173">2</text>
+<rect x="858" y="96" width="36" height="34" rx="5" fill="#ffffff" stroke="#c6d6e0" stroke-width="1"/>
+<text x="876" y="122" font-size="25" text-anchor="middle" font-weight="700" fill="#466173">3</text>
+<rect x="901" y="96" width="36" height="34" rx="5" fill="#ffffff" stroke="#c6d6e0" stroke-width="1"/>
+<text x="919" y="122" font-size="25" text-anchor="middle" font-weight="700" fill="#466173">4</text>
+<rect x="858" y="133" width="36" height="34" rx="5" fill="#ffffff" stroke="#c6d6e0" stroke-width="1"/>
+<text x="876" y="159" font-size="25" text-anchor="middle" font-weight="700" fill="#466173">5</text>
+<rect x="901" y="133" width="36" height="34" rx="5" fill="#ae342a" stroke="#c6d6e0" stroke-width="1"/>
+<text x="919" y="159" font-size="25" text-anchor="middle" font-weight="700" fill="#ffffff">6</text>
+<rect x="858" y="170" width="36" height="34" rx="5" fill="#ffffff" stroke="#c6d6e0" stroke-width="1"/>
+<text x="876" y="196" font-size="25" text-anchor="middle" font-weight="700" fill="#466173">7</text>
+<rect x="901" y="170" width="36" height="34" rx="5" fill="#10364e" stroke="#c6d6e0" stroke-width="1"/>
+<text x="919" y="196" font-size="25" text-anchor="middle" font-weight="700" fill="#ffffff">8</text>
+<text x="967" y="95" font-size="26" text-anchor="start" font-weight="400" fill="#466173">CN1 朝上，從頂端數</text>
+<text x="967" y="155" font-size="27" text-anchor="start" font-weight="700" fill="#ae342a">6    5V_EXT   電源正端</text>
+<text x="967" y="194" font-size="27" text-anchor="start" font-weight="700" fill="#10364e">8    GND        電源負端</text>
+</g>
+</svg>

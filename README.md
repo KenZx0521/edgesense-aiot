@@ -4,7 +4,7 @@
 
 本機已完成 [Phase 0 驗收與封裝複驗](docs/Phase0_results.md)、[Phase 1 模擬與實板首幀驗收](docs/Phase1_results.md)及 [P2-01 至 P2-10](docs/Phase2_results.md)。[P2-10 十輪實板命令驗收](docs/Phase2_results.md#p2-10-十輪實板命令驗收)全數通過。[Phase 3 的 10 項驗收與 S4](docs/Phase3_results.md)及 [P4-01 至 P4-04A](docs/Phase4_results.md)均已通過。實驗 A 僅驗證集已評分，實驗 B 僅用開發集測試規則與決策模型，未啟用自動命令。
 
-[Phase 5A 觸控面板計畫](#hmi)已排在 W10 之後。採購前先看[購買清單與預算](docs/EdgeSense_Acceptance_v1.2.md#hmi-bom)及[接線圖](docs/EdgeSense_Spec_v1.2.md#hmi-wiring)。
+[Phase 5A 觸控面板計畫](#hmi)已排在 W10 之後。採購前先看[購買清單與預算](docs/EdgeSense_Acceptance_v1.2.md#hmi-bom)。接線時請使用 [NUCLEO-H753ZI 與 MSP4021 接線手冊](docs/NUCLEO-H753ZI_MSP4021_Wiring.md)（[可勾選 PDF](docs/NUCLEO-H753ZI_MSP4021_Wiring.pdf)）。
 
 ## 第一次使用
 
@@ -418,6 +418,10 @@ done
 <a id="hmi"></a>
 
 ## Phase 5A　STM32 觸控監控面板（規劃中）
+
+**[接線步驟手冊](docs/NUCLEO-H753ZI_MSP4021_Wiring.md)**　[插座定位](docs/NUCLEO-H753ZI_MSP4021_Wiring.md#sockets) · [麵包板分接](docs/NUCLEO-H753ZI_MSP4021_Wiring.md#split) · [14 針核對表](docs/NUCLEO-H753ZI_MSP4021_Wiring.md#pins) · [供電與首次上電](docs/NUCLEO-H753ZI_MSP4021_Wiring.md#power) · [列印或填寫 PDF](docs/NUCLEO-H753ZI_MSP4021_Wiring.pdf)
+
+> **上電前請注意**　[ST UM2407 Rev 6 第 22 頁](https://www.st.com/resource/en/user_manual/um2407-stm32h7-nucleo144-boards-mb1364-stmicroelectronics.pdf#page=22)要求開發板與外設合計最大耗流超過 300 mA 時使用外部電源。USB 枚舉上限 500 mA 不能取代這項限制。
 
 首選 [4 吋 MSP4021 觸控版](https://www.lcdwiki.com/4.0inch_SPI_Module_ST7796)，採 ST7796S、橫向 480 × 320、XPT2046 電阻觸控。可沿用 SPI1 與 14 針接線。MSP4020 無觸控。若安裝空間不足，備案為 [3.2 吋 MSP3218](https://www.lcdwiki.com/3.2inch_SPI_Module_ILI9341_SKU%3AMSP3218)，需改用 ILI9341、320 × 240 並重做觸控校正。
 
