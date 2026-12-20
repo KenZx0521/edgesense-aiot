@@ -1,0 +1,17 @@
+{
+  "totals": {
+    "fixed5": {
+      "payload_bytes": 112986,
+      "unique_30s": 48
+    },
+    "fixed1": {
+      "payload_bytes": 428826,
+      "unique_30s": 262
+    },
+    "dynamic": {
+      "payload_bytes": 162981,
+      "unique_30s": 267
+    }
+  },
+  "selected": "dynamic"
+}

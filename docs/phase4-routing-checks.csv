@@ -1,0 +1,13 @@
+probe,strategy,route,systemone_calls,llm_calls,first_raw,first_ms,first_failure,top_probability,low_probability,llm_budget_ms,llm_raw,llm_ms,llm_failure,p_KEEP,p_BOOST,p_REVIEW,decision_p_KEEP,decision_p_BOOST,decision_p_REVIEW,elapsed_ms,status,failure,final
+high,Hybrid,confident,1,0,BOOST,6.961964,,0.85,False,,,,,0.1,0.85,0.050000000000000044,0.1,0.85,0.050000000000000044,6.981728,ok,,BOOST
+equal,Hybrid,confident,1,0,BOOST,6.67376,,0.5,False,,,,,0.1,0.5,0.4,0.1,0.5,0.4,6.689825,ok,,BOOST
+low,Hybrid,low_confidence,1,1,BOOST,6.418238,,0.49,True,1993.567629,KEEP,6.59518,,0.1,0.49,0.41000000000000003,0.1,0.49,0.41000000000000003,13.036835,ok,,KEEP
+low_offline,Hybrid,low_confidence,1,1,BOOST,6.969918,,0.49,True,1993.014837,BOOST,7.169468,,0.1,0.49,0.41000000000000003,0.1,0.49,0.41000000000000003,14.164824,blocked,,REVIEW
+bad_scores,Hybrid,first_failed,1,0,BOOST,7.562612,invalid_format,,False,,,,,,,,,,,7.576242,invalid,invalid_format,REVIEW
+first_down,Hybrid,first_failed,1,0,,6.570029,unavailable,,False,,,,,,,,,,,6.582655,invalid,unavailable,REVIEW
+first_slow,Hybrid,first_failed,1,0,,2004.685606,timeout,,False,,,,,,,,,,,2004.706421,timeout,timeout,REVIEW
+bad_answer,Hybrid,low_confidence,1,1,BOOST,6.835223,,0.49,True,1993.147574,,7.282045,invalid_format,0.1,0.49,0.41000000000000003,0.1,0.49,0.41000000000000003,14.143728,invalid,invalid_format,REVIEW
+llm_down,Hybrid,low_confidence,1,1,BOOST,7.021614,,0.49,True,1992.960828,,6.174092,unavailable,0.1,0.49,0.41000000000000003,0.1,0.49,0.41000000000000003,13.222656,invalid,unavailable,REVIEW
+shared_timeout,Hybrid,low_confidence,1,1,BOOST,1207.267772,,0.49,True,792.7142080000001,,796.944895,timeout,0.1,0.49,0.41000000000000003,0.1,0.49,0.41000000000000003,2004.243994,timeout,timeout,REVIEW
+direct,LLM,direct,0,1,,,,,,2000,BOOST,7.995355,,,,,,,,8.003423,ok,,BOOST
+direct_slow,LLM,direct,0,1,,,,,,2000,,2004.648185,timeout,,,,,,,2004.660842,timeout,timeout,REVIEW

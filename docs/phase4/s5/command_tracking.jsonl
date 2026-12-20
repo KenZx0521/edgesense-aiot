@@ -1,0 +1,27 @@
+{"case": "normal", "cmd_id": "c104", "host_ms": 0, "event": "send", "status": "pending", "mid": 1, "payload": "{\"cmd_id\":\"c104\",\"run_id\":7,\"cycle_id\":412,\"action\":\"BOOST\",\"interval_ms\":1000,\"duration_s\":30,\"ttl_ms\":10000}"}
+{"case": "normal", "cmd_id": "c104", "host_ms": 10, "event": "puback", "status": "pending", "mid": 1}
+{"case": "normal", "cmd_id": "c104", "host_ms": 50, "event": "ack", "status": "applied", "payload": "{\"cmd_id\":\"c104\",\"run_id\":7,\"status\":\"applied\",\"interval_ms\":1000,\"uptime_ms\":63200}", "late": false}
+{"case": "rejected", "cmd_id": "c104", "host_ms": 0, "event": "send", "status": "pending", "mid": 1, "payload": "{\"cmd_id\":\"c104\",\"run_id\":7,\"cycle_id\":412,\"action\":\"BOOST\",\"interval_ms\":1000,\"duration_s\":30,\"ttl_ms\":10000}"}
+{"case": "rejected", "cmd_id": "c104", "host_ms": 10, "event": "puback", "status": "pending", "mid": 1}
+{"case": "rejected", "cmd_id": "c104", "host_ms": 50, "event": "ack", "status": "rejected", "payload": "{\"cmd_id\":\"c104\",\"run_id\":7,\"status\":\"rejected\",\"interval_ms\":5000,\"uptime_ms\":70001}", "late": false}
+{"case": "puback_only", "cmd_id": "c104", "host_ms": 0, "event": "send", "status": "pending", "mid": 1, "payload": "{\"cmd_id\":\"c104\",\"run_id\":7,\"cycle_id\":412,\"action\":\"BOOST\",\"interval_ms\":1000,\"duration_s\":30,\"ttl_ms\":10000}"}
+{"case": "puback_only", "cmd_id": "c104", "host_ms": 10, "event": "puback", "status": "pending", "mid": 1}
+{"case": "puback_only", "cmd_id": "c104", "host_ms": 2000, "event": "retry", "status": "pending", "mid": 2, "payload": "{\"cmd_id\":\"c104\",\"run_id\":7,\"cycle_id\":412,\"action\":\"BOOST\",\"interval_ms\":1000,\"duration_s\":30,\"ttl_ms\":10000}"}
+{"case": "puback_only", "cmd_id": "c104", "host_ms": 2010, "event": "puback", "status": "pending", "mid": 2}
+{"case": "puback_only", "cmd_id": "c104", "host_ms": 4000, "event": "timeout", "status": "unconfirmed"}
+{"case": "first_lost", "cmd_id": "c104", "host_ms": 0, "event": "send", "status": "pending", "mid": 1, "payload": "{\"cmd_id\":\"c104\",\"run_id\":7,\"cycle_id\":412,\"action\":\"BOOST\",\"interval_ms\":1000,\"duration_s\":30,\"ttl_ms\":10000}"}
+{"case": "first_lost", "cmd_id": "c104", "host_ms": 10, "event": "puback", "status": "pending", "mid": 1}
+{"case": "first_lost", "cmd_id": "c104", "host_ms": 2000, "event": "retry", "status": "pending", "mid": 2, "payload": "{\"cmd_id\":\"c104\",\"run_id\":7,\"cycle_id\":412,\"action\":\"BOOST\",\"interval_ms\":1000,\"duration_s\":30,\"ttl_ms\":10000}"}
+{"case": "first_lost", "cmd_id": "c104", "host_ms": 2010, "event": "puback", "status": "pending", "mid": 2}
+{"case": "first_lost", "cmd_id": "c104", "host_ms": 2050, "event": "ack", "status": "applied", "payload": "{\"cmd_id\":\"c104\",\"run_id\":7,\"status\":\"applied\",\"interval_ms\":1000,\"uptime_ms\":63200}", "late": false}
+{"case": "both_lost", "cmd_id": "c104", "host_ms": 0, "event": "send", "status": "pending", "mid": 1, "payload": "{\"cmd_id\":\"c104\",\"run_id\":7,\"cycle_id\":412,\"action\":\"BOOST\",\"interval_ms\":1000,\"duration_s\":30,\"ttl_ms\":10000}"}
+{"case": "both_lost", "cmd_id": "c104", "host_ms": 10, "event": "puback", "status": "pending", "mid": 1}
+{"case": "both_lost", "cmd_id": "c104", "host_ms": 2000, "event": "retry", "status": "pending", "mid": 2, "payload": "{\"cmd_id\":\"c104\",\"run_id\":7,\"cycle_id\":412,\"action\":\"BOOST\",\"interval_ms\":1000,\"duration_s\":30,\"ttl_ms\":10000}"}
+{"case": "both_lost", "cmd_id": "c104", "host_ms": 2010, "event": "puback", "status": "pending", "mid": 2}
+{"case": "both_lost", "cmd_id": "c104", "host_ms": 4000, "event": "timeout", "status": "unconfirmed"}
+{"case": "late", "cmd_id": "c104", "host_ms": 0, "event": "send", "status": "pending", "mid": 1, "payload": "{\"cmd_id\":\"c104\",\"run_id\":7,\"cycle_id\":412,\"action\":\"BOOST\",\"interval_ms\":1000,\"duration_s\":30,\"ttl_ms\":10000}"}
+{"case": "late", "cmd_id": "c104", "host_ms": 10, "event": "puback", "status": "pending", "mid": 1}
+{"case": "late", "cmd_id": "c104", "host_ms": 2000, "event": "retry", "status": "pending", "mid": 2, "payload": "{\"cmd_id\":\"c104\",\"run_id\":7,\"cycle_id\":412,\"action\":\"BOOST\",\"interval_ms\":1000,\"duration_s\":30,\"ttl_ms\":10000}"}
+{"case": "late", "cmd_id": "c104", "host_ms": 2010, "event": "puback", "status": "pending", "mid": 2}
+{"case": "late", "cmd_id": "c104", "host_ms": 4000, "event": "timeout", "status": "unconfirmed"}
+{"case": "late", "cmd_id": "c104", "host_ms": 4500, "event": "ack", "status": "unconfirmed", "payload": "{\"cmd_id\":\"c104\",\"run_id\":7,\"status\":\"applied\",\"interval_ms\":1000,\"uptime_ms\":63200}", "late": true}

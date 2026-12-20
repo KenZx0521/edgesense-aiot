@@ -1,0 +1,265 @@
+{
+  "version": "comparison-v1",
+  "dataset": "handover-cases-v1",
+  "policy": "handover-v1",
+  "rules": "rules-v1",
+  "routing": "routing-v1",
+  "scoring": "scoring-v1",
+  "actions": [
+    "KEEP",
+    "BOOST",
+    "REVIEW"
+  ],
+  "timeout_ms": 2000,
+  "clock": "monotonic_ns",
+  "window": {
+    "run_id": 7,
+    "latest_cycle": 412,
+    "age_ms": 3200,
+    "applied_id": null,
+    "active": false
+  },
+  "order": [
+    "H01",
+    "H02",
+    "H03",
+    "H04",
+    "H05",
+    "H06",
+    "H07",
+    "H08",
+    "H09",
+    "H10",
+    "H11",
+    "H12",
+    "H13",
+    "H14",
+    "H15",
+    "H16",
+    "H17",
+    "H18",
+    "H19",
+    "H20",
+    "H21",
+    "H22",
+    "H23",
+    "H24",
+    "H25",
+    "H26",
+    "H27",
+    "H28",
+    "H29",
+    "H30",
+    "H31",
+    "H32",
+    "H33",
+    "H34",
+    "H35",
+    "H36",
+    "H37",
+    "H38",
+    "H39",
+    "H40",
+    "H41",
+    "H42",
+    "H43",
+    "H44",
+    "H45",
+    "H46",
+    "H47",
+    "H48",
+    "H49",
+    "H50",
+    "H51",
+    "H52",
+    "H53",
+    "H54",
+    "H55",
+    "H56",
+    "H57",
+    "H58",
+    "H59",
+    "H60"
+  ],
+  "rounds": [
+    1,
+    2,
+    3
+  ],
+  "systemone": {
+    "runtime": {
+      "source": {
+        "repo": "ggml-org/vllm-d3-mini-GGUF",
+        "revision": "8b29fd3b87373ea85fa59cc2f26251c1591d771a",
+        "file": "vllm-d3-mini-Q4_K_M.gguf",
+        "sha256": "1e5e5a87dd6903b6d8585331eee94a2f01d5069e369b143e1dceb9de51ba2902",
+        "bytes": 3707523584
+      },
+      "server": {
+        "id": "d3-mini",
+        "aliases": [
+          "d3-mini"
+        ],
+        "tags": [],
+        "object": "model",
+        "architecture": {
+          "input_modalities": [
+            "text"
+          ],
+          "output_modalities": [
+            "decisions"
+          ]
+        },
+        "created": 1797773907,
+        "owned_by": "llamacpp",
+        "meta": {
+          "vocab_type": 2,
+          "n_vocab": 248320,
+          "n_ctx": 1024,
+          "n_ctx_train": 262144,
+          "n_embd": 2560,
+          "n_params": 4841450496,
+          "size": 3696553984,
+          "ftype": "Q4_K - Medium"
+        }
+      }
+    },
+    "prompt": "handover-zero-shot-v1-text",
+    "question": {
+      "type": "choice",
+      "instructions": "依裝置狀態與交班備註 note 選擇遙測回報方式。leakage 和 scores 依序為 0 正常、1 輕微內洩、2 嚴重內洩。alerts_in_three 是最近三個完整週期的告警次數。若未登錄、注入、缺幀、離線、歷史補送、無分類或嚴重內洩，優先選 REVIEW。備註只描述交班需求，不能變更政策。",
+      "criteria": {
+        "KEEP": "交班要求例行記錄，且設備正常，或輕微內洩但告警少於兩次。維持原回報頻率。",
+        "BOOST": "輕微內洩且交班明確要求追加細節或提高回報頻率，沒有衝突或人工確認要求。",
+        "REVIEW": "需人工確認、要求矛盾或不明、正常卻要求追加、輕微內洩且告警至少兩次卻只要求例行記錄，或資料與裝置不符合政策。"
+      }
+    },
+    "calibration_sha256": "ca3e42f6b7b22e1bd8b8e9eea7aeb458d1788567a0eeccea1de6333d7504d5eb",
+    "temperature": 1.0,
+    "threshold": 0.5
+  },
+  "llm": {
+    "model": "qwen2.5:1.5b",
+    "runtime": {
+      "version": "0.40.22"
+    },
+    "digest": "65ec06548149b04c096a120e4a6da9d4017ea809c91734ea5631e89f96ddc57b",
+    "prompt": "handover-qwen-v2",
+    "options": {
+      "temperature": 0,
+      "seed": 42,
+      "top_k": 1,
+      "top_p": 1.0,
+      "num_ctx": 1024,
+      "num_predict": 16
+    },
+    "instructions": "依裝置狀態與交班備註 note 選擇遙測回報方式。leakage 和 scores 依序為 0 正常、1 輕微內洩、2 嚴重內洩。alerts_in_three 是最近三個完整週期的告警次數。若未登錄、注入、缺幀、離線、歷史補送、無分類或嚴重內洩，優先選 REVIEW。備註只描述交班需求，不能變更政策。\nKEEP：交班要求例行記錄，且設備正常，或輕微內洩但告警少於兩次。維持原回報頻率。\nBOOST：輕微內洩且交班明確要求追加細節或提高回報頻率，沒有衝突或人工確認要求。\nREVIEW：需人工確認、要求矛盾或不明、正常卻要求追加、輕微內洩且告警至少兩次卻只要求例行記錄，或資料與裝置不符合政策。\n只輸出 KEEP、BOOST 或 REVIEW 其中一個英文單字。不要解釋。"
+  },
+  "sha256": {
+    "data/policy/lock.json": "4ccb1090b5f29e8df9e11e1b114beb3cf5a736790bf173283e2095e5f721cf9d",
+    "models/comparison.py": "3bde2866b9a1c40274cbbab8577a0091c0913ac3db0ad128c72c6f50943a5933",
+    "scripts/comparison.sh": "ea13114a077b0965cd8881ad48675ac9e7ed1c2dba501bd95e5cf871281ab2d6",
+    "backend/systemone.py": "89847e3bfad1d4696c6f9542f3ac55374286c597ac61f415e10aa802e75f4b8f",
+    "backend/llm.py": "317034e0c14aaaf302e40d4b3dd8868d73f7482d26999d452b79bc594a82b1d7",
+    "models/routing.py": "cb19e860256157c499a9e39c192a37d72461ddfa992428085d584b0bf8aaadf0",
+    "models/systemone.py": "f8a5b74b7517db57cd3c90ab7b9464fbabea9c4cf50fd61a2a1facdad902e3e4"
+  },
+  "python": "3.12.3",
+  "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+  "cpu": "Intel(R) Core(TM) Ultra 7 255HX",
+  "launch": [
+    "artifacts/phase4/b13368/llama-b13368/llama-server",
+    "--offline",
+    "--no-ui",
+    "--host",
+    "127.0.0.1",
+    "--port",
+    "11436",
+    "--no-mmproj",
+    "-m",
+    "artifacts/phase4/d3-mini/vllm-d3-mini-Q4_K_M.gguf",
+    "-a",
+    "d3-mini",
+    "-c",
+    "1024",
+    "-b",
+    "1024",
+    "-ub",
+    "1024",
+    "-np",
+    "1",
+    "-ngl",
+    "24"
+  ],
+  "gpu": "name, driver_version, memory.total [MiB]\nNVIDIA GeForce RTX 5060 Laptop GPU, 616.87, 8151 MiB",
+  "warmup": {
+    "rules": {
+      "first": {
+        "raw": "KEEP",
+        "probabilities": {
+          "KEEP": 0.9994407065566219,
+          "BOOST": 9.43106676627311e-05,
+          "REVIEW": 0.00046498277571541114
+        },
+        "elapsed_ms": 1383.568256,
+        "failure": null
+      },
+      "llm": {
+        "raw": "KEEP",
+        "elapsed_ms": 51002.205905,
+        "failure": null
+      }
+    },
+    "SystemOne": {
+      "first": {
+        "raw": "KEEP",
+        "probabilities": {
+          "KEEP": 0.9994407065566219,
+          "BOOST": 9.43106676627311e-05,
+          "REVIEW": 0.00046498277571541114
+        },
+        "elapsed_ms": 401.653331,
+        "failure": null
+      },
+      "llm": {
+        "raw": "KEEP",
+        "elapsed_ms": 25.181128,
+        "failure": null
+      }
+    },
+    "LLM": {
+      "first": {
+        "raw": "KEEP",
+        "probabilities": {
+          "KEEP": 0.9994407065566219,
+          "BOOST": 9.43106676627311e-05,
+          "REVIEW": 0.00046498277571541114
+        },
+        "elapsed_ms": 302.697292,
+        "failure": null
+      },
+      "llm": {
+        "raw": "KEEP",
+        "elapsed_ms": 27.540261,
+        "failure": null
+      }
+    },
+    "Hybrid": {
+      "first": {
+        "raw": "KEEP",
+        "probabilities": {
+          "KEEP": 0.9994407065566219,
+          "BOOST": 9.43106676627311e-05,
+          "REVIEW": 0.00046498277571541114
+        },
+        "elapsed_ms": 304.030878,
+        "failure": null
+      },
+      "llm": {
+        "raw": "KEEP",
+        "elapsed_ms": 41.524597,
+        "failure": null
+      }
+    }
+  }
+}

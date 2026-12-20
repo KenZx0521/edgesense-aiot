@@ -1,0 +1,7 @@
+case,cmd_id,run_id,cycle_id,pubacks,retries,expected,final_status,timeout_ms,ack_status,ack_ms,late,device_applications,passed
+normal,c104,7,412,1,0,applied,applied,,applied,50,False,1,True
+rejected,c104,7,412,1,0,rejected,rejected,,rejected,50,False,0,True
+puback_only,c104,7,412,2,1,unconfirmed,unconfirmed,4000,,,False,0,True
+first_lost,c104,7,412,2,1,applied,applied,,applied,2050,False,1,True
+both_lost,c104,7,412,2,1,unconfirmed,unconfirmed,4000,,,False,1,True
+late,c104,7,412,2,1,unconfirmed,unconfirmed,4000,applied,4500,True,1,True

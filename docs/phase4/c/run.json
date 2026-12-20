@@ -1,0 +1,67 @@
+{
+  "qemu": "063cf3f2e0b99e141b0ed7e0dd90fe597981706f4d6ce0d8e13b9405795f62eb",
+  "archive": "24128aad2ee45eea7e6b63ebbd9992cdf25d0483a2cebefbfc13bc69079af1f2",
+  "board": "4580b96e18b9bb08410481b6108dc89ab1684c4fad5956c5b10fd373549d2dd5",
+  "memory": {
+    "FLASH": {
+      "address": "0x08000000",
+      "capacity": 2097152,
+      "used": 24060,
+      "free": 2073092
+    },
+    "RAM": {
+      "address": "0x24000000",
+      "capacity": 524288,
+      "used": 17984,
+      "free": 506304
+    },
+    "ITCM": {
+      "address": "0x00000000",
+      "capacity": 65536,
+      "used": 0,
+      "free": 65536
+    },
+    "DTCM": {
+      "address": "0x20000000",
+      "capacity": 131072,
+      "used": 0,
+      "free": 131072
+    },
+    "SRAM1": {
+      "address": "0x30000000",
+      "capacity": 131072,
+      "used": 0,
+      "free": 131072
+    },
+    "SRAM2": {
+      "address": "0x30020000",
+      "capacity": 131072,
+      "used": 0,
+      "free": 131072
+    },
+    "SRAM4": {
+      "address": "0x38000000",
+      "capacity": 65536,
+      "used": 0,
+      "free": 65536
+    },
+    "SRAM3": {
+      "address": "0x30040000",
+      "capacity": 32768,
+      "used": 16384,
+      "free": 16384
+    }
+  },
+  "firmware_version": "b8ee82cd46346a30",
+  "version": "traffic-v1",
+  "smoke": false,
+  "ns_per_tick": 1000000000,
+  "events": [
+    2,
+    5,
+    8
+  ],
+  "python": "3.12.3",
+  "simulator": "f9fa5fbd06f91e6978d3c6f14d1b9d110b8ea9d28b269313e31663cfc5c98fcd",
+  "compose": "21b5a214694c20c50cda7255568cf5b213a9232f03183893b9b6321db4321a0f"
+}

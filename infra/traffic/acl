@@ -1,0 +1,10 @@
+user simulator
+topic write edgesense/v1/sim-c2/telemetry
+topic write edgesense/v1/sim-c2/cycle
+topic write edgesense/v1/sim-c2/status
+topic write edgesense/v1/sim-c2/ack
+topic read edgesense/v1/sim-c2/cmd
+user controller
+topic write edgesense/v1/sim-c2/cmd
+user observer
+topic read edgesense/v1/sim-c2/+

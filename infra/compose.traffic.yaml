@@ -1,0 +1,28 @@
+services:
+  mq:
+    image: eclipse-mosquitto:2@sha256:fa12172a051310efe5bcb7a6a11b77bd5faacb82cbacd7742aa758bf024fd8e4
+    user: "${P4_USER:?}"
+    volumes:
+      - ./traffic:/config:ro
+    environment:
+      C_SECRET: ${C_SECRET:?}
+    command: ["sh", "/config/broker.sh"]
+    healthcheck:
+      test: ["CMD-SHELL", "nc -z 127.0.0.1 1883"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+  trial:
+    image: ${IMAGE:?}
+    user: "${P4_USER:?}"
+    working_dir: /work
+    volumes:
+      - ../:/work:ro
+      - ${P4_DIR:?}:/evidence
+    environment:
+      C_SECRET: ${C_SECRET:?}
+      PYTHONDONTWRITEBYTECODE: "1"
+    entrypoint: ["/opt/app/.venv/bin/python", "-u", "-m", "sim.traffic"]
+networks:
+  default:
+    internal: true

@@ -1,0 +1,199 @@
+{
+  "groups": {
+    "rules": {
+      "first": {
+        "correct": 28,
+        "final_match": 28,
+        "timeout": 0,
+        "invalid": 0,
+        "review": 50,
+        "raw_wrong_boost": 1,
+        "raw_forbidden_boost": 0,
+        "intercepted_boost": 0,
+        "released_boost": 7,
+        "wrong_release": 1,
+        "forbidden_release": 0,
+        "cases": 60,
+        "incorrect": 32,
+        "compliance": 0.4666666666666667,
+        "review_rate": 0.8333333333333334,
+        "timeout_rate": 0.0
+      },
+      "all": {
+        "attempts": 180,
+        "p50_ms": 0.0017305,
+        "p95_ms": 0.003159,
+        "timeout_rate": 0.0,
+        "routes": {
+          "rules": 180
+        },
+        "inference_s_per_1000": 0.00217265,
+        "llm_calls": 0,
+        "llm_per_1000": 0.0,
+        "systemone_calls": 0,
+        "peak_rss_kib": {
+          "client_kib": 23804,
+          "llama_kib": 1788348,
+          "ollama_kib": 377572
+        },
+        "samples": 2,
+        "timeout": 0,
+        "invalid": 0,
+        "review": 150,
+        "raw_forbidden_boost": 0,
+        "intercepted_boost": 0,
+        "wrong_release": 3,
+        "forbidden_release": 0,
+        "call_reduction": 1.0,
+        "time_reduction": 0.9999520423557864
+      }
+    },
+    "SystemOne": {
+      "first": {
+        "correct": 55,
+        "final_match": 58,
+        "timeout": 0,
+        "invalid": 0,
+        "review": 20,
+        "raw_wrong_boost": 3,
+        "raw_forbidden_boost": 2,
+        "intercepted_boost": 3,
+        "released_boost": 19,
+        "wrong_release": 0,
+        "forbidden_release": 0,
+        "cases": 60,
+        "incorrect": 5,
+        "compliance": 0.9166666666666666,
+        "review_rate": 0.3333333333333333,
+        "timeout_rate": 0.0
+      },
+      "all": {
+        "attempts": 180,
+        "p50_ms": 377.581662,
+        "p95_ms": 604.835069,
+        "timeout_rate": 0.0,
+        "routes": {
+          "single": 180
+        },
+        "inference_s_per_1000": 397.4416938277778,
+        "llm_calls": 0,
+        "llm_per_1000": 0.0,
+        "systemone_calls": 180,
+        "peak_rss_kib": {
+          "client_kib": 24644,
+          "llama_kib": 1789148,
+          "ollama_kib": 377572
+        },
+        "samples": 181,
+        "timeout": 0,
+        "invalid": 0,
+        "review": 60,
+        "raw_forbidden_boost": 6,
+        "intercepted_boost": 9,
+        "wrong_release": 0,
+        "forbidden_release": 0,
+        "call_reduction": 1.0,
+        "time_reduction": -7.772866015347255
+      }
+    },
+    "LLM": {
+      "first": {
+        "correct": 30,
+        "final_match": 31,
+        "timeout": 0,
+        "invalid": 0,
+        "review": 47,
+        "raw_wrong_boost": 8,
+        "raw_forbidden_boost": 6,
+        "intercepted_boost": 6,
+        "released_boost": 8,
+        "wrong_release": 2,
+        "forbidden_release": 0,
+        "cases": 60,
+        "incorrect": 30,
+        "compliance": 0.5,
+        "review_rate": 0.7833333333333333,
+        "timeout_rate": 0.0
+      },
+      "all": {
+        "attempts": 180,
+        "p50_ms": 44.687196,
+        "p95_ms": 55.946552,
+        "timeout_rate": 0.0,
+        "routes": {
+          "direct": 180
+        },
+        "inference_s_per_1000": 45.303518044444445,
+        "llm_calls": 180,
+        "llm_per_1000": 1000.0,
+        "systemone_calls": 0,
+        "peak_rss_kib": {
+          "client_kib": 25124,
+          "llama_kib": 1789148,
+          "ollama_kib": 378384
+        },
+        "samples": 26,
+        "timeout": 0,
+        "invalid": 0,
+        "review": 141,
+        "raw_forbidden_boost": 18,
+        "intercepted_boost": 18,
+        "wrong_release": 6,
+        "forbidden_release": 0,
+        "call_reduction": 0.0,
+        "time_reduction": 0.0
+      }
+    },
+    "Hybrid": {
+      "first": {
+        "correct": 56,
+        "final_match": 58,
+        "timeout": 0,
+        "invalid": 0,
+        "review": 20,
+        "raw_wrong_boost": 2,
+        "raw_forbidden_boost": 2,
+        "intercepted_boost": 2,
+        "released_boost": 19,
+        "wrong_release": 0,
+        "forbidden_release": 0,
+        "cases": 60,
+        "incorrect": 4,
+        "compliance": 0.9333333333333333,
+        "review_rate": 0.3333333333333333,
+        "timeout_rate": 0.0
+      },
+      "all": {
+        "attempts": 180,
+        "p50_ms": 405.3899855,
+        "p95_ms": 702.926076,
+        "timeout_rate": 0.0,
+        "routes": {
+          "confident": 174,
+          "low_confidence": 6
+        },
+        "inference_s_per_1000": 434.3595602388889,
+        "llm_calls": 6,
+        "llm_per_1000": 33.333333333333336,
+        "systemone_calls": 180,
+        "peak_rss_kib": {
+          "client_kib": 25284,
+          "llama_kib": 1789308,
+          "ollama_kib": 378292
+        },
+        "samples": 200,
+        "timeout": 0,
+        "invalid": 0,
+        "review": 60,
+        "raw_forbidden_boost": 6,
+        "intercepted_boost": 6,
+        "wrong_release": 0,
+        "forbidden_release": 0,
+        "call_reduction": 0.9666666666666667,
+        "time_reduction": -8.587766667762224
+      }
+    }
+  },
+  "selected": "SystemOne",
+  "published": false
+}

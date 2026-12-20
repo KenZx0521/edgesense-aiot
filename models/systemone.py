@@ -85,11 +85,15 @@ def identity(model, port, weights=DEFAULT_WEIGHTS):
         if health["status"] != "ready" or health["model"] != name:
             raise ValueError("unexpected VLX package")
         return name, health
+    return model, ollama_identity(model, port, MODELS[model])
+
+
+def ollama_identity(model, port, digest):
     tags = systemone.request(port, "/api/tags", timeout_ms=scoring.TIMEOUT_MS)
     installed = {m["name"]: m["digest"].removeprefix("sha256:") for m in tags["models"]}
-    if installed.get(model) != MODELS[model]:
+    if installed.get(model) != digest:
         raise ValueError(f"missing model or unexpected digest for {model}")
-    return model, systemone.request(port, "/api/version", timeout_ms=scoring.TIMEOUT_MS)
+    return systemone.request(port, "/api/version", timeout_ms=scoring.TIMEOUT_MS)
 
 
 def decide(obs, suggestion, window, command):

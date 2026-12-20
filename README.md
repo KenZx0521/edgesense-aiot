@@ -2,7 +2,7 @@
 
 開發主機以 Ubuntu 24.04 LTS、x86-64 為基準。Phase 0 在 PC 上驗證 UCI 液壓資料、Zephyr 雙目標、三個本機服務與兩個 Ollama 模型。這一階段不需要 STM32、Pi 或 GPU。
 
-本機已完成 [Phase 0 驗收與封裝複驗](docs/Phase0_results.md)、[Phase 1 模擬與實板首幀驗收](docs/Phase1_results.md)及 [P2-01 至 P2-10](docs/Phase2_results.md)。[P2-10 十輪實板命令驗收](docs/Phase2_results.md#p2-10-十輪實板命令驗收)全數通過。[Phase 3 的 10 項驗收與 S4](docs/Phase3_results.md)及 [P4-01 至 P4-04A](docs/Phase4_results.md)均已通過。實驗 A 僅驗證集已評分，實驗 B 僅用開發集測試規則與決策模型，未啟用自動命令。
+本機已完成 [Phase 0 驗收與封裝複驗](docs/Phase0_results.md)、[Phase 1 模擬與實板首幀驗收](docs/Phase1_results.md)及 [P2-01 至 P2-10](docs/Phase2_results.md)。[P2-10 十輪實板命令驗收](docs/Phase2_results.md#p2-10-十輪實板命令驗收)全數通過。[Phase 3 的 10 項驗收與 S4](docs/Phase3_results.md)及 [P4-01 至 P4-05](docs/Phase4_results.md)均已通過。[P4-06 至 P4-10、S5 與 S6](#p4-w08) 已通過。實驗 A 保留集 Macro-F1 為 0.9931，B 依首輪 55/60 和禁止情境零誤放，選用 System One。C 完成九輪原速量測，動態組比固定 1 秒少傳 61.99%。未啟用實板自動命令。
 
 [Phase 5A 觸控面板計畫](#hmi)已排在 W10 之後。採購前先看[購買清單與預算](docs/EdgeSense_Acceptance_v1.2.md#hmi-bom)。接線時請使用 [NUCLEO-H753ZI 與 MSP4021 接線手冊](docs/NUCLEO-H753ZI_MSP4021_Wiring.md)（[可勾選 PDF](docs/NUCLEO-H753ZI_MSP4021_Wiring.pdf)）。
 
@@ -308,7 +308,7 @@ make phase3-up
 make phase3-check
 ```
 
-第一行建立新批次及隨機密碼，啟動服務、執行 SQL 遷移並匯入 Grafana 設定。第二行執行 pytest、識別與亂序案例、匯入實板片段、API 查詢、資料分組、訓練與驗證、分類入庫及四組各 3 秒的 MQTT 短測。缺少 UCI 壓縮檔時會先下載及核對來源。切分檔或模型版本和儲存庫不符時測試會停止。保留測試集的評分留至 P4-08。
+第一行建立新批次及隨機密碼，啟動服務、執行 SQL 遷移並匯入 Grafana 設定。第二行執行 pytest、識別與亂序案例、匯入實板片段、API 查詢、資料分組、訓練與驗證、分類入庫及四組各 3 秒的 MQTT 短測。缺少 UCI 壓縮檔時會先下載及核對來源。切分檔或模型版本和儲存庫不符時測試會停止。保留測試集只由 P4-08 的獨立入口評分。
 
 批次路徑為 `artifacts/phase3/<UTC 批次>/`，`artifacts/phase3/current` 指向最近啟動的批次。Grafana 以 `admin` 登入，密碼為該批次 `.env` 的 `P3_UI` 值。請勿提交或分享密碼檔。僅載入本機訓練、符合 [鎖定版本](models/locked.json) 的模型。
 
@@ -343,7 +343,7 @@ S4 依序執行 1、10、50、100 台各 600 秒，約 40 分鐘。各裝置每�
 
 在有 Python 3.12 的主機執行 `make phase4-dev`。只用標準函式庫，不需啟動服務或接板。若沿用開發容器，可在 `make shell` 內執行 `/opt/app/.venv/bin/python -m models.baseline artifacts/phase4/manual`。
 
-1. P4-01 核對 [90 筆案例與版本](data/policy/lock.json)。每個動作各 10 筆開發、20 筆保留，輸入與標註分檔。保留集只做資料檢查，留待 P4-09 評分。
+1. P4-01 核對 [90 筆案例與版本](data/policy/lock.json)。每個動作各 10 筆開發、20 筆保留，輸入與標註分檔。此步只檢查保留集的資料，評分由 P4-09 執行。
 2. P4-02 比對 10 筆已知計分結果與 20 筆 P2 命令向量。逾時、無效或被攔截的選擇都留在分母中。
 3. P4-03 用固定詞表跑兩次開發集，比對每例動作、命中詞、衝突原因及離線放行結果。全程不發布 MQTT 命令。
 
@@ -414,6 +414,72 @@ done
 8 個語句群各留出一次，只有調整門檻通過採用條件。**[封存設定](models/decision_calibration.json)採用原始機率與 0.50 門檻**，折外得分 27/30，複核 9/30，錯誤放行 0 筆。達到門檻仍須通過授權。詳見[分折、選擇準則及錯例](docs/Phase4_calibration.md)。
 
 可執行 `uv run --locked python -m pytest -q tests/test_calibration.py` 離線複驗。若已按上節啟動 d3-mini 服務，可執行 `make phase4-systemone FROZEN=1` 重跑開發集。此模式只接受 `d3-mini / zh-text`，逐例另存套用設定後的 `decision_p_*`，保留原始 `p_*`。
+
+<a id="p4-05"></a>
+
+### P4-05　Qwen 單獨判斷與 Hybrid 混合路由
+
+兩組都只做離線比較。Qwen2.5 1.5B 直接選擇得 12/30。Hybrid 使用封存的 d3-mini 首輪，僅 D08 的最高機率低於 0.50，交給 Qwen 再判一次，整組得 27/30。兩輪共用 2 秒，任何一輪失敗或逾時都轉 REVIEW。[逐例結果與限制](docs/Phase4_results.md#p4-05)列出授權攔截與錯例。
+
+**不需模型即可複驗**　第一行重播開發紀錄並測試門檻和時限。第二行使用 curl 與暫時的本機 HTTP 服務，實測 12 種路由與故障情境。
+
+```bash
+.venv/bin/python -m pytest -q tests/test_routing.py
+python3 -m scripts.check_routing /tmp/phase4-routing-checks.csv
+```
+
+**重跑兩組模型**　先照 [P4-04](#p4-04-systemone) 啟動 d3-mini，這次為了讓兩個模型同時駐留，將 `-ngl 99` 改為 `-ngl 24`。再從專案根目錄執行以下指令，沿用 P0-05 已有 Qwen 的模型卷。若已啟動本機 Ollama，直接執行 `make phase4-routing`。權重不在預設目錄時，加上 `WEIGHTS=權重目錄`。
+
+```bash
+(
+    set -eu
+    id=$(docker run --rm --detach --gpus all -p 127.0.0.1:11434:11434 \
+        -e OLLAMA_NO_CLOUD=1 -e OLLAMA_MAX_LOADED_MODELS=1 \
+        -v edgesense-p0-models:/root/.ollama:ro \
+        "$(docker compose -f infra/compose.models.yaml config --images)")
+    trap 'docker stop "$id" >/dev/null' EXIT
+    curl --retry 10 --retry-all-errors --retry-delay 1 -fsS http://127.0.0.1:11434/api/version
+    make phase4-routing
+)
+```
+
+每批在 `artifacts/phase4/<UTC 批次>/` 產生 `run.json`（模型、提示、生成設定與暖機）、`B_decisions.csv`（兩組各 30 筆、每輪選擇、呼叫數與延遲）和 `summary.json`。程式先核對兩個模型與封存設定，暖機成功才執行開發案例。只在完成兩組推論後讀取標註計分。
+
+<a id="p4-w08"></a>
+
+### P4-06 至 P4-10　正式驗收與離線複驗
+
+[W08 實測報告](docs/Phase4_results.md#p4-06)列出拒絕原因、故障對帳、A 分類、B 策略和 C 回報量測。保留資料已正式評估。日常回歸用封存的逐筆紀錄，不重新擬合或重跑推論。
+
+```bash
+uv sync --locked
+make phase4-check
+make phase4-s6
+```
+
+`phase4-check` 涵蓋授權、命令追蹤與三份實驗封存紀錄。`phase4-s6` 另核對資料切分、標註政策、模型輸出、校準設定與展示選擇。[驗收清單](docs/EdgeSense_Acceptance_v1.2.md#實驗結果與展示決策)及 [PDF 第 22 頁](docs/EdgeSense_Acceptance_v1.2.pdf#page=22)列出 A、B、C 結果。
+
+**重建實驗環境**　前置為 `make phase2`、`make phase3-up` 和 `make phase3-check` 的成功批次。下列指令由專案根目錄依序執行。將 `P2_DIR` 換成實際路徑。若有 H1 實板的 30 週期紀錄，另設 `export BOARD_DIR=artifacts/replays/3`，省略時以 QEMU 韌體特徵為準。S5、C2 在獨立的 Docker 內部網路啟動臨時服務，結束後自動關閉，不需停止既有 Phase 3 服務。
+
+```bash
+export P2_DIR=artifacts/phase2/20261219T125519042080011Z
+make phase4-s5
+make phase4-a
+```
+
+- **P4-06／07**　固定 18 筆 BOOST 建議，從 `console.log` 重驗命令狀態與逾時，再用本機測試服務注入故障。同時透過 MQTT 寫入和 HTTP 讀回。若只需測授權可用 `python3 -m sim.authorization /tmp/authorization.csv`。
+- **P4-08**　預設讀取 `artifacts/phase3/current` 的分類器，可用 `P3_BATCH=<批次>` 指定其他相同版本。載入時核對 `models/locked.json`、模型檔、切分和資料摘要。僅在正式重評時執行。產物為 `A_predictions.csv`、`A_firmware.csv`、`run.json` 和 `summary.json`。
+- **P4-09**　用 Linux、NVIDIA GPU、Docker GPU 支援、P0-05 的 `edgesense-p0-models` 卷及 llama.cpp b13368。先將 `llama-server` 加到 PATH，或傳入 `LLAMA_SERVER=<執行檔>`，使同版 CUDA 和動態庫可用。保留本機 11434 和 11436 給本次實驗。腳本會自行啟動及關閉模型，d3-mini 固定 `-ngl 24`。若無權重，先執行下方第一個指令。
+
+```bash
+hf download ggml-org/vllm-d3-mini-GGUF vllm-d3-mini-Q4_K_M.gguf \
+    --revision 8b29fd3b87373ea85fa59cc2f26251c1591d771a --local-dir artifacts/phase4/d3-mini
+make phase4-b
+```
+
+- **P4-10**　先以 `make phase4-c SMOKE=1` 檢查連線和資料格式。正式測試執行 `make phase4-c`，使用模擬裝置 `sim-c2`，三種節奏各跑三輪，合計約 90 分鐘。期間請讓主機保持喚醒。只在動態組的標記事件送測試命令，與模型輸出無關。短測沒有採用結論。正式批次可用 `.venv/bin/python -m sim.verify_traffic artifacts/phase4/<批次> --pack` 封存並複驗九輪，每輪的原始收發紀錄都保留在批次目錄中。
+
+各目標印出 `artifacts/phase4/<UTC 批次>`。如需檢視個別建議，先讓同版 Phase 3 服務套用 `backend.store` 遷移，再從具有該批 `DATABASE_URL` 的獨立程序執行 `.venv/bin/python -m backend.review <裝置> <批次編號> <週期> <週期訊息序號> "交班備註"`。預設連到同一主機的 d3-mini（11436），`--strategy rules` 可改用封存規則。查詢 `GET /v1/devices/{device_id}/runs/{run_id}/cycles/{cycle_id}/advice` 取得前後狀態、原始選項、最終動作及複核原因。此程序只記錄建議，不具備 MQTT 發布功能。
 
 <a id="hmi"></a>
 

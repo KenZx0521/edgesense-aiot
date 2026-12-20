@@ -90,3 +90,46 @@ phase4-calibration: export OUT := artifacts/phase4/$(shell date -u +%Y%m%dT%H%M%
 phase4-calibration:
 	@echo "Evidence: $(OUT)"
 	python3 -m models.calibration "$(OUT)"
+
+.PHONY: phase4-routing
+phase4-routing: export OUT := artifacts/phase4/$(shell date -u +%Y%m%dT%H%M%S%NZ)
+phase4-routing:
+	@echo "Evidence: $(OUT)"
+	python3 -m models.routing "$(OUT)" $(if $(WEIGHTS),--weights "$(WEIGHTS)")
+
+.PHONY: phase4-s5
+phase4-s5: export OUT := artifacts/phase4/$(shell date -u +%Y%m%dT%H%M%S%NZ)
+phase4-s5:
+	@echo "Evidence: $(OUT)"
+	bash scripts/safety.sh
+
+.PHONY: phase4-a
+P4_PYTHON ?= .venv/bin/python
+phase4-a: export OUT := artifacts/phase4/$(shell date -u +%Y%m%dT%H%M%S%NZ)
+phase4-a:
+	@echo "Evidence: $(OUT)"
+	$(P4_PYTHON) -m models.holdout "$(OUT)" "artifacts/phase3/$${P3_BATCH:-$$(cat artifacts/phase3/current)}" \
+	    "$${P2_DIR:?set P2_DIR to a successful Phase 2 batch}" $(if $(BOARD_DIR),--board "$(BOARD_DIR)")
+
+.PHONY: phase4-b
+phase4-b: export OUT := artifacts/phase4/$(shell date -u +%Y%m%dT%H%M%S%NZ)
+phase4-b:
+	@echo "Evidence: $(OUT)"
+	bash scripts/comparison.sh
+
+.PHONY: phase4-c
+phase4-c: export OUT := artifacts/phase4/$(shell date -u +%Y%m%dT%H%M%S%NZ)
+phase4-c:
+	@echo "Evidence: $(OUT)"
+	bash scripts/traffic.sh
+
+.PHONY: phase4-check
+phase4-check:
+	$(P4_PYTHON) -m pytest -q tests/test_phase4*.py tests/test_authorization.py tests/test_holdout.py \
+	    tests/test_comparison.py tests/test_traffic.py tests/test_tracking.py tests/test_routing.py
+
+.PHONY: phase4-s6
+phase4-s6:
+	$(P4_PYTHON) -m pytest -q tests/test_split.py tests/test_policy.py tests/test_phase4*.py \
+	    tests/test_systemone.py tests/test_calibration.py tests/test_routing.py tests/test_holdout.py \
+	    tests/test_comparison.py tests/test_traffic.py

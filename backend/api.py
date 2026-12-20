@@ -89,3 +89,13 @@ def decision(cmd_id: str, device_id: str | None = None) -> Decision:
         return dict(**owner, command=next((r for r in rows if r["status"] == "sent"), None),
                     acks=[r for r in rows if r["status"] != "sent"],
                     model_version=None, scores=None, policy=None)
+
+
+@app.get("/v1/devices/{device_id}/runs/{run_id}/cycles/{cycle_id}/advice")
+def advice(device_id: str, run_id: int, cycle_id: int) -> list[dict]:
+    """Read offline suggestions and manual review reasons separately from sent commands."""
+    with connect() as db:
+        return db.execute("""SELECT a.advice_id, a.created_at, a.seq, a.record
+            FROM advice a JOIN events e USING(device_id,run_id,seq)
+            WHERE e.device_id=%s AND e.run_id=%s AND e.cycle_id=%s
+            ORDER BY a.created_at, a.advice_id""", (device_id, run_id, cycle_id)).fetchall()

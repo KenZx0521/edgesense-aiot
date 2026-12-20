@@ -1,0 +1,17 @@
+{
+  "version": "rf-70ded7e91220",
+  "archive": "24128aad2ee45eea7e6b63ebbd9992cdf25d0483a2cebefbfc13bc69079af1f2",
+  "python": "3.12.3",
+  "sklearn": "1.10.0",
+  "numpy": "2.5.5",
+  "sha256": {
+    "models/locked.json": "b9476f202f93ff39bb4550d3c4f28de4351e1ffcc67d40f0cb8bf39abcbe8e97",
+    "data/split.csv": "4034011af922a7781ee8a3be1fa8dbac49c0eba45ef6535c99b39f634fea1f99",
+    "data/split.json": "7392092606f1a8dc085a2cb297723d7c6c68886f47797ce0c13cb63e60dc8e6a",
+    "artifacts/phase2/20261219T125519042080011Z/console.log": "063cf3f2e0b99e141b0ed7e0dd90fe597981706f4d6ce0d8e13b9405795f62eb",
+    "models/holdout.py": "97fea1346f039b133fc6de24a70362ae8b7220466c30d46b14df631106541c67",
+    "models/experiment.py": "e2788ab864e6a85a8ac5cf5c36c628fed7392f8bd42284618c6075bbc101f853",
+    "replay/features.py": "9a708181ea3987ff0feed97e3fecf94c28d98cb15b6a9c1fcb4f37a452b585ee",
+    "artifacts/replays/3/features_diff.csv": "4580b96e18b9bb08410481b6108dc89ab1684c4fad5956c5b10fd373549d2dd5"
+  }
+}

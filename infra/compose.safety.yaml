@@ -1,0 +1,12 @@
+# Override Phase 3 only in a disposable S5 project. No host ports or persistent DB.
+services:
+  db:
+    volumes: !override
+      - ./phase3/init.sh:/docker-entrypoint-initdb.d/roles.sh:ro
+    tmpfs:
+      - /var/lib/postgresql/data
+  api:
+    ports: !reset []
+networks:
+  default:
+    internal: true

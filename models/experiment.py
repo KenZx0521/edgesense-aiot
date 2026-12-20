@@ -31,7 +31,11 @@ def save_json(path, value):
 
 def load_rows(part):
     if part not in ("train", "validation"):
-        raise ValueError("reserved data is sealed until P4-08")
+        raise ValueError("reserved data is sealed outside the P4-08 evaluator")
+    return _read_partition(part)
+
+
+def _read_partition(part):
     lock = json.loads(LOCK.read_text())
     if digest(SPLIT) != lock["split_sha256"] or digest(ARCHIVE) != lock["archive_sha256"]:
         raise ValueError("split or archive changed")

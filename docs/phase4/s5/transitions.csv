@@ -1,0 +1,6 @@
+probe,advice_id,received_seq,queried_during_inference,device_id,run_id,cycle_id,seq,raw,status,reason,final,elapsed_ms,published
+first_down,371db499-558e-4988-a177-6bc72c4cfab5,2,True,sim-001,7,1,1,,invalid,unavailable,REVIEW,14.013956,False
+first_slow,e26f82fa-9338-4940-9690-5d79579e808c,4,True,sim-001,7,2,3,,timeout,timeout,REVIEW,2002.664582,False
+bad_scores,0056b147-3686-4404-bea2-f979bb588f22,6,True,sim-001,7,3,5,BOOST,invalid,invalid_format,REVIEW,12.704974,False
+high,967e01f0-8edd-4fc4-acf8-7a27987372c1,8,True,sim-001,7,4,7,BOOST,ok,BOOST,BOOST,11.840491,False
+offline_during_inference,6a6564c6-7bee-4750-95f6-655561ccfe6a,10,True,sim-001,7,5,9,BOOST,blocked,offline,REVIEW,12.081098,False

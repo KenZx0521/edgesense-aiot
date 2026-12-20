@@ -1,0 +1,9 @@
+case,uptime_ms,active_run_id,last_complete_cycle,cycle_end_ms,cmd_id,run_id,cycle_id,action,interval_ms,duration_s,ttl_ms,expected,actual,report_interval_ms,restore_ms,remaining_ms,ack,passed
+first,63200,7,412,60000,c104,7,412,BOOST,1000,30,10000,apply,apply,1000,93200,30000,"{""cmd_id"":""c104"",""run_id"":7,""status"":""applied"",""interval_ms"":1000,""uptime_ms"":63200}",True
+retry,65200,7,412,60000,c104,7,412,BOOST,1000,30,10000,replay,replay,1000,93200,28000,"{""cmd_id"":""c104"",""run_id"":7,""status"":""applied"",""interval_ms"":1000,""uptime_ms"":63200}",True
+conflict,66200,7,412,60000,c105,7,412,BOOST,1000,30,10000,reject,reject,1000,93200,27000,"{""cmd_id"":""c105"",""run_id"":7,""status"":""rejected"",""interval_ms"":1000,""uptime_ms"":66200}",True
+changed_payload,67200,7,412,60000,c104,7,412,BOOST,1000,60,10000,reject,reject,1000,93200,26000,"{""cmd_id"":""c104"",""run_id"":7,""status"":""rejected"",""interval_ms"":1000,""uptime_ms"":67200}",True
+late_retry,70001,7,412,60000,c104,7,412,BOOST,1000,30,10000,replay,replay,1000,93200,23199,"{""cmd_id"":""c104"",""run_id"":7,""status"":""applied"",""interval_ms"":1000,""uptime_ms"":63200}",True
+before_restore,93199,7,412,60000,c104,7,412,BOOST,1000,30,10000,replay,replay,1000,93200,1,"{""cmd_id"":""c104"",""run_id"":7,""status"":""applied"",""interval_ms"":1000,""uptime_ms"":63200}",True
+restored,93200,7,412,60000,c104,7,412,BOOST,1000,30,10000,replay,replay,5000,93200,0,"{""cmd_id"":""c104"",""run_id"":7,""status"":""applied"",""interval_ms"":1000,""uptime_ms"":63200}",True
+after_restore,94000,7,412,60000,c105,7,412,BOOST,1000,30,10000,reject,reject,5000,93200,0,"{""cmd_id"":""c105"",""run_id"":7,""status"":""rejected"",""interval_ms"":5000,""uptime_ms"":94000}",True
