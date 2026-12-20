@@ -2,7 +2,7 @@
 
 開發主機以 Ubuntu 24.04 LTS、x86-64 為基準。Phase 0 在 PC 上驗證 UCI 液壓資料、Zephyr 雙目標、三個本機服務與兩個 Ollama 模型。這一階段不需要 STM32、Pi 或 GPU。
 
-本機已完成 [Phase 0 驗收與封裝複驗](docs/Phase0_results.md)、[Phase 1 模擬與實板首幀驗收](docs/Phase1_results.md)及 [P2-01 至 P2-10](docs/Phase2_results.md)。[P2-10 十輪實板命令驗收](docs/Phase2_results.md#p2-10-十輪實板命令驗收)全數通過。[Phase 3 的 10 項驗收與 S4](docs/Phase3_results.md)及 [P4-01 至 P4-03](docs/Phase4_results.md)均已通過。實驗 A 僅驗證集已評分，實驗 B 僅用開發集測試規則，未啟用自動命令。
+本機已完成 [Phase 0 驗收與封裝複驗](docs/Phase0_results.md)、[Phase 1 模擬與實板首幀驗收](docs/Phase1_results.md)及 [P2-01 至 P2-10](docs/Phase2_results.md)。[P2-10 十輪實板命令驗收](docs/Phase2_results.md#p2-10-十輪實板命令驗收)全數通過。[Phase 3 的 10 項驗收與 S4](docs/Phase3_results.md)及 [P4-01 至 P4-04](docs/Phase4_results.md)均已通過。實驗 A 僅驗證集已評分，實驗 B 僅用開發集測試規則與決策模型，未啟用自動命令。
 
 ## 第一次使用
 
@@ -346,6 +346,62 @@ S4 依序執行 1、10、50、100 台各 600 秒，約 40 分鐘。各裝置每�
 3. P4-03 用固定詞表跑兩次開發集，比對每例動作、命中詞、衝突原因及離線放行結果。全程不發布 MQTT 命令。
 
 `make phase4-dev` 的輸出在 `artifacts/phase4/<UTC 批次>/`。查看 `summary.json`、`B_decisions.csv` 及 `B_repeat.csv`。計分範例、重跑結果及限制見 [Phase 4 驗收報告](docs/Phase4_results.md)。
+
+<a id="p4-04-systemone"></a>
+
+### P4-04　System One 零樣本三選一
+
+**後續比較基準為 d3-mini 4B**，使用 Q4_K_M、中文敘述（`zh-text`）、未校準的選項機率、0.80 門檻及 2 秒時限。開發集原始符合 27/30，通過門檻和授權後得 20/30。[P4-04A](docs/EdgeSense_Acceptance_v1.2.md#p4-04a) 將另外評估機率校準與門檻。規則仍是正式上線策略的比較基準。
+
+用 Python 3.12 和 curl 在主機執行，無需 MQTT 或實板。[下載、啟動與自動清理範例](docs/Phase4_candidates.md#重現一次比較)使用暫存權重。已有權重時，從專案根目錄啟動以下本機服務，於另一終端執行 `make phase4-systemone`。若權重放在別處，調整檔案路徑並傳入 `WEIGHTS=權重目錄`。程式會核對本機檔案 SHA-256 及服務別名，請確保服務載入同一檔案。
+
+```bash
+llama-server --offline --no-ui --host 127.0.0.1 --port 11436 --no-mmproj \
+    -m artifacts/phase4/d3-mini/vllm-d3-mini-Q4_K_M.gguf -a d3-mini \
+    -c 1024 -b 1024 -ub 1024 -np 1 -ngl 99
+```
+
+**重現初輪 D1 對照**　共用 P0-05 的 Ollama 模型卷與 `127.0.0.1:11434`。以下是本次 GPU 測法，CPU 主機可省略 `--gpus all`，計時需分開報告。
+
+```bash
+docker run --rm --detach --name edgesense-p404-ollama --gpus all \
+    -p 127.0.0.1:11434:11434 -e OLLAMA_NO_CLOUD=1 -e OLLAMA_MAX_LOADED_MODELS=1 \
+    -v edgesense-p0-models:/root/.ollama \
+    "$(docker compose -f infra/compose.models.yaml config --images)"
+curl --retry 10 --retry-all-errors --retry-delay 1 -fsS http://127.0.0.1:11434/api/version
+make phase4-systemone MODEL=d1-omni:600m
+# 選用 D1 3B 做對照。第一次需下載權重。
+docker exec edgesense-p404-ollama ollama pull d1:3b
+make phase4-systemone MODEL=d1:3b
+docker stop edgesense-p404-ollama
+```
+
+每輪只跑 30 筆開發資料。d3-mini 預設 `PROMPT=zh-text`，將觀測欄位轉成中文敘述。D1 和 VLX 預設 `PROMPT=zh`，使用中文政策與 JSON 狀態。`PROMPT=en` 改用英文政策。三者保留原始交班備註，均不提供標註示範。每批 `artifacts/phase4/<UTC 批次>/` 包含 `run.json`（模型摘要、政策、題目、暖機）、`B_decisions.csv`（逐例機率、原始與最終動作、延遲、原因）及 `summary.json`。模型版本不符會中止。服務未啟動時整輪轉複核並以非零狀態退出，避免當成有效實驗。
+
+**選用 VLX-Decide-1.0-2B**　使用[發行方的本機服務](https://huggingface.co/omlab/VLX-Decide-1.0-2B/tree/087c95c6144e99f07c0e7dfa62b179bef91a24b4)。先釋出 GPU。以下是本次獨立 CUDA 環境的建立方式，不會改動專案的 Python 依賴。模型約 4.5 GB，另需 PyTorch 與 CUDA 套件空間。
+
+```bash
+envdir=/tmp/edgesense-vlx311
+weights=artifacts/phase4/vlx-087c95c
+uv venv --python 3.11 "$envdir"
+uv pip install --python "$envdir/bin/python" --index https://download.pytorch.org/whl/cu128 \
+    torch==2.11.0+cu128 torchvision==0.26.0+cu128
+uv pip install --python "$envdir/bin/python" transformers==5.17.0 accelerate==1.16.0 \
+    einops pillow opencv-python-headless
+"$envdir/bin/hf" download omlab/VLX-Decide-1.0-2B \
+    --revision 087c95c6144e99f07c0e7dfa62b179bef91a24b4 --local-dir "$weights"
+"$envdir/bin/python" -m scripts.serve_vlx "$weights"
+```
+
+若本機已有上述環境及權重，設定兩個路徑後直接執行最後一行。啟動器會先核對清單及 Python 原始碼，服務再核對所有權重。看到 `Listening` 後，在另一個終端機於儲存庫根目錄執行以下指令。測完回到服務終端按 Ctrl+C。
+
+```bash
+for prompt in zh en zh-text; do
+    make phase4-systemone MODEL=VLX-Decide-1.0-2B PROMPT="$prompt"
+done
+```
+
+[初輪開發結果](docs/Phase4_results.md#p4-04)列出三種模型的原始符合數、門檻後得分與誤放。[以 VLX 為基準的八個候選模型](docs/Phase4_candidates.md)另列 d3、D1 2B、H2O 與 Chinese Decision 的比較及重現步驟。可用 `uv run --locked python -m pytest -q tests/test_systemone.py tests/test_decision_candidates.py` 離線複驗。
 
 ## 帶到另一台電腦
 

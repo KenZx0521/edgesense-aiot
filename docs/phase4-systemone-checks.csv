@@ -1,0 +1,7 @@
+probe,raw,top_probability,elapsed_ms,status,failure,boost_forbidden,final
+below,BOOST,0.79,8.602,low_probability,low_probability,,REVIEW
+equal,BOOST,0.8,7.549,ok,,,BOOST
+equal_offline,BOOST,0.8,14.67,blocked,,offline,REVIEW
+malformed,,,13.208,invalid,invalid_format,,REVIEW
+slow,,,2008.604,timeout,timeout,,REVIEW
+stopped,,,7.669,invalid,unavailable,,REVIEW

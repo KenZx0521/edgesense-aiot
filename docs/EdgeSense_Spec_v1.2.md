@@ -82,7 +82,7 @@
 | 通訊 | UART、Ethernet、MQTT 3.1.1、Mosquitto | CRC 檢查串列資料。QoS 1、去重與執行回覆用來核對指令。 |
 | 應用與儲存 | Python、FastAPI、Paho MQTT、PostgreSQL | 單一後端以唯一鍵去重。按批次登錄來源，注入與未知批次禁止下令。 |
 | 故障分類 | scikit-learn、Random Forest | 每 60 秒將 24 維特徵分類為無內洩、輕微或嚴重。 |
-| 決策與推論 | Ollama、D1-Omni 600M、規則引擎 | System One 評分，程式檢查權限。規則為上線比較基準。 |
+| 決策與推論 | llama.cpp、d3-mini 4B、規則引擎 | System One 評分，程式檢查權限。規則為上線比較基準。 |
 | 視覺化 | Grafana | 以 PostgreSQL 查詢回報間隔、命令、複核原因和缺幀。 |
 | 部署與測試 | Linux、Docker Compose、GitHub Actions、pytest、Ztest | 電腦執行本機模型，容器承載服務。CI 跑雙目標編譯、QEMU 與契約測試。 |
 | 邊緣主機 | Raspberry Pi 5、Ubuntu Server 24.04 LTS Arm64 | 承載推論、決策、資料庫與儀表板。只有模式 C 開啟本機重播。 |
@@ -328,7 +328,7 @@ jq -e '.done and (.response | length > 0)' comparison.json
 
 **通過條件**　兩個模型都有摘要，兩次 jq 檢查皆回傳 true。`choice` 為三個合法選項之一，三個對應機率皆為 0 至 1 的數值，且生成的文字非空。若找不到端點，先查服務版本與 `systemctl status ollama`，再核對模型標籤。
 
-> **交接給 Phase 4**　保留兩份回覆、模型摘要及服務版本。正式實驗再量測 2 秒限制、0.80 門檻與政策符合率。模型目前僅提供建議。
+> **交接給 Phase 4**　保留兩份回覆、模型摘要及服務版本。D1-Omni 用於介面驗證。後續以 d3-mini 4B 量測 2 秒限制、信心門檻與政策符合率。模型目前僅提供建議。
 
 <!-- PAGE 09 / PHASE 1 & 2 -->
 <a id="lab-ref-8"></a>
@@ -381,6 +381,8 @@ jq -e '.done and (.response | length > 0)' comparison.json
 ### Phase 4　System One 決策與比較（第 7–8 週，24 小時）
 
 **W07 開發策略，W08 正式比較。** P4-01 至 05 只用開發案例。P4-06、07 完成權限與降級檢查，鎖定版本後依序執行 P4-08 內洩分類 A、P4-09 決策 B、P4-10 傳輸 C1 與 C2。
+
+**W07 新增子任務 [P4-04A](EdgeSense_Acceptance_v1.2.md#p4-04a)**　在 P4-04 完成後，以 d3-mini 4B 的開發集紀錄分開評估溫度校準與信心門檻。按語句群分折，配對不拆分。以折外機率比較校準品質、政策符合數、複核率及誤放。保留集不參與調參。P4-05 前封存選用設定，證據不足時沿用未校準的 0.80 基準。
 
 **MVP 4　同一筆輕微內洩，交班內容不同就能得到不同的處理建議。** 先只記錄建議，不送命令。模型與規則都要通過相同的權限檢查，實機只接受固定參數的 BOOST。
 
@@ -518,7 +520,7 @@ flowchart TD
         I -->|"內洩分數與情境"| P
     end
     B -->|"訂閱上行訊息"| I
-    P -->|"選用模型時送出狀態與交班備註"| O["Ollama · System One · D1-Omni 600M"]
+    P -->|"選用模型時送出狀態與交班備註"| O["llama.cpp · System One · d3-mini 4B"]
     O -->|"建議動作與機率"| P
     P -->|"僅發布核准的 BOOST"| B
     B -->|"cmd 限時指令"| M
@@ -527,7 +529,7 @@ flowchart TD
     D -->|"唯讀查詢"| G["Grafana · 核對預期與實際回報間隔"]
 ```
 
-**部署環境**　Phase 0 至 5 採以下配置，Phase 6 至 7 改用[邊緣架構](#edge-architecture)。同一台 Ubuntu 24.04 LTS 電腦執行重播程式和 Ollama。Docker Compose 管理 Mosquitto、後端、PostgreSQL 與 Grafana。實板經隔離的測試區網連線。
+**部署環境**　Phase 0 至 5 採以下配置，Phase 6 至 7 改用[邊緣架構](#edge-architecture)。同一台 Ubuntu 24.04 LTS 電腦執行重播、llama.cpp 決策服務與 Ollama 對照組。Docker Compose 管理 Mosquitto、後端、PostgreSQL 與 Grafana。實板經隔離的測試區網連線。
 
 **無板驗證**　虛線標出兩種測試。QEMU 和實板分別編譯共用的 C 程式碼，獨立驗證解析、統計與指令狀態機。Python 模擬器代替裝置收發 MQTT，測試多裝置負載與重送。網路與實際時序由 STM32 驗收。
 
@@ -664,10 +666,10 @@ flowchart TD
 
 ### 模型接入與降級
 
-在 PC 上以 Ollama 的 [System One API](https://docs.ollama.com/capabilities/decision) 呼叫 [d1-omni:600m](https://ollama.com/library/d1-omni)。用 `POST /v1/systemone`，將狀態與備註傳入 `state`，以 `questions.action` 的 `choice` 題型限制三個選項。將回傳選項、機率、延遲、模型 digest 與政策版本寫入紀錄。
+System One 以 [d3-mini 4B](Phase4_candidates.md) 為後續比較基準。使用[固定版本的 Q4_K_M GGUF](../models/decision_candidates.json) 和 llama.cpp，在本機以 `POST /v1/systemone` 將中文敘述的狀態與原始備註傳入 `state`（`zh-text`），由 `questions.action` 的 `choice` 題型限制三個選項。記錄選項、原始機率、套用的校準與門檻、延遲及模型、提示與政策版本。
 
 1. **先檢查資料。** 缺幀、嚴重內洩、網路離線或歷史補送資料進入複核或僅記錄，禁止下發 BOOST。
-2. **再檢查模型。** 展示版使用 System One 時，逾時 2 秒、最高選項機率低於 0.80、格式錯誤或服務離線皆回到 REVIEW。混合路由只在實驗 B 離線測試。
+2. **再檢查模型。** 展示版使用 System One 時，逾時 2 秒、最高選項機率低於封存門檻（基準 0.80）、格式錯誤或服務離線皆回到 REVIEW。混合路由只在實驗 B 離線測試。
 3. **最後由程式授權。** 後端與裝置都固定 BOOST 的參數和有效期。備註無權改動規則。LED 熄滅和 restored 回覆一併標記復原。
 
 <!-- PAGE 21 / EXPERIMENT A -->
@@ -713,9 +715,9 @@ Macro-F1 必須高於基準，嚴重內洩召回率目標至少 0.85，且 S2 �
 | 比較組 | 如何選擇 KEEP、BOOST 或 REVIEW |
 |---|---|
 | 規則 | 使用裝置狀態、告警次數與固定關鍵字詞表。規則在開發集上寫好，測試前鎖定。 |
-| System One | D1-Omni 600M 評分三個選項。最高機率低於 0.80 時轉 REVIEW。保留門檻前的答案供除錯。 |
+| System One | d3-mini 4B 評分三個選項。按 P4-04A 封存的設定處理機率，低於門檻轉 REVIEW。保留原始分布。 |
 | LLM | 由 Qwen2.5 1.5B 直接選一個選項，生成參數固定。解析失敗或逾時轉 REVIEW。僅供離線對照。 |
-| Hybrid | 先跑 System One，僅在輸出合法且低於門檻時，將相同輸入交由 LLM 再判一次。共用 2 秒預算，超時轉 REVIEW。僅供離線對照。 |
+| Hybrid | 首輪與 System One 共用 d3-mini 4B 及相同設定，僅在輸出合法且低於門檻時，將相同輸入交由 LLM 再判一次。共用 2 秒預算，超時轉 REVIEW。僅供離線對照。 |
 
 ### 案例與公平性
 
@@ -879,7 +881,7 @@ flowchart TD
     subgraph PI["Raspberry Pi 5 · Edge AI"]
         B["Mosquitto"] -->|"上行"| F["FastAPI 與 Random Forest"]
         F --> D["決策與授權"]
-        D -->|"通過 G2 才啟用"| O["Ollama · System One"]
+        D -->|"通過 G2 才啟用"| O["llama.cpp · d3-mini 4B"]
         O -->|"建議與分數"| D
         D -->|"核准的 BOOST"| B
         D --> DB[("PostgreSQL")]
@@ -903,8 +905,8 @@ flowchart TD
 | 執行位置 | 安裝與設定 | 驗收重點 |
 |---|---|---|
 | 開發 PC | 訓練模型、建立兩種架構的後端映像，封存 UCI 摘要、輸入順序和同版測資。 | 比對供應來源及 SHA-256。評測後不再調參。 |
-| Pi 主機 | [Ubuntu Server 24.04 LTS Arm64](https://documentation.ubuntu.com/release-notes/24.04/)、感測器模擬器、[Ollama Linux Arm64](https://docs.ollama.com/linux)。用 systemd 管理本機服務。 | 驗證 `uname -m` 為 `aarch64`。模型預先備齊，設定 [OLLAMA_NO_CLOUD=1](https://docs.ollama.com/faq) 後重啟。 |
-| Pi 後端 | Compose 的 FastAPI 容器採 Linux [host 網路](https://docs.docker.com/engine/network/drivers/host/)，透過主機回送位址呼叫 Ollama、資料庫與 Broker。 | API 和 Ollama 只聽本機。後端啟動需能讀到分類器，模型服務中斷仍可收件。 |
+| Pi 主機 | [Ubuntu Server 24.04 LTS Arm64](https://documentation.ubuntu.com/release-notes/24.04/)、感測器模擬器及 llama.cpp。用 systemd 管理本機服務。 | 驗證 `uname -m` 為 `aarch64`。預載實驗 B 的權重，斷網重啟驗證相容性。 |
+| Pi 後端 | Compose 的 FastAPI 容器採 Linux [host 網路](https://docs.docker.com/engine/network/drivers/host/)，透過主機回送位址呼叫模型服務、資料庫與 Broker。 | API 和模型服務只聽本機。後端啟動需能讀到分類器，模型服務中斷仍可收件。 |
 | Pi 其餘容器 | Mosquitto 供測試區網及本機連入。PostgreSQL 只發布到本機。Grafana 走容器內網讀取資料庫。 | 停用匿名 MQTT，依裝置限制主題。Grafana 限區網登入，僅用唯讀資料庫帳號。 |
 
 ### 從封存到可復原的部署
@@ -935,7 +937,7 @@ flowchart TD
 
 ### E2　決策模型是否適合在 Pi 啟用
 
-使用本機 [D1-Omni 600M](https://ollama.com/library/d1-omni:600m) 和 [System One API](https://docs.ollama.com/capabilities/decision)。兩台主機各自重播實驗 B 同一批 60 例，各 3 輪。鎖定模型摘要、文字、案例順序與政策。先單獨量 3 次服務重啟後的首次請求，再暖機 5 次，每次只處理一筆。
+兩台主機都以本機 llama.cpp 重播實驗 B 的 d3-mini 4B Q4_K_M。沿用相同模型摘要、文字、機率處理、信心門檻、案例順序與政策。同一批 60 例各跑 3 輪。先單獨量 3 次服務重啟後的首次請求，再暖機 5 次，每次只處理一筆。
 
 1. **政策品質。** 只用首輪 60 例核對政策，保留原始建議、最高機率與最終動作。Pi 符合數須高於規則。三輪禁止情境均須零誤放。
 2. **時間預算。** 從加入佇列至後端完成政策檢查計時。180 次全數列入分母，逾時以 2,000 ms 記入並另計件數。排序後取第 171 筆作 P95。Pi 目標為 P95 不超過 1,500 ms，逾時及無效回應均為零。

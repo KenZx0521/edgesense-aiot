@@ -76,3 +76,10 @@ phase4-dev: export OUT := artifacts/phase4/$(shell date -u +%Y%m%dT%H%M%S%NZ)
 phase4-dev:
 	@echo "Evidence: $(OUT)"
 	python3 -m models.baseline "$(OUT)"
+
+.PHONY: phase4-systemone
+phase4-systemone: export OUT := artifacts/phase4/$(shell date -u +%Y%m%dT%H%M%S%NZ)
+phase4-systemone:
+	@echo "Evidence: $(OUT)"
+	python3 -m models.systemone "$(OUT)" $(if $(MODEL),--model "$(MODEL)") \
+	    $(if $(PROMPT),--prompt "$(PROMPT)") $(if $(WEIGHTS),--weights "$(WEIGHTS)")

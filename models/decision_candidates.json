@@ -1,0 +1,70 @@
+{
+  "d3-mini": {
+    "repo": "ggml-org/vllm-d3-mini-GGUF",
+    "revision": "8b29fd3b87373ea85fa59cc2f26251c1591d771a",
+    "file": "vllm-d3-mini-Q4_K_M.gguf",
+    "sha256": "1e5e5a87dd6903b6d8585331eee94a2f01d5069e369b143e1dceb9de51ba2902",
+    "bytes": 3707523584
+  },
+  "d3-nano": {
+    "repo": "ggml-org/vllm-d3-nano-GGUF",
+    "revision": "f2256dfaff5b8337e8bf67ca064aeef18ee14a79",
+    "file": "vllm-d3-nano-Q8_0.gguf",
+    "sha256": "a4d7563d9622a4c34cc7276a3381c3e27a25bbf8d4c0f5ee2f1404fc89ce2ab9",
+    "bytes": 2552358496
+  },
+  "d1-2b": {
+    "repo": "LiquidAI/d1-2B-GGUF",
+    "revision": "929bede74eacc1f46df9785207e979717818c639",
+    "file": "d1-2B-Q8_0.gguf",
+    "sha256": "21ae6d9eb6cbb9f5817786b95f3b08f9ea307abef91acc7726ce852c4d7fa687",
+    "bytes": 1846242048
+  },
+  "h2o-lightning-4b": {
+    "repo": "h2oai/h2o-lightning-4b-gguf",
+    "revision": "7b02f9d44f34355cdcc7388704154f546aa5dedd",
+    "file": "h2o-lightning-4b-Q4_K_M.gguf",
+    "sha256": "5a2c555d7222bc1465fd3282abbcda7540f39f90facabe80dcc44c6e22bd48e4",
+    "bytes": 2708809024
+  },
+  "chinese-decision-0.8b": {
+    "repo": "quincyqiang/chinese-decision-0.8b-gguf",
+    "revision": "890ffc6791c383107614f21b30f41669b8adb117",
+    "file": "chinese-decision-0.8b-Q8_0.gguf",
+    "sha256": "6a71cc35bd83f8b050499567faec59e9ae05778b75b1e2119d27d45b80f7e68b",
+    "bytes": 811843936,
+    "files_sha256": {
+      "decision_config.json": "16d0c18ccac5707c7dd26f05f5021583ac6edf558f6885c0fc748975ae9339a8",
+      "tokenizer.json": "a5cd9732badce41de57e6efce8302930ded1c1188c5f81feb2bd6c24c4a1941f"
+    }
+  },
+  "chinese-decision-2b": {
+    "repo": "quincyqiang/chinese-decision-2b-gguf",
+    "revision": "2357aa9aad05cbd87bcfc11a1b74e5705e3b5bbc",
+    "file": "chinese-decision-2b-Q8_0.gguf",
+    "sha256": "4f902f73781f87cc8388617bc7e2e99eb14fdeb8551f7ebb48ffbde69394cc02",
+    "bytes": 2012012800,
+    "files_sha256": {
+      "decision_config.json": "7e5dacec4c914dfb13c6582d23f423272a24bc631788d591f6585a5a7f16b7d9",
+      "tokenizer.json": "a5cd9732badce41de57e6efce8302930ded1c1188c5f81feb2bd6c24c4a1941f"
+    }
+  },
+  "chinese-decision-4b": {
+    "repo": "quincyqiang/chinese-decision-4b-gguf",
+    "revision": "4a516d6e5a279ab7f2b0ca57b3b32ae97df7e3ab",
+    "file": "chinese-decision-4b-Q8_0.gguf",
+    "sha256": "0cffa8f69f1e0a108cfd06641bde67c0a075a018da726ad6e2ec64eb0a9d4b0a",
+    "bytes": 4482402784,
+    "files_sha256": {
+      "decision_config.json": "4566e713e88f6e78dcc7e965afb1e602916476e82256e17a2bd5c48028eb01e2",
+      "tokenizer.json": "a5cd9732badce41de57e6efce8302930ded1c1188c5f81feb2bd6c24c4a1941f"
+    }
+  },
+  "d3-flash": {
+    "repo": "ggml-org/vllm-d3-flash-GGUF",
+    "revision": "1307737011b75c2d1f389243484296d9d6c54a4f",
+    "file": "vllm-d3-flash-Q4_K_M.gguf",
+    "sha256": "b8753da41b5170a884528940e4403d1a6bdef78de674f11b22358aeceea7750f",
+    "bytes": 6603024896
+  }
+}
