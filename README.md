@@ -4,7 +4,7 @@
 
 本機已完成 [Phase 0 驗收與封裝複驗](docs/Phase0_results.md)、[Phase 1 模擬與實板首幀驗收](docs/Phase1_results.md)及 [P2-01 至 P2-10](docs/Phase2_results.md)。[P2-10 十輪實板命令驗收](docs/Phase2_results.md#p2-10-十輪實板命令驗收)全數通過。[Phase 3 的 10 項驗收與 S4](docs/Phase3_results.md)及 [P4-01 至 P4-04A](docs/Phase4_results.md)均已通過。實驗 A 僅驗證集已評分，實驗 B 僅用開發集測試規則與決策模型，未啟用自動命令。
 
-[Phase 5A 觸控面板計畫](#hmi)已排在 W10 之後。採購前先看[模組選型與接線圖](docs/EdgeSense_Spec_v1.2.md#hmi-wiring)。
+[Phase 5A 觸控面板計畫](#hmi)已排在 W10 之後。採購前先看[購買清單與預算](docs/EdgeSense_Acceptance_v1.2.md#hmi-bom)及[接線圖](docs/EdgeSense_Spec_v1.2.md#hmi-wiring)。
 
 ## 第一次使用
 
@@ -421,6 +421,8 @@ done
 
 首選 [3.2 吋 MSP3218 觸控版](https://www.lcdwiki.com/3.2inch_SPI_Module_ILI9341_SKU%3AMSP3218)，備案為 [2.8 吋 MSP2807](https://www.lcdwiki.com/2.8inch_SPI_Module_ILI9341_SKU%3AMSP2807)。兩者均須核對 ILI9341、XPT2046、四線 SPI、3.3 V 邏輯及 14 針腳位。尚未購買或實測。現行韌體未啟用面板，原有建置指令維持不變。
 
+**[面板購買清單](docs/EdgeSense_Acceptance_v1.2.md#hmi-bom)**　按 Nucleo 上側母座、面板已焊公針估算，需 1 片 MSP3218、13 條公母線、2 條公公線及 1 片 170 孔麵包板。以面板 US$12.20、配線 NT$85 和試算匯率 32 計，約 NT$475，未含工具、運費與稅費。萬用表及支援資料直通的 USB 電流表可借用。詳見[規格 PDF 第 51 頁](docs/EdgeSense_Spec_v1.2.pdf#page=51)及[可勾選的驗收 PDF 第 39 頁](docs/EdgeSense_Acceptance_v1.2.pdf#page=39)。
+
 W10 封存基準後插入四週，每週 12 小時。保留 W11 起的週碼，後續日曆順延四週。含 TinyML 共 26 週、122 項、312 小時，Phase 8 另計。
 
 | 週次 | 任務 | 現場驗收 |
@@ -434,7 +436,7 @@ W10 封存基準後插入四週，每週 12 小時。保留 W11 起的週碼，�
 
 ![NUCLEO-H753ZI 與 MSP3218 共用 SPI1，D10 選螢幕、D7 選觸控](docs/pictures/EdgeSense_HMI_Wiring.png)
 
-[向量接線圖](docs/pictures/EdgeSense_HMI_Wiring.svg) · [規格與逐腳表](docs/EdgeSense_Spec_v1.2.md#hmi) · [開發及驗收清單](docs/EdgeSense_Acceptance_v1.2.md#hmi) · [規格 PDF 第 47–50 頁](docs/EdgeSense_Spec_v1.2.pdf#page=47) · [驗收 PDF 第 34–38 頁](docs/EdgeSense_Acceptance_v1.2.pdf#page=34)
+[向量接線圖](docs/pictures/EdgeSense_HMI_Wiring.svg) · [規格與逐腳表](docs/EdgeSense_Spec_v1.2.md#hmi) · [開發及驗收清單](docs/EdgeSense_Acceptance_v1.2.md#hmi) · [規格 PDF 第 47–51 頁](docs/EdgeSense_Spec_v1.2.pdf#page=47) · [驗收 PDF 第 34–39 頁](docs/EdgeSense_Acceptance_v1.2.pdf#page=34)
 
 ## 帶到另一台電腦
 

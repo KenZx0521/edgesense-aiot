@@ -12,6 +12,8 @@ HARDWARE = {
     "STM32 開發板": "board", "USB 資料線": "usb", "RJ45 網路線": "ethernet",
     "主機 1 台": "pi5", "電源 1 組": "psu", "散熱 1 組": "cooling",
     "儲存媒體 1 份": "storage", "區網與線材": "lan", "串列資料線": "vcp",
+    "觸控螢幕": "hmi_panel", "公母杜邦線": "hmi_mf", "公公杜邦線": "hmi_mm",
+    "免焊麵包板": "hmi_breadboard", "萬用表": "hmi_meter", "USB 電流表": "hmi_usb_meter",
 }
 
 

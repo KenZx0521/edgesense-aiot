@@ -30,9 +30,9 @@ NUCLEO-H753ZI 版。主線 90 項、216 小時，Phase 5A 加 12 項、48 小時
 
 **雙格式同步**　每項驗收通過後，在本頁記錄實測結果並打勾，同步勾選[同版 PDF](EdgeSense_Acceptance_v1.2.pdf) 的對應項目。可在專案根目錄執行 `python3 scripts/sync_acceptance.py --write`，依 Markdown 更新 PDF 勾選框。提交前執行 `python3 scripts/sync_acceptance.py` 核對兩份清單。工具需安裝 PyMuPDF。
 
-[逐週實驗時程](#lab-weeks)　[Phase 5A 開發任務](#hmi)　[面板接線圖](#hmi-wiring)　[Phase 8 選配實驗](#lab-optional)　[Phase 9 開發任務](#week-18)　[T1 至 T5 表單](#tform)
+[逐週實驗時程](#lab-weeks)　[Phase 5A 開發任務](#hmi)　[面板接線圖](#hmi-wiring)　[面板購買清單](#hmi-bom)　[Phase 8 選配實驗](#lab-optional)　[Phase 9 開發任務](#week-18)　[T1 至 T5 表單](#tform)
 
-點此查看第 2 頁實驗時程。第 26 頁列 Phase 8 選配。第 27–30 頁執行 TinyML 任務，第 31 頁填 T1 至 T5。第 32、33 頁為兩批採購與接線。第 34–37 頁是 Phase 5A，每週三項，第 38 頁是面板接線圖。
+點此查看第 2 頁實驗時程。第 26 頁列 Phase 8 選配。第 27–30 頁執行 TinyML 任務，第 31 頁填 T1 至 T5。第 32、33 頁為兩批採購與接線。第 34–37 頁是 Phase 5A，每週三項，第 38 頁是面板接線圖，第 39 頁是購買清單。
 
 無板指 PC 測試，實板指 STM32，Pi 指閘道。混合需 PC、STM32 與 Pi，雙板只需 STM32 與 Pi。覆核以紀錄為準。
 
@@ -1499,6 +1499,8 @@ Phase 7 完成後依設備選做，獨立估時，不影響 Phase 9 開始。8A 
 
 **第 2 週前備妥 NUCLEO-H753ZI 與 USB 資料線**，供 P1-10 接收第一幀。第 3 週 P2-05 開始測試 MQTT，再接上網路線。已有合用的線材可直接勾選，缺少的品項可合併下單。
 
+[Phase 5A 面板購買清單](#hmi-bom)另列面板、跳線、分接配件與量測工具，沿用本批開發板與線材。
+
 ### B1　先確認電腦接孔，USB 線只選一條
 
 | 備妥 | 品項與數量 | 規格與購買連結 | 參考單價 |
@@ -1555,7 +1557,7 @@ Phase 7 完成後依設備選做，獨立估時，不影響 Phase 9 開始。8A 
 
 ## Phase 5A　STM32 觸控監控面板（48 小時）
 
-W10 封存 PC 基準後插入 A1–A4。每週 12 小時，完成後接 W11。尚未購買面板或進行實測。依[規格附錄 D](EdgeSense_Spec_v1.2.md#hmi)與[接線圖](#hmi-wiring)執行。每批證據放在 `artifacts/phase5a/<UTC 批次>/`，記錄韌體版本、板號、模組版次與資料來源。實測前各框留白。
+W10 封存 PC 基準後插入 A1–A4。每週 12 小時，完成後接 W11。尚未購買面板或進行實測。先核對[購買清單](#hmi-bom)，再依[規格附錄 D](EdgeSense_Spec_v1.2.md#hmi)與[接線圖](#hmi-wiring)執行。每批證據放在 `artifacts/phase5a/<UTC 批次>/`，記錄韌體版本、板號、模組版次與資料來源。實測前各框留白。
 
 <a id="hmi-a1"></a>
 
@@ -1673,7 +1675,7 @@ W10 封存 PC 基準後插入 A1–A4。每週 12 小時，完成後接 W11。�
 
 ## Phase 5A　採購及上電前核對
 
-首選 3.2 吋 MSP3218，確認為 14 針四線 SPI、ILI9341 和 XPT2046 觸控版。準備短跳線和兩處分接。備案 2.8 吋 MSP2807 需另核電路與校正。詳見[逐腳接線表與官方資料](EdgeSense_Spec_v1.2.md#hmi-wiring)及[向量圖](pictures/EdgeSense_HMI_Wiring.svg)。
+首選 3.2 吋 MSP3218，確認為 14 針四線 SPI、ILI9341 和 XPT2046 觸控版。依[購買清單](#hmi-bom)準備短跳線和兩處分接。備案 2.8 吋 MSP2807 需另核電路與校正。詳見[逐腳接線表與官方資料](EdgeSense_Spec_v1.2.md#hmi-wiring)及[向量圖](pictures/EdgeSense_HMI_Wiring.svg)。
 
 ![3.2 吋 MSP3218 觸控版與 NUCLEO-H753ZI 的 14 針對照圖](pictures/EdgeSense_HMI_Wiring.png)
 
@@ -1682,3 +1684,37 @@ W10 封存 PC 基準後插入 A1–A4。每週 12 小時，完成後接 W11。�
 3. CN1 USB 預設供電枚舉成功後，開發板和外設合計上限 500 mA。先估用量再上電，量全亮、觸控及網路負載。過流或重啟即斷電。先驗色條，再校正，最後聯測。
 
 [回到 HMI-01](#hmi-a1) · [回到時程](#lab-weeks)
+
+<a id="hmi-bom"></a>
+
+## D5　Phase 5A 觸控面板購買清單
+
+**HMI-01 前備妥。** 以 [NUCLEO-H753ZI 上側 ST Zio 母座](https://www.st.com/resource/en/user_manual/um2407-stm32h7-nucleo144-boards-mb1364-stmicroelectronics.pdf#page=38)和已焊 2.54 mm 單排公針的 MSP3218 為準。已有相符配件或可借用的工具即可勾選。只選一種尺寸，備案不重複採購。
+
+### 面板與配線
+
+| 備妥 | 品項與用量 | 下單規格與參考賣場 | 參考金額 |
+|---|---|---|---:|
+| □ | 觸控螢幕<br>1 片 | [Siqma SQ8237 · MSP3218](https://store.siqma.com/msp3218-tft-touch.html)　3.2 吋，320 × 240，ILI9341、XPT2046、四線 SPI、3.3 V 邏輯。先確認 14 針 J2 已焊公針。 | US$12.20 |
+| □ | 公母杜邦線<br>實用 13 條 | [今華 2420000087760](https://jin-hua.com.tw/page/product/show.aspx?lang=TW&num=40391)　2.54 mm，10 cm，40 條裝 1 包。9 條直連，4 條從麵包板接至模組。 | NT$35 |
+| □ | 公公杜邦線<br>實用 2 條 | [今華 2420000065416](https://jin-hua.com.tw/page/product/show.aspx?lang=TW&num=28980)　2.54 mm，10 cm，20 條裝 1 包。從 D11、D13 各接 1 條到麵包板。 | NT$20 |
+| □ | 免焊麵包板<br>1 片 | [今華 2080000004886](https://jin-hua.com.tw/page/product/show.aspx?lang=TW&num=11953)　170 孔即可。需兩組彼此絕緣、每組至少三孔互通的接點。已有合適分接器可沿用。 | NT$30 |
+
+**線數核對**　直連 J2 的 1、2、3、4、5、8、11、13、14 腳。第一組分接 D11 → 6、12，第二組分接 D13 → 7、10。J2 第 9 腳及獨立 SD 排針留空。斷電量導通，兩組不可相通。依[接線圖](#hmi-wiring)核對供電。
+
+### 驗收工具與可沿用品
+
+| 備妥 | 品項與用量 | 借用或採購條件 |
+|---|---|---|
+| □ | 萬用表<br>1 台 | 能測導通與直流電壓。斷電檢查分接、J1 與短路，上電後核對電壓。 |
+| □ | USB 電流表<br>1 台或等效儀器 | 依主機選 USB-A 或 USB-C，須直通資料並保留 ST-LINK VCP。驗收峰值需足夠取樣率，一般慢速電表只記穩態。 |
+
+沿用開發板、CN1 資料線和 RJ45 網路線。首版不使用面板的 microSD 卡槽。已焊排針的版本無須另購烙鐵。觸控筆可選，若兩個片選在復位期間浮接，再依實測各加一顆上拉電阻。
+
+### 預算與下單確認
+
+- **首選**　線材及麵包板共 NT$85。加 1 片 MSP3218，按試算匯率 US$1 兌 NT$32，商品合計約 **NT$475**。已有配線及分接器時只需面板。
+- **備案**　[Siqma SQ8239 · MSP2807](https://store.siqma.com/msp2807-tft-touch.html) 為 2.8 吋，單價 US$8.60，該頁標示至少 2 片。按 2 片加配線約 **NT$635**。只需 1 片可另找單片賣場。換版後重核供電、腳序及校正。
+- **計價範圍**　2026-12-20 查價，匯率只供估算。工具、運費、稅費及匯差另計，與附錄 B 首批 NT$2,000 分開。結帳前核對配送地、到貨日、起購量與實付總額。
+
+> **給賣家的確認訊息**　請提供實際出貨板背照，確認是 MSP3218 觸控版，含 XPT2046、已焊 14 針公排、U1 穩壓器、J1 斷開，VCC 可接 5 V，LED 可用 3.3 V 控制。若 J1 短接，禁止依本圖接 5 V。
