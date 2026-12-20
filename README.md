@@ -4,6 +4,8 @@
 
 本機已完成 [Phase 0 驗收與封裝複驗](docs/Phase0_results.md)、[Phase 1 模擬與實板首幀驗收](docs/Phase1_results.md)及 [P2-01 至 P2-10](docs/Phase2_results.md)。[P2-10 十輪實板命令驗收](docs/Phase2_results.md#p2-10-十輪實板命令驗收)全數通過。[Phase 3 的 10 項驗收與 S4](docs/Phase3_results.md)及 [P4-01 至 P4-04A](docs/Phase4_results.md)均已通過。實驗 A 僅驗證集已評分，實驗 B 僅用開發集測試規則與決策模型，未啟用自動命令。
 
+[Phase 5A 觸控面板計畫](#hmi)已排在 W10 之後。採購前先看[模組選型與接線圖](docs/EdgeSense_Spec_v1.2.md#hmi-wiring)。
+
 ## 第一次使用
 
 ### 1. 安裝 Ubuntu 24.04 主機套件
@@ -412,6 +414,27 @@ done
 8 個語句群各留出一次，只有調整門檻通過採用條件。**[封存設定](models/decision_calibration.json)採用原始機率與 0.50 門檻**，折外得分 27/30，複核 9/30，錯誤放行 0 筆。達到門檻仍須通過授權。詳見[分折、選擇準則及錯例](docs/Phase4_calibration.md)。
 
 可執行 `uv run --locked python -m pytest -q tests/test_calibration.py` 離線複驗。若已按上節啟動 d3-mini 服務，可執行 `make phase4-systemone FROZEN=1` 重跑開發集。此模式只接受 `d3-mini / zh-text`，逐例另存套用設定後的 `decision_p_*`，保留原始 `p_*`。
+
+<a id="hmi"></a>
+
+## Phase 5A　STM32 觸控監控面板（規劃中）
+
+首選 [3.2 吋 MSP3218 觸控版](https://www.lcdwiki.com/3.2inch_SPI_Module_ILI9341_SKU%3AMSP3218)，備案為 [2.8 吋 MSP2807](https://www.lcdwiki.com/2.8inch_SPI_Module_ILI9341_SKU%3AMSP2807)。兩者均須核對 ILI9341、XPT2046、四線 SPI、3.3 V 邏輯及 14 針腳位。尚未購買或實測。現行韌體未啟用面板，原有建置指令維持不變。
+
+W10 封存基準後插入四週，每週 12 小時。保留 W11 起的週碼，後續日曆順延四週。含 TinyML 共 26 週、122 項、312 小時，Phase 8 另計。
+
+| 週次 | 任務 | 現場驗收 |
+|---|---|---|
+| [A1](docs/EdgeSense_Acceptance_v1.2.md#hmi-a1) | HMI-01 至 03 | 核對供電與接線，測色條、方向與五點觸控 |
+| [A2](docs/EdgeSense_Acceptance_v1.2.md#hmi-a2) | HMI-04 至 06 | 六通道每秒均值、60 秒趨勢、BOOST 倒數及復原 |
+| [A3](docs/EdgeSense_Acceptance_v1.2.md#hmi-a3) | HMI-07 至 09 | 後端分類、建議與實際命令分開顯示，觸控可提交複核 |
+| [A4](docs/EdgeSense_Acceptance_v1.2.md#hmi-a4) | HMI-10 至 12 | 拔網路線、停 UART、資源量測、回歸與無面板回退 |
+
+**接線圖僅適用於確認有穩壓器、J1 斷開的 MSP3218。** 先斷電核對板號、跳線與針腳。5 V 僅供 VCC，背光控制與邏輯均為 3.3 V。D11 使用 PB5，PA7 保留給 Ethernet。網路中斷時，只有 UART 仍在重播才會繼續更新感測值。
+
+![NUCLEO-H753ZI 與 MSP3218 共用 SPI1，D10 選螢幕、D7 選觸控](docs/pictures/EdgeSense_HMI_Wiring.png)
+
+[向量接線圖](docs/pictures/EdgeSense_HMI_Wiring.svg) · [規格與逐腳表](docs/EdgeSense_Spec_v1.2.md#hmi) · [開發及驗收清單](docs/EdgeSense_Acceptance_v1.2.md#hmi) · [規格 PDF 第 47–50 頁](docs/EdgeSense_Spec_v1.2.pdf#page=47) · [驗收 PDF 第 34–38 頁](docs/EdgeSense_Acceptance_v1.2.pdf#page=34)
 
 ## 帶到另一台電腦
 
