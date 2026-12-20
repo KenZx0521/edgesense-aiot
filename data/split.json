@@ -1,0 +1,55 @@
+{
+  "seed": 20261220,
+  "block": 30,
+  "tolerance": 0.0001,
+  "near_pairs": [],
+  "splits": {
+    "train": {
+      "rows": 1320,
+      "groups": 44,
+      "classes": [
+        732,
+        296,
+        292
+      ],
+      "ratios": [
+        0.5545454545454546,
+        0.22424242424242424,
+        0.22121212121212122
+      ],
+      "missing_classes": []
+    },
+    "validation": {
+      "rows": 450,
+      "groups": 15,
+      "classes": [
+        247,
+        96,
+        107
+      ],
+      "ratios": [
+        0.5488888888888889,
+        0.21333333333333335,
+        0.23777777777777778
+      ],
+      "missing_classes": []
+    },
+    "test": {
+      "rows": 435,
+      "groups": 15,
+      "classes": [
+        242,
+        100,
+        93
+      ],
+      "ratios": [
+        0.5563218390804597,
+        0.22988505747126436,
+        0.21379310344827587
+      ],
+      "missing_classes": []
+    }
+  },
+  "archive_sha256": "24128aad2ee45eea7e6b63ebbd9992cdf25d0483a2cebefbfc13bc69079af1f2",
+  "split_sha256": "4034011af922a7781ee8a3be1fa8dbac49c0eba45ef6535c99b39f634fea1f99"
+}

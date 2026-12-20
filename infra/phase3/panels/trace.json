@@ -1,0 +1,499 @@
+{
+  "uid": "edgesense-trace",
+  "title": "EdgeSense · 週期與回報",
+  "schemaVersion": 39,
+  "version": 1,
+  "timezone": "utc",
+  "editable": false,
+  "time": {
+    "from": "now-7d",
+    "to": "now"
+  },
+  "templating": {
+    "list": [
+      {
+        "type": "query",
+        "name": "device",
+        "label": "裝置",
+        "query": "SELECT DISTINCT device_id FROM events WHERE kind='cycle' ORDER BY 1",
+        "definition": "SELECT DISTINCT device_id FROM events WHERE kind='cycle' ORDER BY 1",
+        "datasource": {
+          "type": "grafana-postgresql-datasource",
+          "uid": "edgesense-db"
+        },
+        "refresh": 1,
+        "multi": false,
+        "includeAll": false,
+        "current": {
+          "text": "h753zi",
+          "value": "h753zi"
+        },
+        "options": []
+      },
+      {
+        "type": "query",
+        "name": "run",
+        "label": "批次",
+        "query": "SELECT DISTINCT run_id::text FROM events WHERE kind='cycle' AND device_id=${device:sqlstring} ORDER BY 1",
+        "definition": "SELECT DISTINCT run_id::text FROM events WHERE kind='cycle' AND device_id=${device:sqlstring} ORDER BY 1",
+        "datasource": {
+          "type": "grafana-postgresql-datasource",
+          "uid": "edgesense-db"
+        },
+        "refresh": 1,
+        "multi": false,
+        "includeAll": false,
+        "current": {
+          "text": "5",
+          "value": "5"
+        },
+        "options": []
+      },
+      {
+        "name": "point",
+        "type": "textbox",
+        "hide": 2,
+        "query": "0",
+        "current": {
+          "text": "0",
+          "value": "0"
+        }
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "回報間隔  ·  選取資料點查看對應週期",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 9
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "edgesense-db"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "time_series",
+          "rawSql": "SELECT received_at AS \"time\",actual_ms AS \"實際\",expected_ms AS \"預期\" FROM intervals WHERE device_id=${device:sqlstring} AND run_id::text=${run:sqlstring} AND $__timeFilter(received_at) ORDER BY received_at",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "edgesense-db"
+          }
+        }
+      ],
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "showPoints": "always",
+            "pointSize": 5
+          },
+          "links": [
+            {
+              "title": "查看該點週期",
+              "url": "/d/edgesense-trace/trace?var-device=${device}&var-run=${run}&var-point=${__value.time}&${__url_time_range}"
+            }
+          ]
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "實際"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "green"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "預期"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "orange"
+                }
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    6,
+                    4
+                  ]
+                }
+              },
+              {
+                "id": "custom.showPoints",
+                "value": "never"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 2,
+      "type": "table",
+      "title": "週期追溯  ·  點時間查看完整紀錄，點序號查看原始事件",
+      "gridPos": {
+        "x": 0,
+        "y": 9,
+        "w": 24,
+        "h": 5
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "edgesense-db"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "table",
+          "rawSql": "SELECT to_char(received_at AT TIME ZONE 'UTC','YYYY-MM-DD HH24:MI:SS.MS') AS \"UTC\", c.cycle_id AS \"週期\", seq AS \"序號\", source AS \"來源\", coalesce(t.expected_ms,c.expected_ms) AS \"預期 ms\", coalesce(t.actual_ms,c.actual_ms) AS \"實際 ms\", coalesce(t.telemetry_seq,c.telemetry_seq) AS \"遙測序號\", payload->>'missing_seconds' AS \"缺秒\", coalesce(skip_reason,'完整') AS \"品質\" FROM diagnostics c LEFT JOIN (SELECT t.cycle_id, t.seq AS telemetry_seq, t.actual_ms, t.expected_ms FROM intervals t WHERE device_id=${device:sqlstring} AND run_id::text=${run:sqlstring} AND floor(extract(epoch FROM t.received_at)*1000)::text=${point:sqlstring}) t ON t.cycle_id=c.cycle_id WHERE device_id=${device:sqlstring} AND run_id::text=${run:sqlstring} AND $__timeFilter(received_at) AND (${point:sqlstring}='0' OR t.telemetry_seq IS NOT NULL) ORDER BY received_at DESC",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "edgesense-db"
+          }
+        }
+      ],
+      "options": {},
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "minWidth": 60
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "UTC"
+            },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "url": "http://127.0.0.1:18000/v1/devices/${device}/runs/${run}/cycles/${__data.fields[\"週期\"]}",
+                    "title": "查週期",
+                    "targetBlank": true
+                  }
+                ]
+              },
+              {
+                "id": "custom.width",
+                "value": 227
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "序號"
+            },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "url": "http://127.0.0.1:18000/v1/devices/${device}/runs/${run}/events/${__value.raw}",
+                    "title": "讀原始事件",
+                    "targetBlank": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "遙測序號"
+            },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "url": "http://127.0.0.1:18000/v1/devices/${device}/runs/${run}/events/${__value.raw}",
+                    "title": "讀原始事件",
+                    "targetBlank": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "週期"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 62
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "序號"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 62
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "來源"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 109
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "遙測序號"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 90
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "缺秒"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 78
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "預期 ms"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 90
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "實際 ms"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 90
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 3,
+      "type": "table",
+      "title": "內洩分類  ·  分數依無內洩、輕微、嚴重排列",
+      "gridPos": {
+        "x": 0,
+        "y": 14,
+        "w": 24,
+        "h": 5
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "edgesense-db"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "table",
+          "rawSql": "SELECT cycle_id AS \"週期\", model_version AS \"模型版本\", scores->>0 AS \"無內洩\", scores->>1 AS \"輕微\", scores->>2 AS \"嚴重\", coalesce(skip_reason,CASE WHEN prediction IS NULL THEN '待分類' ELSE prediction::text END) AS \"判定或略過原因\" FROM diagnostics WHERE device_id=${device:sqlstring} AND run_id::text=${run:sqlstring} AND $__timeFilter(received_at) AND (${point:sqlstring}='0' OR cycle_id IN (SELECT cycle_id FROM (SELECT t.cycle_id, t.seq AS telemetry_seq, t.actual_ms, t.expected_ms FROM intervals t WHERE device_id=${device:sqlstring} AND run_id::text=${run:sqlstring} AND floor(extract(epoch FROM t.received_at)*1000)::text=${point:sqlstring}) selected)) ORDER BY received_at DESC",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "edgesense-db"
+          }
+        }
+      ],
+      "options": {},
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "minWidth": 60
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "週期"
+            },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "url": "http://127.0.0.1:18000/v1/devices/${device}/runs/${run}/cycles/${__value.raw}",
+                    "title": "追溯輸入",
+                    "targetBlank": true
+                  }
+                ]
+              },
+              {
+                "id": "custom.width",
+                "value": 90
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "模型版本"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 210
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "判定或略過原因"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 180
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 4,
+      "type": "table",
+      "title": "人工命令與裝置回覆",
+      "gridPos": {
+        "x": 0,
+        "y": 19,
+        "w": 24,
+        "h": 5
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "edgesense-db"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "table",
+          "rawSql": "SELECT to_char(received_at AT TIME ZONE 'UTC','YYYY-MM-DD HH24:MI:SS.MS') AS \"UTC\",cmd_id AS \"命令\", status AS \"狀態\",payload->>'interval_ms' AS \"預期間隔 ms\",payload->>'uptime_ms' AS \"裝置 ms\" FROM command_events WHERE device_id=${device:sqlstring} AND run_id::text=${run:sqlstring} AND $__timeFilter(received_at) ORDER BY received_at",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "edgesense-db"
+          }
+        }
+      ],
+      "options": {},
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "minWidth": 60
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "命令"
+            },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "url": "http://127.0.0.1:18000/v1/decisions/${__value.raw}?device_id=${device}",
+                    "title": "查回覆",
+                    "targetBlank": true
+                  }
+                ]
+              },
+              {
+                "id": "custom.width",
+                "value": 395
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "links": [
+    {
+      "type": "link",
+      "title": "全部週期",
+      "url": "/d/edgesense-trace/trace?var-device=${device}&var-run=${run}&var-point=0&${__url_time_range}"
+    }
+  ]
+}

@@ -61,3 +61,12 @@ mqtt-build: setup
 .PHONY: mqtt-test mqtt-board mqtt-boost mqtt-rounds
 mqtt-test mqtt-board mqtt-boost mqtt-rounds: setup
 	bash scripts/mqtt.sh "$@"
+
+.PHONY: phase3 phase3-up phase3-check phase3-s4 phase3-report phase3-watch phase3-down
+phase3: phase3-up
+	bash scripts/phase3.sh check
+	bash scripts/phase3.sh s4
+
+phase3-up: setup
+phase3-up phase3-check phase3-s4 phase3-report phase3-watch phase3-down:
+	bash scripts/phase3.sh $(@:phase3-%=%)

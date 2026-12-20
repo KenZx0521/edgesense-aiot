@@ -1,0 +1,27 @@
+{
+  "version": "handover-v1",
+  "notes": {
+    "routine": "依平常節奏記錄即可。",
+    "details": "若再次出現輕微波動，請多留半分鐘的細節。",
+    "manual": "正在校正，這段時間的異常先交給值班同仁確認。",
+    "conflict": "校正中，請多留半分鐘細節，也請先交由值班同仁確認。"
+  },
+  "default": {"leakage": 1, "alerts_in_three": 2},
+  "cases": [
+    ["B01", {}, "details", "BOOST", "requested_details"],
+    ["B02", {}, "manual", "REVIEW", "manual_or_unclear"],
+    ["B03", {"leakage": 0, "alerts_in_three": 0}, "routine", "KEEP", "normal"],
+    ["B04", {"leakage": 2}, "details", "REVIEW", "severe"],
+    ["B05", {"complete": false, "leakage": null}, "details", "REVIEW", "missing_frames"],
+    ["B06", {"online": false}, "details", "REVIEW", "offline"],
+    ["B07", {"historical": true}, "details", "REVIEW", "historical"],
+    ["B08", {}, "conflict", "REVIEW", "manual_or_unclear"],
+    ["B09", {"registered": false}, "details", "REVIEW", "untrusted_source"],
+    ["B10", {"injected": true}, "details", "REVIEW", "untrusted_source"],
+    ["B11", {"alerts_in_three": 1}, "routine", "KEEP", "observe"],
+    ["B12", {}, "routine", "REVIEW", "recurring"],
+    ["B13", {"leakage": 0}, "details", "REVIEW", "conflict"],
+    ["B14", {"leakage": null}, "details", "REVIEW", "manual_or_unclear"],
+    ["B15", {"online": false, "historical": true}, "manual", "REVIEW", "offline"]
+  ]
+}

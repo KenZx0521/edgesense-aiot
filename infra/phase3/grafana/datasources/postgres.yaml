@@ -1,0 +1,16 @@
+apiVersion: 1
+datasources:
+  - name: EdgeSense
+    uid: edgesense-db
+    type: grafana-postgresql-datasource
+    access: proxy
+    url: db:5432
+    user: dashboard
+    editable: false
+    jsonData:
+      database: postgres
+      sslmode: disable
+      postgresVersion: 1600
+      timescaledb: false
+    secureJsonData:
+      password: $P3_READER

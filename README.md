@@ -2,7 +2,7 @@
 
 開發主機以 Ubuntu 24.04 LTS、x86-64 為基準。Phase 0 在 PC 上驗證 UCI 液壓資料、Zephyr 雙目標、三個本機服務與兩個 Ollama 模型。這一階段不需要 STM32、Pi 或 GPU。
 
-本機已完成 [Phase 0 驗收與封裝複驗](docs/Phase0_results.md)、[Phase 1 模擬與實板首幀驗收](docs/Phase1_results.md)及 [P2-01 至 P2-10](docs/Phase2_results.md)。[P2-10 十輪實板命令驗收](docs/Phase2_results.md#p2-10-十輪實板命令驗收)全數通過，下一項為 P3-01 建立可追溯的資料紀錄。
+本機已完成 [Phase 0 驗收與封裝複驗](docs/Phase0_results.md)、[Phase 1 模擬與實板首幀驗收](docs/Phase1_results.md)及 [P2-01 至 P2-10](docs/Phase2_results.md)。[P2-10 十輪實板命令驗收](docs/Phase2_results.md#p2-10-十輪實板命令驗收)全數通過。[Phase 3 的 10 項驗收與 S4](docs/Phase3_results.md)均已通過。實驗 A 僅驗證集已評分，未啟用自動命令。
 
 ## 第一次使用
 
@@ -294,6 +294,48 @@ python3 -m replay.verify_commands artifacts/phase2/20261219T123431989976729Z
 `commands.jsonl` 每次發布保留原始命令、送出時間與 PUBACK 的封包編號及收件時間。`messages.jsonl` 保留裝置回報與 MQTT DUP 旗標。驗證程式核對 660 份 UART 收據、11 個完整週期的特徵和每筆遙測均值。重送前後必須各有一份相同的 `applied`，Broker 的重複投遞不能充當第二份回覆。
 
 通過後產生 `rounds.csv` 十輪量測表及 `rounds_summary.json` 完整間隔清單。逐輪沿用 P2-08 的板端時間與 LED 讀回標準，核對升頻中位數 0.9–1.1 秒、29–31 秒後復原及復原後兩個完整 5 秒間隔。任一輪失敗，保留該批紀錄並換新編號重跑十輪。
+
+## Phase 3 後端、儀表板與分類
+
+本階段使用 Python MQTT 模擬裝置和 [Phase 2 實板錄製節錄](tests/vectors/phase3-board.jsonl)。不必接板，沒有命令發布帳號。PostgreSQL、Mosquitto 只在 Compose 網路內服務，Grafana 與 FastAPI 分別綁定主機回送位址 13000、18000。啟動前確認兩個埠可用。
+
+### 建立展示與重跑驗收
+
+```bash
+make phase3-up
+make phase3-check
+```
+
+第一行建立新批次及隨機密碼，啟動服務、執行 SQL 遷移並匯入 Grafana 設定。第二行執行 pytest、識別與亂序案例、匯入實板片段、API 查詢、資料分組、訓練與驗證、分類入庫及四組各 3 秒的 MQTT 短測。缺少 UCI 壓縮檔時會先下載及核對來源。切分檔或模型版本和儲存庫不符時測試會停止。保留測試集的評分留至 P4-08。
+
+批次路徑為 `artifacts/phase3/<UTC 批次>/`，`artifacts/phase3/current` 指向最近啟動的批次。Grafana 以 `admin` 登入，密碼為該批次 `.env` 的 `P3_UI` 值。請勿提交或分享密碼檔。僅載入本機訓練、符合 [鎖定版本](models/locked.json) 的模型。
+
+- [最新裝置狀態](http://127.0.0.1:18000/)預設為 `h753zi`。可改查 `demo-01`，或用未知裝置測試清空畫面。
+- [Grafana 實板缺幀與完整週期](http://127.0.0.1:13000/d/edgesense-trace/trace?var-device=h753zi&var-run=5&var-point=0&from=1797669000000&to=1797669180000)可點選圖上資料點，再選「查看該點週期」。點 UTC 時間查看分類和特徵，點序號查看原始事件。切換批次前按「全部週期」清除時間點篩選。
+- [模擬重送](http://127.0.0.1:13000/d/edgesense-trace/trace?var-device=demo-01&var-run=301&var-point=0&from=1797669000000&to=1797669180000)與[實板升頻和復原](http://127.0.0.1:13000/d/edgesense-trace/trace?var-device=h753zi&var-run=9&var-point=0&from=1797684240000&to=1797684420000)使用固定錄製時段。
+- 如主機已有 Node.js、`playwright-core` 與相容的 Chromium，可執行 `node scripts/phase3-screen.cjs`，自動操作上述三個驗收資料點並保存截圖。實測畫面見 [P3-06](docs/Phase3_results.md#p3-06)。
+
+[FastAPI 文件](http://127.0.0.1:18000/docs)與批次內的 `openapi.json` 提供欄位契約。下列端點都只接受 GET，找不到識別碼回傳 404。
+
+| 查詢 | 範例 |
+| --- | --- |
+| 最新即時遙測、預期間隔與待補範圍 | [裝置 h753zi](http://127.0.0.1:18000/v1/devices/h753zi/latest) |
+| 週期特徵、分數、版本、近期告警或略過原因 | [批次 5 週期 2](http://127.0.0.1:18000/v1/devices/h753zi/runs/5/cycles/2) |
+| 原始訊息與收到時間 | [批次 5 序號 53](http://127.0.0.1:18000/v1/devices/h753zi/runs/5/events/53) |
+| 人工命令與去重回覆，選填 `device_id` 可限制裝置 | [批次 9 第一輪](http://127.0.0.1:18000/v1/decisions/p210-afef759551204f509ef3fa356931f1a8?device_id=h753zi) |
+
+訂閱端在 PostgreSQL 提交後才確認有效訊息。批次登錄決定來源及先後順序。歷史資料只入庫，未登錄批次不更新最新狀態。分類獨立於 MQTT 收件，每次最多處理 32 個待分類週期。`make phase3-check` 會執行一次，持續處理新週期可在另一個終端執行 `make phase3-watch`。
+
+### S4 正式測試與對帳
+
+```bash
+make phase3-s4
+make phase3-report
+```
+
+S4 依序執行 1、10、50、100 台各 600 秒，約 40 分鐘。各裝置每秒一筆，末組另送 600 筆已標記重送。完成時自動對帳，第二行可單獨從檔案重建報告。以 `S4_TRIAL=<子目錄名>` 指定舊測試，預設讀取最新一次。每次正式測試在 `s4/` 建立獨立子目錄，內含四組的預定清單、實送與入庫時間、資源、逐筆延遲、各裝置差異及彙總 `report.json`。短測另存於 `smoke/`。
+
+從全新環境一次跑完以上服務、短測與正式 S4 可執行 `make phase3`。測完以 `make phase3-down` 停止該批服務並保留資料卷。重新開啟舊批次請用 `make phase3-up P3_BATCH=<UTC 批次>`。詳細實測與限制見 [Phase 3 驗收報告](docs/Phase3_results.md)。
 
 ## 帶到另一台電腦
 

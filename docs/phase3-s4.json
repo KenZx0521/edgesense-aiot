@@ -1,0 +1,166 @@
+[
+  {
+    "passed": true,
+    "run": 491661449,
+    "devices": 1,
+    "seconds": 600,
+    "elapsed": 600.000360108,
+    "unique": 600,
+    "sends": 600,
+    "resends": 0,
+    "stored": 600,
+    "received": 600,
+    "received_per_second": 1.0,
+    "loss_rate": 0.0,
+    "missing": [],
+    "extra": [],
+    "duplicates": [],
+    "missing_receipts": [],
+    "extra_receipts": [],
+    "send_commit_ms": {
+      "n": 600,
+      "p50": 3.656621,
+      "p95": 12.8067047,
+      "maximum": 204.254057
+    },
+    "ingest_ms": {
+      "n": 600,
+      "p50": 3.2545565,
+      "p95": 12.350316849999997,
+      "maximum": 203.725135
+    },
+    "send_lag_ms": {
+      "n": 600,
+      "p50": 0.372186,
+      "p95": 0.58015445,
+      "maximum": 7.779064
+    },
+    "cpu_mean": 2.1822493670850784,
+    "cpu_max": 25.400801603206414,
+    "used_mib_mean": 4463.975755208333,
+    "used_mib_max": 4970.3203125
+  },
+  {
+    "passed": true,
+    "run": 152414207,
+    "devices": 10,
+    "seconds": 600,
+    "elapsed": 600.000539629,
+    "unique": 6000,
+    "sends": 6000,
+    "resends": 0,
+    "stored": 6000,
+    "received": 6000,
+    "received_per_second": 10.0,
+    "loss_rate": 0.0,
+    "missing": [],
+    "extra": [],
+    "duplicates": [],
+    "missing_receipts": [],
+    "extra_receipts": [],
+    "send_commit_ms": {
+      "n": 6000,
+      "p50": 13.2142555,
+      "p95": 19.303411550000003,
+      "maximum": 31.751958
+    },
+    "ingest_ms": {
+      "n": 6000,
+      "p50": 0.7886355,
+      "p95": 8.58433265,
+      "maximum": 23.61975
+    },
+    "send_lag_ms": {
+      "n": 6000,
+      "p50": 1.164733,
+      "p95": 12.179575550000003,
+      "maximum": 22.322888
+    },
+    "cpu_mean": 2.16830308239529,
+    "cpu_max": 29.774436090225564,
+    "used_mib_mean": 4566.895247395833,
+    "used_mib_max": 5283.51171875
+  },
+  {
+    "passed": true,
+    "run": 1983891700,
+    "devices": 50,
+    "seconds": 600,
+    "elapsed": 600.000404551,
+    "unique": 30000,
+    "sends": 30000,
+    "resends": 0,
+    "stored": 30000,
+    "received": 30000,
+    "received_per_second": 50.0,
+    "loss_rate": 0.0,
+    "missing": [],
+    "extra": [],
+    "duplicates": [],
+    "missing_receipts": [],
+    "extra_receipts": [],
+    "send_commit_ms": {
+      "n": 30000,
+      "p50": 25.8837045,
+      "p95": 44.33223209999999,
+      "maximum": 78.028448
+    },
+    "ingest_ms": {
+      "n": 30000,
+      "p50": 0.747503,
+      "p95": 1.23168345,
+      "maximum": 20.547346
+    },
+    "send_lag_ms": {
+      "n": 30000,
+      "p50": 4.892417,
+      "p95": 14.75547825,
+      "maximum": 25.998845
+    },
+    "cpu_mean": 1.4074505214251583,
+    "cpu_max": 14.413965087281799,
+    "used_mib_mean": 4990.94916015625,
+    "used_mib_max": 5546.1796875
+  },
+  {
+    "passed": true,
+    "run": 379269135,
+    "devices": 100,
+    "seconds": 600,
+    "elapsed": 600.000445775,
+    "unique": 60000,
+    "sends": 60600,
+    "resends": 600,
+    "stored": 60000,
+    "received": 60600,
+    "received_per_second": 101.0,
+    "loss_rate": 0.0,
+    "missing": [],
+    "extra": [],
+    "duplicates": [],
+    "missing_receipts": [],
+    "extra_receipts": [],
+    "send_commit_ms": {
+      "n": 60000,
+      "p50": 43.4403815,
+      "p95": 77.56828035,
+      "maximum": 130.283741
+    },
+    "ingest_ms": {
+      "n": 60000,
+      "p50": 0.7495655,
+      "p95": 1.0718074999999996,
+      "maximum": 18.814558
+    },
+    "send_lag_ms": {
+      "n": 60600,
+      "p50": 9.1716935,
+      "p95": 19.873480399999995,
+      "maximum": 37.106834
+    },
+    "cpu_mean": 1.5646132673022843,
+    "cpu_max": 17.608804402201105,
+    "used_mib_mean": 4891.914459635416,
+    "used_mib_max": 5216.62109375
+  }
+]
