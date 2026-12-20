@@ -22,7 +22,7 @@
 | Phase 3　後端與分類 | 05–06 | 四組負載對帳。A 用驗證集，B 先訂政策。 | S4、A 驗證集 |
 | Phase 4　AI 決策 | 07–08 | W07 開發 B。W08 評估 A 分類、B 決策與 C 回報成本。 | S5、S6 |
 | Phase 5　可靠度與交付 | 09–10 | D 測中斷與補送，再從空環境重跑展示。 | H3、S7、回歸 |
-| [Phase 5A　觸控面板](#hmi) | A1–A4 | 接入 3.2 吋螢幕，驗證趨勢、決策、複核與離線復原。 | HMI-01 至 HMI-12 |
+| [Phase 5A　觸控面板](#hmi) | A1–A4 | 接入 4 吋螢幕，驗證趨勢、決策、複核與離線復原。 | HMI-01 至 HMI-12 |
 | Phase 6　虛擬感測與推論 | 11–14 | E1、E2 比對推論。E3 驗證重播，E4 測感測韌體。 | G1、G2、P6-20 |
 | Phase 7　混合與獨立驗收 | 15–17 | M1–M3 展示混合架構，F1、F2 驗證獨立運行。 | M1–M3、G3、G4 |
 | Phase 9　TinyML 擴展 | 18–21 | H753ZI 執行 INT8 分類，與 Pi 比對。 | T1–T5 |
@@ -51,7 +51,7 @@
 | Phase 4 | [W08](#lab-ref-20) | **A、B、C　正式評估**　分類、決策與回報成本 | P4-06–10 | S5、S6 與三份比較報告 |
 | Phase 5 | [W09](#lab-ref-23) | **D　故障與復原**　測斷線、重啟、逾期與資料毀損 | P5-01–05 | H1–H3，六種故障各三輪 |
 | Phase 5 | [W10](#lab-ref-10) | **回歸與交付**　無板重跑，核對降級與回復 | P5-06–10 | S7、實驗 A 至 D 及版本紀錄 |
-| Phase 5A | [A1](#hmi) | **接線與驅動**　核對供電，點亮 ILI9341，校正 XPT2046 | HMI-01–03 | 接線照、色條與觸控誤差 |
+| Phase 5A | [A1](#hmi) | **接線與驅動**　核對供電，點亮 ST7796S，校正 XPT2046 | HMI-01–03 | 接線照、色條與觸控誤差 |
 | Phase 5A | [A2](#hmi) | **板端畫面**　接入 LVGL，顯示六通道、趨勢與 BOOST | HMI-04–06 | 60 秒曲線及命令時間軸 |
 | Phase 5A | [A3](#hmi) | **後端整合**　回傳診斷與決策，提交人工複核 | HMI-07–09 | 訊息契約、權限及去重紀錄 |
 | Phase 5A | [A4](#hmi) | **故障與回歸**　驗證離線、資源與無面板版本 | HMI-10–12 | H1–H3 複驗、影片與回退包 |
@@ -88,7 +88,7 @@
 | 應用與儲存 | Python、FastAPI、Paho MQTT、PostgreSQL | 單一後端以唯一鍵去重。按批次登錄來源，注入與未知批次禁止下令。 |
 | 故障分類 | scikit-learn、Random Forest | 每 60 秒將 24 維特徵分類為無內洩、輕微或嚴重。 |
 | 決策與推論 | llama.cpp、d3-mini 4B、規則引擎 | System One 評分，程式檢查權限。規則為上線比較基準。 |
-| 現場面板 | 3.2 吋 MSP3218、SPI1、LVGL | ILI9341 顯示 320 × 240 畫面，XPT2046 處理觸控。[Phase 5A](#hmi) 獨立建置，保留無面板版。 |
+| 現場面板 | 4 吋 MSP4021、SPI1、LVGL | ST7796S 顯示 480 × 320 畫面，XPT2046 處理觸控。[Phase 5A](#hmi) 獨立建置，保留無面板版。 |
 | 視覺化 | Grafana | 以 PostgreSQL 查詢回報間隔、命令、複核原因和缺幀。 |
 | 部署與測試 | Linux、Docker Compose、GitHub Actions、pytest、Ztest | 電腦執行本機模型，容器承載服務。CI 跑雙目標編譯、QEMU 與契約測試。 |
 | 邊緣主機 | Raspberry Pi 5、Ubuntu Server 24.04 LTS Arm64 | 承載推論、決策、資料庫與儀表板。只有模式 C 開啟本機重播。 |
@@ -505,7 +505,7 @@ jq -e '.done and (.response | length > 0)' comparison.json
 | NUCLEO-H753ZI | 1 塊。板載 STLINK-V3E 與 LED，無須外接除錯器。 |
 | USB 資料線 | 1 條，電腦端依接口選 A 或 C，板端 Micro-B 接 ST-LINK CN1。 |
 | RJ45 網路線 | 1 條，從 CN14 接到與電腦互通的測試區網。若電腦直連且缺網路孔，另備 USB 網卡。 |
-| Phase 5A 面板 | 3.2 吋 MSP3218 觸控版 1 片，短跳線與兩處分接。依[附錄 D](#hmi-wiring)接 SPI1，另編預算。 |
+| Phase 5A 面板 | 4 吋 MSP4021 觸控版 1 片，短跳線與兩處分接。依[附錄 D](#hmi-wiring)接 SPI1，另編預算。 |
 | 電腦與網路 | 沿用現有電腦及路由器。建議 Linux，先確認可執行容器與本機推論。 |
 
 依 [ST UM2407](https://www.st.com/resource/en/user_manual/um2407-stm32h7-nucleo144-boards-mb1364-stmicroelectronics.pdf)核對 MB1364 版次。USART3 的 PD8、PD9 經 STLINK-V3E 接 VCP。Ethernet 使用 CN14，確認 JP6、SB72 為 ON。重播時停用 UART3 主控台與日誌。第一批上限 NT$2,000，參見附錄 B。
@@ -1397,19 +1397,19 @@ Path("bad_crc.bin").write_bytes(bad)
 
 ## 附錄 D　Phase 5A　STM32 觸控監控面板
 
-**狀態　2026-12-20，規格審查完成，待採購、實作與實機驗收。** 現場人員可在板上看見重播的液壓訊號、分類依據與命令是否生效。斷網時仍可判斷資料來源是否在運作。所有數值門檻均為本計畫的驗收目標。
+**狀態　2026-12-20，規格審查與驅動試編譯完成，待採購、實作與實機驗收。** 現場人員可在板上看見重播的液壓訊號、分類依據與命令是否生效。斷網時仍可判斷資料來源是否在運作。所有數值門檻均為本計畫的驗收目標。
 
 ### D1　採購與四週交付
 
-**首選 3.2 吋。** [LCDWiki MSP3218](https://www.lcdwiki.com/3.2inch_SPI_Module_ILI9341_SKU%3AMSP3218) 的[電路圖](https://www.lcdwiki.com/res/MSP3218/MSP3218-3.2-SPI.pdf)標示 U2 為 XPT2046，接口符合 NUCLEO-H753ZI 的 SPI1 與 3.3 V 邏輯。兩種尺寸都以橫向 320 × 240 顯示，相同按鍵在 3.2 吋上更大，像素數和畫面緩衝需求相同。
+**首選 4 吋。** [LCDWiki MSP4021](https://www.lcdwiki.com/4.0inch_SPI_Module_ST7796) 採 ST7796S，橫向 480 × 320，像素數為 3.2 吋版的兩倍。依[電路圖](https://www.lcdwiki.com/res/MSP4021/4.0inch_SPI_Schematic.pdf)，XPT2046 電阻觸控與顯示可共用 NUCLEO-H753ZI 的 SPI1。沿用 14 針接法與 3.3 V 邏輯，須更換顯示驅動和校正參數。
 
 | 選擇 | 向賣家核對 | 決定 |
 |---|---|---|
-| 3.2 吋 MSP3218，標稱 0.72 W | 板約 55 × 89 mm。需背面照、14 針 J2、U1 穩壓器、J1 狀態及觸控晶片。 | 優先選 J1 已斷開、可用 5 V 供電的組裝版。MSP3217 無觸控。 |
-| [2.8 吋 MSP2807](https://www.lcdwiki.com/2.8inch_SPI_Module_ILI9341_SKU%3AMSP2807)，標稱 0.31 W | 依[該版電路圖](https://www.lcdwiki.com/res/MSP2807/MSP2807-2.8-SPI.pdf)重核電源、背光、排針與觸控。 | 首選缺貨、空間或供電不足才換。核對後可沿用訊號分配，重做校正與負載測試。 |
+| 4 吋 MSP4021，標稱 0.78 W | PCB 61.74 × 108.04 mm。核對背照、14 針 J2、U1、J1 和 U2。 | 選 U1 已裝、J1 斷開、可接 5 V 的觸控版。MSP4020 無觸控。 |
+| [3.2 吋 MSP3218](https://www.lcdwiki.com/3.2inch_SPI_Module_ILI9341_SKU%3AMSP3218)，標稱 0.72 W | 依[該版電路圖](https://www.lcdwiki.com/res/MSP3218/MSP3218-3.2-SPI.pdf)重核電源、背光、排針及觸控。 | 空間不足或缺貨時選用。改用 ILI9341、320 × 240，重做校正與負載測試。 |
 
 - **[下單清單與預算](#hmi-bom)**　1 片觸控模組、13 條公母線、2 條公公線及 1 片麵包板。量測工具可借用。另編預算，與附錄 B 首批 NT$2,000 分開。
-- **辨認版本**　須有 ILI9341、XPT2046、四線 SPI、3.3 V I/O、T_CLK 至 T_IRQ 五個觸控訊號。排除僅並列介面、僅有裸觸控電極、無觸控晶片和不同排針的 Shield。商品只有面板尺寸與驅動名稱時，先取得背面照和電路圖。
+- **辨認版本**　MSP4021 須有 ST7796S、XPT2046、四線 SPI、3.3 V I/O、T_CLK 至 T_IRQ 五個觸控訊號。先取得背面照和電路圖。排除僅並列介面、裸觸控電極及不同排針的 Shield。
 
 | 插入週 | 工時與範圍 | 可驗收成果 |
 |---|---|---|
@@ -1423,13 +1423,13 @@ A1–A4 使用 PC 作為後端。A4 完成後接 W11，模式 B、C 可沿用面
 <!-- PAGE 48 / PHASE 5A / WIRING -->
 <a id="hmi-wiring"></a>
 
-## D2　NUCLEO-H753ZI 與 MSP3218 接線
+## D2　NUCLEO-H753ZI 與 MSP4021 接線
 
-**先斷電。** 本圖限定 MB1364 與 MSP3218 觸控版，模組裝有穩壓器且 J1 斷開。按絲印與針號接線，圖中按功能分組。J1 已短接時，VCC 只可用符合該版規格的 3.3 V 供電，禁止套用圖中的 5 V 線。其他版次若用裸 LED 作背光，須依規格配置限流和驅動。
+**先斷電。** 本圖限定 MB1364 與 MSP4021 觸控版，模組裝有穩壓器且 J1 斷開。按絲印與針號接線，圖中按功能分組。J1 已短接時，VCC 只可用符合該版規格的 3.3 V 供電，禁止套用圖中的 5 V 線。其他版次若用裸 LED 作背光，須依規格配置限流和驅動。
 
-![NUCLEO-H753ZI 的 SPI1 分接 ILI9341 與 XPT2046，D10 和 D7 分別選擇顯示與觸控](pictures/EdgeSense_HMI_Wiring.png)
+![NUCLEO-H753ZI 的 SPI1 分接 ST7796S 與 XPT2046，D10 和 D7 分別選擇顯示與觸控](pictures/EdgeSense_HMI_Wiring.png)
 
-[放大 SVG](pictures/EdgeSense_HMI_Wiring.svg) · [ST UM2407 §7.4、表 14、18、19、21](https://www.st.com/resource/en/user_manual/um2407-stm32h7-nucleo144-boards-mb1364-stmicroelectronics.pdf) · [MSP3218 原理圖](https://www.lcdwiki.com/res/MSP3218/MSP3218-3.2-SPI.pdf)
+[放大 SVG](pictures/EdgeSense_HMI_Wiring.svg) · [ST UM2407 §7.4、表 14、18、19、21](https://www.st.com/resource/en/user_manual/um2407-stm32h7-nucleo144-boards-mb1364-stmicroelectronics.pdf) · [MSP4021 原理圖](https://www.lcdwiki.com/res/MSP4021/4.0inch_SPI_Schematic.pdf)
 
 | J2 腳位與絲印 | Nucleo 接座 | 功能及方向 |
 |---|---|---|
@@ -1456,9 +1456,10 @@ A1–A4 使用 PC 作為後端。A4 完成後接 W11，模式 B、C 可沿用面
 
 ### 板端分工
 
-- **建置**　以獨立的 HMI overlay 與設定檔擴充 Zephyr v4.5.0，核對 [ILI9341](https://docs.zephyrproject.org/latest/build/dts/api/bindings/display/ilitek%2Cili9341.html) 的四線 SPI MIPI DBI 和 [XPT2046](https://software-dl.ti.com/zephyr-sdk/esd/AM62L/01_00_00_02/exports/zephyr/build/dts/api/bindings/input/xptek%2Cxpt2046.html) 的 SPI Input 綁定，以鎖定版原始碼為準。SPI1 的 `cs-gpios` 依序為 PD14、PG12。顯示與觸控分別設定時脈，初測從 4 MHz、1 MHz 開始，分段刷新並序列化交易。IRQ 回呼只通知工作執行緒。
+- **建置**　Zephyr v4.5.0 的 [ST7796S](https://docs.zephyrproject.org/latest/build/dts/api/bindings/display/sitronix%2Cst7796s.html) 透過 MIPI DBI 以四線 SPI 寫入，[XPT2046](https://software-dl.ti.com/zephyr-sdk/esd/AM62L/01_00_00_02/exports/zephyr/build/dts/api/bindings/input/xptek%2Cxpt2046.html) 用 SPI Input。SPI1 的 `cs-gpios` 依序為 PD14、PG12，顯示和觸控先限速 4 MHz、1 MHz。分段刷新，每次只選一個裝置。IRQ 只通知工作執行緒。依面板設定 `madctl`、`pgc`、`ngc`，實測觸控範圍。
+- **試編譯**　在 `3273433` 的 `nucleo_h753zi` 建置加入 `mqtt.conf` 與暫存 overlay，啟用 SPI、MIPI_DBI、DISPLAY、INPUT。兩驅動與 Ethernet、MQTT 連結成功。未含 LVGL，未燒錄。方向、色序、伽瑪和校正待實測。
 - **顯示**　現有 `firmware/west.yml` 尚未納入 LVGL。新增模組時鎖版並更新建置映像。低優先權 GUI 執行緒獨占 LVGL，從有界佇列取狀態副本。資料生產者不等待繪圖，滿載合併舊畫面並計數。UART 回呼結束前複製所需資料。只有原 MQTT 執行緒讀寫連線。
-- **記憶體**　RGB565 局部雙緩衝各 320 × 40 × 2 B，共 50 KiB。兩個週期的六通道每秒均值共 2,880 B，另存有效位圖。字型、堆疊與佇列另量。先採同步 SPI，啟用 DMA 前重驗記憶體可達性與快取一致性。
+- **刷新與記憶體**　RGB565 全幅 300 KiB，4 MHz 僅傳像素就需 614.4 ms。局部雙緩衝各 480 × 20 × 2 B，共 37.5 KiB。兩週期均值 2,880 B，另存有效位圖。先用同步 SPI，改 DMA 前驗證記憶體可達性與快取一致性。
 
 ### 五個畫面
 
@@ -1499,7 +1500,7 @@ A1–A4 使用 PC 作為後端。A4 完成後接 W11，模式 B、C 可沿用面
 ### 放行與回退
 
 - **同版重跑**　分開封存無面板和面板建置。兩版跑共用測試，面板版在操作觸控期間重跑 H1 的 1,800 幀及 720 個特徵、H2 的十輪命令與 H3 的三輪拔線。每輪均記錄板端時間、畫面與對應事件。
-- **效能界線**　確認無 UART 溢位、無重啟、無額外命令。列出 Flash、各 RAM 區、執行緒堆疊峰值及 CPU 負載。GUI 更新未達標時先縮小刷新區或降低畫面頻率，保留通訊和計時優先權。
+- **效能界線**　確認無 UART 溢位、無重啟、無額外命令。記錄 Flash、各 RAM 區、堆疊峰值、CPU 負載、實際 SPI 時脈、刷新耗時及觸控延遲。優先縮小刷新區，保留每秒更新和通訊計時。
 - **回退演練**　斷電拆除模組，刷回封存的無面板版，重播兩個完整週期。核對 UART、特徵和原有 MQTT 行為。未實測的項目留白，無面板版本的數字不作為面板驗收依據。
 
 ### 兩分鐘展示與後續擴充
@@ -1517,13 +1518,13 @@ A1–A4 使用 PC 作為後端。A4 完成後接 W11，模式 B、C 可沿用面
 
 ## D5　Phase 5A 觸控面板購買清單
 
-**HMI-01 前備妥。** 以 [NUCLEO-H753ZI 上側 ST Zio 母座](https://www.st.com/resource/en/user_manual/um2407-stm32h7-nucleo144-boards-mb1364-stmicroelectronics.pdf#page=38)和已焊 2.54 mm 單排公針的 MSP3218 為準。已有相符配件或可借用的工具即可勾選。只選一種尺寸，備案不重複採購。
+**HMI-01 前備妥。** 以 [NUCLEO-H753ZI 上側 ST Zio 母座](https://www.st.com/resource/en/user_manual/um2407-stm32h7-nucleo144-boards-mb1364-stmicroelectronics.pdf#page=38)和已焊 2.54 mm 單排公針的 MSP4021 為準。已有相符配件或可借用的工具即可勾選。只選一種尺寸，備案不重複採購。
 
 ### 面板與配線
 
 | 備妥 | 品項與用量 | 下單規格與參考賣場 | 參考金額 |
 |---|---|---|---:|
-| □ | 觸控螢幕<br>1 片 | [Siqma SQ8237 · MSP3218](https://store.siqma.com/msp3218-tft-touch.html)　3.2 吋，320 × 240，ILI9341、XPT2046、四線 SPI、3.3 V 邏輯。先確認 14 針 J2 已焊公針。 | US$12.20 |
+| □ | 觸控螢幕<br>1 片 | [洋天科技 032324465 · MSP4021](https://oceansky-technology.com/commerce/product_info.php?cPath=138_1793&products_id=24465)　4 吋，480 × 320，ST7796S、XPT2046、四線 SPI、3.3 V 邏輯。確認 J2 已焊 14 針公排。 | NT$504 |
 | □ | 公母杜邦線<br>實用 13 條 | [今華 2420000087760](https://jin-hua.com.tw/page/product/show.aspx?lang=TW&num=40391)　2.54 mm，10 cm，40 條裝 1 包。9 條直連，4 條從麵包板接至模組。 | NT$35 |
 | □ | 公公杜邦線<br>實用 2 條 | [今華 2420000065416](https://jin-hua.com.tw/page/product/show.aspx?lang=TW&num=28980)　2.54 mm，10 cm，20 條裝 1 包。從 D11、D13 各接 1 條到麵包板。 | NT$20 |
 | □ | 免焊麵包板<br>1 片 | [今華 2080000004886](https://jin-hua.com.tw/page/product/show.aspx?lang=TW&num=11953)　170 孔即可。需兩組彼此絕緣、每組至少三孔互通的接點。已有合適分接器可沿用。 | NT$30 |
@@ -1541,8 +1542,8 @@ A1–A4 使用 PC 作為後端。A4 完成後接 W11，模式 B、C 可沿用面
 
 ### 預算與下單確認
 
-- **首選**　線材及麵包板共 NT$85。加 1 片 MSP3218，按試算匯率 US$1 兌 NT$32，商品合計約 **NT$475**。已有配線及分接器時只需面板。
-- **備案**　[Siqma SQ8239 · MSP2807](https://store.siqma.com/msp2807-tft-touch.html) 為 2.8 吋，單價 US$8.60，該頁標示至少 2 片。按 2 片加配線約 **NT$635**。只需 1 片可另找單片賣場。換版後重核供電、腳序及校正。
-- **計價範圍**　2026-12-20 查價，匯率只供估算。工具、運費、稅費及匯差另計，與附錄 B 首批 NT$2,000 分開。結帳前核對配送地、到貨日、起購量與實付總額。
+- **首選**　MSP4021 觸控版 1 片含稅 NT$504，加線材與麵包板 NT$85，商品合計約 **NT$589**。已有配線及分接器時只需面板。
+- **備案**　[Siqma SQ8237 · MSP3218](https://store.siqma.com/msp3218-tft-touch.html) 為 3.2 吋，1 片 US$12.20。按 US$1 兌 NT$32 試算，加配線約 **NT$475**。換版須重核供電與腳序、改用 ILI9341 及 320 × 240，並重做觸控校正。
+- **計價範圍**　2026-12-20 查價，匯率只供估算。工具、運費、進口稅費及匯差另計，與附錄 B 首批 NT$2,000 分開。結帳前核對配送地、到貨日、起購量與實付總額。
 
-> **給賣家的確認訊息**　請提供實際出貨板背照，確認是 MSP3218 觸控版，含 XPT2046、已焊 14 針公排、U1 穩壓器、J1 斷開，VCC 可接 5 V，LED 可用 3.3 V 控制。若 J1 短接，禁止依本圖接 5 V。
+> **給賣家的確認訊息**　請提供實際出貨板背照，確認是 4 吋 MSP4021 觸控版，含 ST7796S、XPT2046、已焊 14 針公排、U1 穩壓器、J1 斷開，VCC 可接 5 V，LED 可用 3.3 V 控制。若 J1 短接，禁止依本圖接 5 V。

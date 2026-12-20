@@ -419,22 +419,24 @@ done
 
 ## Phase 5A　STM32 觸控監控面板（規劃中）
 
-首選 [3.2 吋 MSP3218 觸控版](https://www.lcdwiki.com/3.2inch_SPI_Module_ILI9341_SKU%3AMSP3218)，備案為 [2.8 吋 MSP2807](https://www.lcdwiki.com/2.8inch_SPI_Module_ILI9341_SKU%3AMSP2807)。兩者均須核對 ILI9341、XPT2046、四線 SPI、3.3 V 邏輯及 14 針腳位。尚未購買或實測。現行韌體未啟用面板，原有建置指令維持不變。
+首選 [4 吋 MSP4021 觸控版](https://www.lcdwiki.com/4.0inch_SPI_Module_ST7796)，採 ST7796S、橫向 480 × 320、XPT2046 電阻觸控。可沿用 SPI1 與 14 針接線。MSP4020 無觸控。若安裝空間不足，備案為 [3.2 吋 MSP3218](https://www.lcdwiki.com/3.2inch_SPI_Module_ILI9341_SKU%3AMSP3218)，需改用 ILI9341、320 × 240 並重做觸控校正。
 
-**[面板購買清單](docs/EdgeSense_Acceptance_v1.2.md#hmi-bom)**　按 Nucleo 上側母座、面板已焊公針估算，需 1 片 MSP3218、13 條公母線、2 條公公線及 1 片 170 孔麵包板。以面板 US$12.20、配線 NT$85 和試算匯率 32 計，約 NT$475，未含工具、運費與稅費。萬用表及支援資料直通的 USB 電流表可借用。詳見[規格 PDF 第 51 頁](docs/EdgeSense_Spec_v1.2.pdf#page=51)及[可勾選的驗收 PDF 第 39 頁](docs/EdgeSense_Acceptance_v1.2.pdf#page=39)。
+已用暫存 overlay 在 Zephyr v4.5.0 完成雙驅動與現有 Ethernet、MQTT 韌體的[編譯檢查](docs/EdgeSense_Spec_v1.2.md#hmi-contract)。尚未購買或實測。現行韌體未啟用面板，原有建置指令維持不變。
+
+**[面板購買清單](docs/EdgeSense_Acceptance_v1.2.md#hmi-bom)**　按 Nucleo 上側母座、面板已焊公針估算，需 1 片 MSP4021、13 條公母線、2 條公公線及 1 片 170 孔麵包板。面板 NT$504，加配線及麵包板 NT$85，合計約 **NT$589**，工具及運費另計。萬用表及支援資料直通的 USB 電流表可借用。詳見[規格 PDF 第 51 頁](docs/EdgeSense_Spec_v1.2.pdf#page=51)及[可勾選的驗收 PDF 第 39 頁](docs/EdgeSense_Acceptance_v1.2.pdf#page=39)。
 
 W10 封存基準後插入四週，每週 12 小時。保留 W11 起的週碼，後續日曆順延四週。含 TinyML 共 26 週、122 項、312 小時，Phase 8 另計。
 
 | 週次 | 任務 | 現場驗收 |
 |---|---|---|
-| [A1](docs/EdgeSense_Acceptance_v1.2.md#hmi-a1) | HMI-01 至 03 | 核對供電與接線，測色條、方向與五點觸控 |
+| [A1](docs/EdgeSense_Acceptance_v1.2.md#hmi-a1) | HMI-01 至 03 | 核對供電與接線，測 480 × 320 色條、方向與五點觸控 |
 | [A2](docs/EdgeSense_Acceptance_v1.2.md#hmi-a2) | HMI-04 至 06 | 六通道每秒均值、60 秒趨勢、BOOST 倒數及復原 |
 | [A3](docs/EdgeSense_Acceptance_v1.2.md#hmi-a3) | HMI-07 至 09 | 後端分類、建議與實際命令分開顯示，觸控可提交複核 |
 | [A4](docs/EdgeSense_Acceptance_v1.2.md#hmi-a4) | HMI-10 至 12 | 拔網路線、停 UART、資源量測、回歸與無面板回退 |
 
-**接線圖僅適用於確認有穩壓器、J1 斷開的 MSP3218。** 先斷電核對板號、跳線與針腳。5 V 僅供 VCC，背光控制與邏輯均為 3.3 V。D11 使用 PB5，PA7 保留給 Ethernet。網路中斷時，只有 UART 仍在重播才會繼續更新感測值。
+**接線圖僅適用於確認有穩壓器、J1 斷開的 MSP4021。** 先斷電核對板號、跳線與針腳。5 V 僅供 VCC，背光控制與邏輯均為 3.3 V。D11 使用 PB5，PA7 保留給 Ethernet。網路中斷時，只有 UART 仍在重播才會繼續更新感測值。
 
-![NUCLEO-H753ZI 與 MSP3218 共用 SPI1，D10 選螢幕、D7 選觸控](docs/pictures/EdgeSense_HMI_Wiring.png)
+![NUCLEO-H753ZI 與 MSP4021 共用 SPI1，D10 選螢幕、D7 選觸控](docs/pictures/EdgeSense_HMI_Wiring.png)
 
 [向量接線圖](docs/pictures/EdgeSense_HMI_Wiring.svg) · [規格與逐腳表](docs/EdgeSense_Spec_v1.2.md#hmi) · [開發及驗收清單](docs/EdgeSense_Acceptance_v1.2.md#hmi) · [規格 PDF 第 47–51 頁](docs/EdgeSense_Spec_v1.2.pdf#page=47) · [驗收 PDF 第 34–39 頁](docs/EdgeSense_Acceptance_v1.2.pdf#page=34)
 
