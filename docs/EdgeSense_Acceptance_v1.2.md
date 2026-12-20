@@ -27,6 +27,8 @@ NUCLEO-H753ZI 版。主線 90 項、216 小時，Phase 9 加 20 項、48 小時�
 
 **證據要求**　每項留存版本、批次、實測值與原始紀錄。未到貨、未量測或未通過者留白，模型建議和實際指令來源分開記錄。
 
+**雙格式同步**　每項驗收通過後，在本頁記錄實測結果並打勾，同步勾選[同版 PDF](EdgeSense_Acceptance_v1.2.pdf) 的對應項目。可在專案根目錄執行 `python3 scripts/sync_acceptance.py --write`，依 Markdown 更新 PDF 勾選框。提交前執行 `python3 scripts/sync_acceptance.py` 核對兩份清單。工具需安裝 PyMuPDF。
+
 [逐週實驗時程](#lab-weeks)　[Phase 8 選配實驗](#lab-optional)　[Phase 9 開發任務](#week-18)　[T1 至 T5 表單](#tform)
 
 點此查看第 2 頁實驗時程。第 26 頁列 Phase 8 選配。第 27–30 頁執行 TinyML 任務，第 31 頁填 T1 至 T5。第 32、33 頁為兩批採購與接線。
